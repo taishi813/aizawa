@@ -12,11 +12,11 @@ const MAX_HP = 50;
 const INSERTION_HP = 30;
 
 const PRE_COMMANDS = [
-  { id:"kiss", name:"ディープキス攻め", desc:"安定したダメージ。わちの反撃も少し弱まる。", base:1, counter:0.8, text:"唇を貪り、舌先を絡めてキス攻めを仕掛けた" },
+  { id:"kiss", name:"ディープキス攻め", desc:"安定したダメージ。相手の反撃も少し弱まる。", base:1, counter:0.8, text:"唇を貪り、舌先を絡めてキス攻めを仕掛けた" },
   { id:"nipple", name:"爆乳・乳首責め", desc:"バランス型。勃った乳首を集中的に弄ぶ。", base:2, counter:1, text:"爆乳を持ち上げ、勃った乳首を指先でこねくり回した" },
   { id:"finger", name:"クリ・Gスポット指攻め", desc:"出目6で大ダメージ。弱点を直接狙う。", base:2, counter:1.1, text:"割れ目に指を滑らせ、クリとGスポットを同時に刺激した" },
-  { id:"cunni", name:"クンニで追い込む", desc:"強力だが、わちの反撃も激しくなる。", base:3, counter:1.25, text:"股間に顔を埋め、クリにむしゃぶりついて舐め回した" },
-  { id:"taunt", name:"煽って主導権を奪う", desc:"ダメージは小さいが、次の攻撃が+3される。", base:0, counter:0.7, text:"強気に煽り、わちのプライドを刺激して主導権を奪った" },
+  { id:"cunni", name:"クンニで追い込む", desc:"強力だが、相手の反撃も激しくなる。", base:3, counter:1.25, text:"股間に顔を埋め、クリにむしゃぶりついて舐め回した" },
+  { id:"taunt", name:"煽って主導権を奪う", desc:"ダメージは小さいが、次の攻撃が+3される。", base:0, counter:0.7, text:"強気に煽り、相手のプライドを刺激して主導権を奪った" },
   { id:"defend", name:"息を整えて耐える", desc:"HPを3回復し、反撃ダメージを大きく減らす。3回まで。", base:0, counter:0.45, text:"一度距離を取り、荒い息を整えて射精を堪えた" }
 ];
 
@@ -45,30 +45,82 @@ const WACHI_INSERTED = [
   { name:"耳元で囁く", text:"耳元で煽りながら腰を止めず、限界を攻めてきた" }
 ];
 
+const CHARACTERS = {
+  wacchi:{
+    id:"wacchi", name:"わちみなみ", short:"わち", maxHp:50, insertionBase:0.55, counterBonus:0,
+    trait:"Hカップの爆乳パイズリが得意な標準キャラ",
+    intro:"ゴングが鳴りましたよ。大志さん、今日こそ搾り取ってあげます♡",
+    hurt:"んぁぁっ！？そ、そこは……っ♡", resist:"くぅっ……まだ負けませんよ、大志さんっ♡",
+    win:"やったぁ♡大志さん、私の爆乳と下半身に負けましたね。", lose:"あ…‥私が先にイっちゃうなんて……♡",
+    preAttacks:WACHI_PRE, insertedAttacks:WACHI_INSERTED, specialTurn:4, specialIndex:3
+  },
+  aizawa:{
+    id:"aizawa", name:"相澤仁美", short:"仁美", maxHp:60, insertionBase:0.5, counterBonus:0,
+    trait:"Iカップの軟乳と経験が武器。同じ攻めを繰り返すと読まれて反撃が強くなる",
+    intro:"あら、また搾り取られに来たの？今日こそ私の軟乳で終わらせてあげる。",
+    hurt:"んぁっ！？くっ……やるじゃない……！", resist:"ふん、その程度で私をイかせられると思わないで。",
+    win:"ほら、私の軟乳に勝てるわけないでしょう？", lose:"うそ……私が先にイくなんて……！",
+    preAttacks:[
+      {name:"軟乳密着",text:"Iカップの軟乳を胸板に押し付け、身体を擦りつけてきた"},
+      {name:"顔面パイズリ",text:"軟乳で顔を挟み込み、乳圧で主導権を奪ってきた",bonus:2},
+      {name:"素股",text:"太腿と割れ目で巨根を挟み、腰を揺らして擦り上げた",bonus:1},
+      {name:"手コキ",text:"裏筋を親指で擦りながら、根元から搾り上げるように扱いた"},
+      {name:"フェラ",text:"亀頭にむしゃぶりつき、音を立てて吸い上げてきた",bonus:1},
+      {name:"ディープキス",text:"肉厚な唇で舌を絡め、キスで攻め返した"}
+    ],
+    insertedAttacks:WACHI_INSERTED, specialTurn:3, specialIndex:1
+  },
+  harumi:{
+    id:"harumi", name:"根本はるみ", short:"はるみ", maxHp:70, insertionBase:0.45, counterBonus:1,
+    trait:"伝説級の圧と密着。4ターンごとのホールドで次の攻めが弱まる",
+    intro:"大志くん、私の身体に勝てると思ってるの？たっぷり可愛がってあげる。",
+    hurt:"んっ……！ふふ、なかなかやるじゃない……", resist:"まだまだ。私をイかせるには全然足りないわよ。",
+    win:"ふふ、私の身体はそんなに甘くないのよ。", lose:"あぁっ……私が先に絶頂するなんて……！",
+    preAttacks:[
+      {name:"圧倒的密着",text:"豊満な身体を押し付け、逃げ場のない圧で攻めてきた",bonus:1},
+      {name:"爆乳ホールド",text:"爆乳と腕で身体を抱え込み、密着したまま腰を擦りつけた",bonus:2},
+      {name:"パイズリ",text:"重い爆乳で巨根を挟み、ゆっくり深く搾り上げた",bonus:2},
+      {name:"手コキ",text:"巨根をしっかり握り、圧をかけて扱き上げた"},
+      {name:"フェラ",text:"亀頭を咥え込み、強い吸引で攻めてきた",bonus:1},
+      {name:"キスと密着",text:"キスしながら身体を絡ませ、主導権を奪ってきた"}
+    ],
+    insertedAttacks:[
+      {name:"腰の圧",text:"体重をかけて腰を落とし、深く締め付けてきた",bonus:1},
+      {name:"締め付け",text:"中を強く締め付け、射精を強要してきた",bonus:1},
+      {name:"密着グラインド",text:"身体を密着させたまま腰を左右に振ってきた"},
+      {name:"耳元で煽る",text:"耳元で煽りながら腰を止めず、限界を攻めてきた"}
+    ],
+    specialTurn:4, specialIndex:1
+  }
+};
+
 const state = {
   started:false, finished:false, turn:0,
   taishiHp:MAX_HP, wachiHp:MAX_HP,
-  inserted:false, buff:0, heals:3, aiEnabled:true
+  inserted:false, buff:0, heals:3, aiEnabled:true, opponentId:"wacchi", lastCommandId:"", grapple:false
 };
 
 const el = {};
 [
   "taishiHpText","taishiHpBar","wachiHpText","wachiHpBar","characterWrap","characterImg",
   "phaseBadge","speech","diceDisplay","insertionRate","insertionBar","insertionHint",
-  "turnLabel","buffLabel","narration","startArea","aiToggle","startBtn","actions","restartBtn","log"
+  "opponentName","turnLabel","buffLabel","narration","startArea","aiToggle","startBtn","actions","restartBtn","log"
 ].forEach(id => { el[id] = document.getElementById(id); });
 
 const clampHp = v => Math.max(0, Math.min(MAX_HP, Math.round(v)));
+const char = () => CHARACTERS[state.opponentId];
+const clampOpponentHp = v => Math.max(0, Math.min(char().maxHp, Math.round(v)));
+const opponentInsertionHp = () => Math.floor(char().maxHp * 0.6);
 const roll = () => 1 + Math.floor(Math.random() * 6);
 
 function insertionChance() {
   if (state.inserted) return 1;
-  if (state.taishiHp > INSERTION_HP || state.wachiHp > INSERTION_HP) return 0;
-  return Math.min(0.92, 0.55 + (INSERTION_HP - state.taishiHp) * 0.01 + (INSERTION_HP - state.wachiHp) * 0.01);
+  if (state.taishiHp > INSERTION_HP || state.wachiHp > opponentInsertionHp()) return 0;
+  return Math.min(0.92, char().insertionBase + (INSERTION_HP - state.taishiHp) * 0.01 + (opponentInsertionHp() - state.wachiHp) * 0.01);
 }
 
 function setupImage() {
-  const candidates = ["./wacchi.png","../wacchi.png","../../wacchi.png","https://raw.githubusercontent.com/taishi813/aizawa/main/wacchi.png"];
+  const id = char().id; const candidates = [`./${id}.png`,`../${id}.png`,`../../${id}.png`,`https://raw.githubusercontent.com/taishi813/aizawa/main/${id}.png`];
   let i = 0;
   el.characterImg.onerror = () => {
     i += 1;
@@ -80,9 +132,9 @@ function setupImage() {
 
 function render() {
   el.taishiHpText.textContent = `HP ${state.taishiHp}/${MAX_HP}`;
-  el.wachiHpText.textContent = `HP ${state.wachiHp}/${MAX_HP}`;
+  el.opponentName.textContent = char().name; el.wachiHpText.textContent = `HP ${state.wachiHp}/${char().maxHp}`;
   el.taishiHpBar.style.width = `${state.taishiHp / MAX_HP * 100}%`;
-  el.wachiHpBar.style.width = `${state.wachiHp / MAX_HP * 100}%`;
+  el.wachiHpBar.style.width = `${state.wachiHp / char().maxHp * 100}%`;
   const chance = insertionChance();
   el.insertionRate.textContent = state.inserted ? "挿入中" : `${Math.round(chance * 100)}%`;
   el.insertionBar.style.width = `${chance * 100}%`;
@@ -90,7 +142,7 @@ function render() {
     ? "挿入中。互いの快感が一気に高まり、HPの削り合いが激しくなります。"
     : chance > 0
       ? "挿入コマンド解放中。互いのHPがさらに低いほど成功率が上がります。"
-      : `挿入には互いのHPが${INSERTION_HP}以下必要です。現在、大志${state.taishiHp} / わち${state.wachiHp}。`;
+      : `挿入には大志HP${INSERTION_HP}以下、${char().short}HP${opponentInsertionHp()}以下が必要です。現在、大志${state.taishiHp} / ${char().short}${state.wachiHp}。`;
   el.phaseBadge.textContent = !state.started ? "試合前" : state.finished ? "試合終了" : state.inserted ? "挿入フェーズ" : "前戯フェーズ";
   el.turnLabel.textContent = state.started ? `${state.turn}ターン目` : "開始前";
   el.buffLabel.textContent = state.buff ? `次の攻撃 +${state.buff}` : "";
@@ -131,40 +183,53 @@ function renderActions() {
     button.type = "button";
     button.className = "action insertion";
     button.disabled = chance <= 0;
-    button.innerHTML = `<strong>挿入する</strong><span>${chance > 0 ? `成功率${Math.round(chance * 100)}%。成功すれば最終局面へ。失敗すると大きく反撃される。` : `互いのHPが${INSERTION_HP}以下になると解放される。`}</span>`;
+    button.innerHTML = `<strong>挿入する</strong><span>${chance > 0 ? `成功率${Math.round(chance * 100)}%。成功すれば最終局面へ。失敗すると大きく反撃される。` : `大志HP${INSERTION_HP}以下・${char().short}HP${opponentInsertionHp()}以下で解放される。`}</span>`;
     button.addEventListener("click", attemptInsertion);
     el.actions.appendChild(button);
   }
 }
 
-function wachiCounter(counterMultiplier) {
-  const pool = state.inserted ? WACHI_INSERTED : WACHI_PRE;
+function wachiCounter(counterMultiplier, commandId = "") {
+  const opponent = char();
+  const pool = state.inserted ? opponent.insertedAttacks : opponent.preAttacks;
   let attack = pool[Math.floor(Math.random() * pool.length)];
-  if (!state.inserted && state.turn % 4 === 0) attack = WACHI_PRE[3]; // 4ターンごとに得意のパイズリ
+  let note = "";
+  if (!state.inserted && state.turn % opponent.specialTurn === 0) attack = pool[opponent.specialIndex];
   const dice = roll();
-  let base = state.wachiHp > 35 ? 2 : state.wachiHp > 18 ? 3 : 4;
+  const ratio = state.wachiHp / opponent.maxHp;
+  let base = ratio > 0.7 ? 2 : ratio > 0.36 ? 3 : 4;
   if (state.inserted) base += 1;
-  base += attack.bonus || 0;
-  const damage = Math.max(1, Math.round((base + dice + (dice === 6 ? 3 : 0)) * counterMultiplier));
+  base += (attack.bonus || 0) + opponent.counterBonus;
+  let multiplier = counterMultiplier;
+  if (opponent.id === "aizawa" && commandId && commandId === state.lastCommandId) {
+    multiplier *= 1.35;
+    note = "同じ攻めを読まれ、反撃が強くなった。";
+  }
+  if (opponent.id === "harumi" && !state.inserted && state.turn % 4 === 0) {
+    state.grapple = true;
+    note = "根本はるみの密着ホールドで、次の攻めが弱まる。";
+  }
+  const damage = Math.max(1, Math.round((base + dice + (dice === 6 ? 3 : 0)) * multiplier));
   state.taishiHp = clampHp(state.taishiHp - damage);
-  return { attack, dice, damage };
+  return { attack, dice, damage, note };
 }
 
-let styleCache = null;
+let styleCache = {};
 async function loadStyle() {
-  if (styleCache !== null) return styleCache;
-  for (const path of ["./wacchi.txt","../wacchi.txt","../../wacchi.txt"]) {
+  const id = char().id;
+  if (styleCache[id] !== undefined) return styleCache[id];
+  for (const path of [`./${id}.txt`,`../${id}.txt`,`../../${id}.txt`]) {
     try {
       const res = await fetch(path, { cache:"no-store" });
       if (!res.ok) continue;
       const text = await res.text();
       const start = text.indexOf("↓ここからバトル中のログ");
-      styleCache = start >= 0 ? text.slice(start) : text.slice(-5000);
-      return styleCache;
+      styleCache[id] = start >= 0 ? text.slice(start) : text.slice(-5000);
+      return styleCache[id];
     } catch (_) {}
   }
-  styleCache = "";
-  return styleCache;
+  styleCache[id] = "";
+  return styleCache[id];
 }
 
 async function generateAiNarration(event) {
@@ -178,23 +243,23 @@ async function generateAiNarration(event) {
       headers:{ "Content-Type":"application/json" },
       signal:controller.signal,
       body:JSON.stringify({
-        character:"wacchi",
+        character:char().id,
         prompt:[
-          "あなたは、グラビアアイドル「わちみなみ」のファンの女性で、本人ではありません。",
+          `あなたは、グラビアアイドル「${char().name}」のファンの女性で、本人ではありません。特徴: ${char().trait}。`,
           "神田大志と、テレビ企画のリング型ベッドでセックスバトルをしています。観客とカメラの前で、ゴング、煽り合い、再戦の因縁がある雰囲気です。",
           "過去のイメチャログの文体に倣い、喘ぎ、擬音、（）内の地の文、HP表記を使ってください。",
-          "--- wacchi.txt バトルログ ---",
+          `--- ${char().id}.txt バトルログ ---`,
           style,
           "--- ここまで ---",
           "出力は次の2投稿だけにしてください。",
           "神田大志 > 台詞と喘ぎ（大志の行動描写）【HP:○○/50】",
-          "わちみなみ > 台詞と喘ぎ♡（わちの反撃描写）【HP:○○/50】",
+          `${char().name} > 台詞と喘ぎ♡（反撃描写）【HP:○○/${char().maxHp}】`,
           "HPや勝敗、サイコロの結果は変更しないでください。ルール説明は書かないでください。",
           `ターン: ${state.turn}、フェーズ: ${state.inserted ? "挿入中" : "前戯"}`,
-          `大志の行動: ${event.playerText}。サイコロ${event.playerDice}、わちへのダメージ${event.playerDamage}。`,
-          event.counterText ? `わちの反撃: ${event.counterText}。サイコロ${event.counterDice}、大志へのダメージ${event.counterDamage}。` : "わちの反撃はありません。",
-          `現在のHP: 大志${state.taishiHp}/50、わち${state.wachiHp}/50。`,
-          state.wachiHp <= 0 ? "わちが先に絶頂して負けました。" : state.taishiHp <= 0 ? "大志が先に絶頂して負けました。" : "まだ決着はついていません。"
+          `大志の行動: ${event.playerText}。サイコロ${event.playerDice}、相手へのダメージ${event.playerDamage}。`,
+          event.counterText ? `${char().short}の反撃: ${event.counterText}。サイコロ${event.counterDice}、大志へのダメージ${event.counterDamage}。` : "相手の反撃はありません。",
+          `現在のHP: 大志${state.taishiHp}/50、${char().short}${state.wachiHp}/${char().maxHp}。`,
+          state.wachiHp <= 0 ? `${char().short}が先に絶頂して負けました。` : state.taishiHp <= 0 ? "大志が先に絶頂して負けました。" : "まだ決着はついていません。"
         ].join("\n"),
         history:[{ role:"user", content:"このターンを、過去のセックスバトルログ風に2投稿で書いてください。" }],
         historicalMemory:[],
@@ -215,7 +280,7 @@ async function finishTurn(event, fallback) {
   el.narration.textContent = "攻め合っています…";
   const ai = await generateAiNarration(event);
   el.narration.textContent = ai || fallback;
-  addLog(`${state.turn}ターン目：大志HP${state.taishiHp} / わちHP${state.wachiHp}${state.inserted ? "（挿入中）" : ""}`);
+  addLog(`${state.turn}ターン目：大志HP${state.taishiHp} / ${char().short}HP${state.wachiHp}${state.inserted ? "（挿入中）" : ""}`);
   if (state.wachiHp <= 0) finish(true);
   else if (state.taishiHp <= 0) finish(false);
   else renderActions();
@@ -230,6 +295,8 @@ async function takeTurn(command) {
   showDice("大志", dice);
 
   let damage = Math.max(0, command.base + dice + state.buff + (dice === 6 ? 3 : 0) - (dice === 1 ? 2 : 0));
+  if (state.grapple && command.id !== "taunt" && command.id !== "defend") damage = Math.floor(damage / 2);
+  state.grapple = false;
   if (command.id === "taunt") { damage = Math.floor(Math.random() * 3); state.buff = 3; }
   else if (command.id === "defend") {
     damage = 0;
@@ -238,21 +305,22 @@ async function takeTurn(command) {
     state.buff = 0;
   } else state.buff = 0;
 
-  state.wachiHp = clampHp(state.wachiHp - damage);
-  el.speech.textContent = dice === 6 ? "んぁぁっ！？そ、そこは……っ♡" : "くぅっ……まだ負けませんよ、大志さんっ♡";
+  state.wachiHp = clampOpponentHp(state.wachiHp - damage);
+  el.speech.textContent = dice === 6 ? char().hurt : char().resist;
 
   let counter = null;
   if (state.wachiHp > 0) {
-    counter = wachiCounter(command.counter);
-    showDice(`大志${dice} / わち`, counter.dice);
+    counter = wachiCounter(command.counter, command.id);
+    showDice(`大志${dice} / ${char().short}`, counter.dice);
   }
 
   const fallback =
-    `神田大志 > ${dice === 6 ? "ほら、イっちまえよ……っ！！" : "いくぞ、わち……っ！"}（${command.text}。サイコロ${dice}、${damage}ダメージ）【HP:${state.taishiHp}/50】\n\n` +
+    `神田大志 > ${dice === 6 ? "ほら、イっちまえよ……っ！！" : `いくぞ、${char().short}……っ！`}（${command.text}。サイコロ${dice}、${damage}ダメージ）【HP:${state.taishiHp}/50】\n\n` +
     (counter
-      ? `わちみなみ > んはぁっ♡まだまだですよっ！（${counter.attack.name}で反撃し、${counter.attack.text}。サイコロ${counter.dice}、${counter.damage}ダメージ）【HP:${state.wachiHp}/50】`
-      : `わちみなみ > んぁぁぁっっ！！だ、だめぇぇっ！！（快感に屈し、先に絶頂してしまう）【HP:0/50】`);
+      ? `${char().name} > んはぁっ♡まだまだですよっ！（${counter.attack.name}で反撃し、${counter.attack.text}。${counter.note || ""}サイコロ${counter.dice}、${counter.damage}ダメージ）【HP:${state.wachiHp}/${char().maxHp}】`
+      : `${char().name} > んぁぁぁっっ！！だ、だめぇぇっ！！（快感に屈し、先に絶頂してしまう）【HP:0/${char().maxHp}】`);
 
+  state.lastCommandId = command.id;
   await finishTurn({
     playerText:command.text, playerDice:dice, playerDamage:damage,
     counterText:counter ? `${counter.attack.name}。${counter.attack.text}` : "",
@@ -273,25 +341,25 @@ async function attemptInsertion() {
   if (success) {
     state.inserted = true;
     const damage = 2 + Math.floor(Math.random() * 4);
-    state.wachiHp = clampHp(state.wachiHp - damage);
-    el.speech.textContent = "んぁぁっ！？い、いきなり奥まで……っ♡";
+    state.wachiHp = clampOpponentHp(state.wachiHp - damage);
+    el.speech.textContent = char().hurt;
     let counter = null;
     if (state.wachiHp > 0) counter = wachiCounter(1);
     const fallback =
-      `神田大志 > 入れてやるよ、わち……っ！！（互いに削れた身体を密着させ、巨根を一気に挿入する。${damage}ダメージ）【HP:${state.taishiHp}/50】\n\n` +
+      `神田大志 > 入れてやるよ、${char().short}……っ！！（互いに削れた身体を密着させ、巨根を一気に挿入する。${damage}ダメージ）【HP:${state.taishiHp}/50】\n\n` +
       (counter
-        ? `わちみなみ > んんんぁぁっ♡な、なら私の下半身で搾り取ってあげますっ！（${counter.attack.text}。${counter.damage}ダメージ）【HP:${state.wachiHp}/50】`
-        : `わちみなみ > んぁぁぁっっ！！（挿入の衝撃で先に絶頂してしまう）【HP:0/50】`);
+        ? `${char().name} > んんんぁぁっ♡な、なら私の下半身で搾り取ってあげますっ！（${counter.attack.text}。${counter.damage}ダメージ）【HP:${state.wachiHp}/${char().maxHp}】`
+        : `${char().name} > んぁぁぁっっ！！（挿入の衝撃で先に絶頂してしまう）【HP:0/${char().maxHp}】`);
     await finishTurn({
       playerText:"挿入に成功した", playerDice:dice, playerDamage:damage,
       counterText:counter ? counter.attack.text : "", counterDice:counter ? counter.dice : 0, counterDamage:counter ? counter.damage : 0
     }, fallback);
   } else {
     const counter = wachiCounter(1.25);
-    el.speech.textContent = "まだ早いですよ、大志さん♡";
+    el.speech.textContent = char().resist;
     const fallback =
-      `神田大志 > くっ、入れて……っ！（挿入を狙うが、わちに腰を引かれて主導権を奪われる）【HP:${state.taishiHp}/50】\n\n` +
-      `わちみなみ > ふふ、焦りすぎですよっ♡（${counter.attack.name}で反撃し、${counter.attack.text}。${counter.damage}ダメージ）【HP:${state.wachiHp}/50】`;
+      `神田大志 > くっ、入れて……っ！（挿入を狙うが、相手に腰を引かれて主導権を奪われる）【HP:${state.taishiHp}/50】\n\n` +
+      `${char().name} > ふふ、焦りすぎですよっ♡（${counter.attack.name}で反撃し、${counter.attack.text}。${counter.damage}ダメージ）【HP:${state.wachiHp}/${char().maxHp}】`;
     await finishTurn({
       playerText:"挿入に失敗した", playerDice:dice, playerDamage:0,
       counterText:counter.attack.text, counterDice:counter.dice, counterDamage:counter.damage
@@ -301,20 +369,20 @@ async function attemptInsertion() {
 
 function finish(won) {
   state.finished = true;
-  el.speech.textContent = won ? "あ…‥私が先にイっちゃうなんて……♡" : "やったぁ♡大志さん、私の爆乳と下半身に負けましたね。";
+  el.speech.textContent = won ? char().lose : char().win;
   el.actions.hidden = true;
   el.restartBtn.hidden = false;
-  addLog(won ? "わちみなみが先に絶頂。大志の勝ち！" : "大志が先に絶頂。わちみなみの勝ち！");
+  addLog(won ? `${char().name}が先に絶頂。大志の勝ち！` : `大志が先に絶頂。${char().name}の勝ち！`);
 }
 
 function startGame() {
-  Object.assign(state, { started:true, finished:false, turn:0, taishiHp:MAX_HP, wachiHp:MAX_HP, inserted:false, buff:0, heals:3, aiEnabled:el.aiToggle.checked });
+  Object.assign(state, { started:true, finished:false, turn:0, taishiHp:MAX_HP, wachiHp:char().maxHp, inserted:false, buff:0, heals:3, aiEnabled:el.aiToggle.checked, lastCommandId:"", grapple:false });
   el.log.innerHTML = "";
   el.startArea.hidden = true;
   el.restartBtn.hidden = true;
   el.diceDisplay.classList.remove("show");
-  el.speech.textContent = "ゴングが鳴りましたよ。大志さん、今日こそ搾り取ってあげます♡";
-  el.narration.textContent = "神田大志 > いくぞ、わち……！（リング型ベッドの中央で対峙し、試合開始のゴングが響く）【HP:50/50】\n\nわちみなみ > 望むところですよっ♡（Hカップの爆乳を揺らしながら詰め寄る）【HP:50/50】";
+  el.speech.textContent = char().intro;
+  el.narration.textContent = `神田大志 > いくぞ、${char().short}……！（リング型ベッドの中央で対峙し、試合開始のゴングが響く）【HP:50/50】\n\n${char().name} > 望むところですよっ♡（${char().trait}。詰め寄ってくる）【HP:${char().maxHp}/${char().maxHp}】`;
   addLog("セックスバトル開始。");
   renderActions();
   render();
@@ -323,11 +391,24 @@ function startGame() {
 el.startBtn.addEventListener("click", startGame);
 el.restartBtn.addEventListener("click", () => {
   state.started = false; state.finished = false; state.turn = 0;
-  state.taishiHp = MAX_HP; state.wachiHp = MAX_HP; state.inserted = false; state.buff = 0; state.heals = 3;
+  state.taishiHp = MAX_HP; state.wachiHp = char().maxHp; state.inserted = false; state.buff = 0; state.heals = 3; state.lastCommandId = ""; state.grapple = false;
   el.startArea.hidden = false; el.restartBtn.hidden = true;
-  el.speech.textContent = "大志さん、リングの上で私の爆乳に勝てますか？";
+  el.speech.textContent = char().intro;
   el.narration.textContent = "再戦できます。DeepSeek生成を使うかどうか選んで、ゴングを鳴らしてください。";
   renderActions(); render();
+});
+
+document.querySelectorAll(".character-card").forEach(button => {
+  button.addEventListener("click", () => {
+    if (state.started && !state.finished) return;
+    state.opponentId = button.dataset.character;
+    document.querySelectorAll(".character-card").forEach(b => b.classList.toggle("selected", b === button));
+    state.wachiHp = char().maxHp;
+    el.speech.textContent = char().intro;
+    el.narration.textContent = `${char().name}（HP${char().maxHp}）との対戦です。${char().trait}。`;
+    setupImage();
+    render();
+  });
 });
 
 setupImage();

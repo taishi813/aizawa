@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>わちみなみ セックスバトル</title>
+  <title>セックスバトル選手権</title>
   <link rel="stylesheet" href="./sex-battle.css">
 </head>
 <body>
   <main class="game">
     <header class="hero">
       <p class="eyebrow">SPECIAL SEX BATTLE</p>
-      <h1>わちみなみ<br>セックスバトル</h1>
-      <p class="rule">攻め合って、先に絶頂したら負け。互いのHPが30以下まで削れて初めて、挿入が成功しやすくなる。</p>
+      <h1>セックスバトル<br>選手権</h1>
+      <p class="rule">攻め合って、先に絶頂したら負け。互いのHPが60%以下まで削れて初めて、挿入が成功しやすくなる。</p>
       <nav class="nav"><a href="./index.html">イメチャへ戻る</a><a href="./paizuri-battle.html">パイズリ耐久バトル</a></nav>
     </header>
 
@@ -23,13 +23,13 @@
         </div>
         <div class="vs">VS</div>
         <div class="fighter wachi">
-          <span>わちみなみ</span><strong id="wachiHpText">HP 50/50</strong>
+          <span id="opponentName">わちみなみ</span><strong id="wachiHpText">HP 50/50</strong>
           <div class="bar"><i id="wachiHpBar"></i></div>
         </div>
       </div>
 
       <div class="character-wrap" id="characterWrap">
-        <img id="characterImg" alt="わちみなみ">
+        <img id="characterImg" alt="対戦相手">
         <div class="phase" id="phaseBadge">試合前</div>
         <div class="speech" id="speech">大志さん、リングの上で私の爆乳に勝てますか？</div>
         <div class="dice" id="diceDisplay" aria-live="polite"></div>
@@ -38,15 +38,20 @@
       <div class="insertion-meter">
         <div><span>挿入成功率</span><strong id="insertionRate">0%</strong></div>
         <div class="bar insertion"><i id="insertionBar"></i></div>
-        <p id="insertionHint">互いのHPを30以下まで削ると挿入コマンドが解放されます。</p>
+        <p id="insertionHint">互いのHPを60%以下まで削ると挿入コマンドが解放されます。</p>
       </div>
     </section>
 
     <section class="panel">
       <div class="turn-row"><span id="turnLabel">開始前</span><span id="buffLabel"></span></div>
-      <div id="narration" class="narration">テレビ企画のリング型ベッド。観客とカメラの前で、わちみなみと大志のイかせ合いが始まる。コマンドを選ぶとサイコロを振り、出目でダメージが変わります。</div>
+      <div id="narration" class="narration">テレビ企画のリング型ベッド。観客とカメラの前で、グラドルと大志のイかせ合いが始まる。コマンドを選ぶとサイコロを振り、出目でダメージが変わります。</div>
 
       <div id="startArea" class="start-area">
+        <div class="character-select" id="characterSelect" role="group" aria-label="対戦相手を選択">
+          <button type="button" class="character-card selected" data-character="wacchi"><strong>わちみなみ</strong><span>HP50・標準</span><small>爆乳パイズリが得意</small></button>
+          <button type="button" class="character-card" data-character="aizawa"><strong>相澤仁美</strong><span>HP60・ボス</span><small>同じ攻めを読む経験者</small></button>
+          <button type="button" class="character-card" data-character="harumi"><strong>根本はるみ</strong><span>HP70・伝説級</span><small>重い密着と圧倒的な圧</small></button>
+        </div>
         <label class="ai-toggle"><input type="checkbox" id="aiToggle" checked><span>DeepSeekで、過去のセックスバトルログ風に両者の投稿を生成する</span></label>
         <button id="startBtn" class="primary">ゴングを鳴らして開始</button>
       </div>

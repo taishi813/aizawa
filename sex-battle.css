@@ -250,3 +250,12 @@ button {
 .action.insertion strong{color:var(--pink-dark)}
 .character-wrap.inserted #characterImg{animation:paizuri-bounce .42s ease-in-out infinite}
 @media(max-width:640px){.versus{grid-template-columns:1fr;gap:8px}.vs{text-align:center}.fighter.wachi{text-align:left}}
+
+.character-select{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.character-card{padding:14px 10px;background:#fff;border:2px solid #f2c9dc;color:var(--ink);text-align:center}
+.character-card strong,.character-card span,.character-card small{display:block}
+.character-card strong{font-size:17px;margin-bottom:5px}
+.character-card span{color:var(--pink-dark);font-weight:900;font-size:13px}
+.character-card small{color:#75566a;margin-top:5px;line-height:1.45}
+.character-card.selected{border-color:var(--pink);background:#fff0f7;box-shadow:0 10px 24px rgba(216,27,114,.18)}
+@media(max-width:640px){.character-select{grid-template-columns:1fr}}
