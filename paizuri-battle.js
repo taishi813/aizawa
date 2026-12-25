@@ -305,7 +305,7 @@ let wacchiStyleCache = null;
 async function loadWacchiStyle() {
   if (wacchiStyleCache !== null) return wacchiStyleCache;
 
-  const candidates = ["./wacchi.txt", "../wacchi.txt", "../../wacchi.txt"];
+  const candidates = ["./battle-style.txt", "./wacchi.txt", "../wacchi.txt", "../../wacchi.txt"];
   for (const path of candidates) {
     try {
       const response = await fetch(path, { cache: "no-store" });
@@ -340,7 +340,7 @@ async function generateAiNarration(attack, action, result) {
         prompt: [
           "あなたは、グラビアアイドル「わちみなみ」のファンの女性で、本人ではありません。",
           "大志と、10分耐えたら大志の勝ちというパイズリ耐久バトルをしています。",
-          "以下は wacchi.txt にあるバトル中イメチャログです。この文体、喘ぎ、擬音、煽り合い、（）内の地の文描写を強く倣ってください。",
+          "以下は大志とわちみなみのバトル、大志と相澤仁美のバトル、3P・タッグバトルを参考にした文体資料です。1投稿は長めにし、台詞・喘ぎ・擬音の合間に（）内で心理、駆け引き、体勢、観客や番組の空気まで描写してください。わちは大志の反応を読み、煽り、プライドを刺激し、勝ち誇ります。",
           "--- wacchi.txt バトルログここから ---",
           styleLog,
           "--- wacchi.txt バトルログここまで ---",

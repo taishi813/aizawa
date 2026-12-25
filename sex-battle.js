@@ -252,9 +252,16 @@ function wachiCounter(counterMultiplier, commandId = "") {
 }
 
 let styleCache = {};
+async function loadBattleStyle() {
+  if (styleCache.battle !== undefined) return styleCache.battle;
+  try { const r = await fetch("./battle-style.txt",{cache:"no-store"}); styleCache.battle = r.ok ? await r.text() : ""; }
+  catch(_){ styleCache.battle=""; }
+  return styleCache.battle;
+}
 async function loadStyle() {
   const id = char().id;
-  if (styleCache[id] !== undefined) return styleCache[id];
+  const battle = await loadBattleStyle();
+  if (styleCache[id] !== undefined) return battle + "\n\n" + styleCache[id];
   for (const path of [`./${id}.txt`,`../${id}.txt`,`../../${id}.txt`]) {
     try {
       const res = await fetch(path, { cache:"no-store" });
@@ -262,11 +269,11 @@ async function loadStyle() {
       const text = await res.text();
       const start = text.indexOf("↓ここからバトル中のログ");
       styleCache[id] = start >= 0 ? text.slice(start) : text.slice(-5000);
-      return styleCache[id];
+      return battle + "\n\n" + styleCache[id];
     } catch (_) {}
   }
   styleCache[id] = "";
-  return styleCache[id];
+  return battle;
 }
 
 async function generateAiNarration(event) {
@@ -284,7 +291,7 @@ async function generateAiNarration(event) {
         prompt:[
           `あなたは、グラビアアイドル「${char().name}」のファンの女性で、本人ではありません。特徴: ${char().trait}。`,
           "神田大志と、テレビ企画のリング型ベッドでセックスバトルをしています。観客とカメラの前で、ゴング、煽り合い、再戦の因縁がある雰囲気です。",
-          "過去のイメチャログの文体に倣い、喘ぎ、擬音、（）内の地の文、HP表記を使ってください。",
+          "大志とわちみなみのバトル、大志と相澤仁美のバトル、3P・タッグバトルの過去ログを参考にしてください。1投稿は長めにし、台詞・喘ぎ・擬音の合間に（）内で心理、駆け引き、体勢、観客や番組の空気まで描写してください。相手は大志の反応を読み、煽り、プライドを刺激し、勝ち誇ります。大志も喘ぎながら反撃し、強気に煽り返します。",
           `--- ${char().id}.txt バトルログ ---`,
           style,
           "--- ここまで ---",
