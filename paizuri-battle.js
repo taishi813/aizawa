@@ -12,70 +12,70 @@
 const ATTACKS = [
   {
     phase: "0〜1分：様子見パイズリ",
-    power: 7,
+    power: 8,
     sound: "ぱふ…ぱふ…",
     speech: "まずは優しく挟んであげますね。大志さんの反応、見せてください♡",
     text: "わちみなみは爆乳でそっと巨根を包み、谷間に埋めながらゆっくり上下させる。柔らかさと圧がじわじわ効いてくる。"
   },
   {
     phase: "1〜2分：谷間圧迫",
-    power: 8,
+    power: 9,
     sound: "ぎゅう…ぱふっ",
     speech: "すっぽり埋まってますよ？逃げられると思わないでくださいね。",
     text: "両手でおっぱいを寄せ、谷間の圧を強める。先っぽが顔を出すたびに、柔らかい肉が擦れて刺激が跳ね上がる。"
   },
   {
     phase: "2〜3分：ぬるぬる攻め",
-    power: 10,
+    power: 11,
     sound: "ぬじゅ、ぬじゅ…",
     speech: "我慢汁でぬるぬるです。音、すごいでしょう？",
     text: "我慢汁が潤滑になって、爆乳の間を巨根が滑るたびに水音が響く。摩擦は減ったはずなのに、快感は増していく。"
   },
   {
     phase: "3〜4分：先っぽ擦り",
-    power: 11,
+    power: 12,
     sound: "ずりゅん、ずりゅん…",
     speech: "ここが弱いの、知ってます。亀頭ばっかり狙っちゃいますね♡",
     text: "わちみなみは角度を変え、乳首とおっぱいの柔らかい部分で亀頭を集中的に擦る。研究済みの攻めが刺さる。"
   },
   {
     phase: "4〜5分：緩急フェイント",
-    power: 11,
+    power: 12,
     sound: "ぱふぱふ…ぎゅうっ！",
     speech: "止めたと思ったら、急に動きますよ。油断しないでくださいね。",
     text: "急停止して圧迫したかと思えば、突然速く揺らし始める。イくタイミングを狂わされて、限界が近づく。"
   },
   {
     phase: "5〜6分：折り返し高速パイズリ",
-    power: 12,
+    power: 13,
     sound: "ぱふぱふぱふっ！",
     speech: "半分過ぎましたね。でも、ここからが本番ですよ？",
     text: "肉同士がぶつかる音を響かせながら、爆乳が上下に弾む。視覚も音も触感も、全部が大志を追い詰める。"
   },
   {
     phase: "6〜7分：乳首コリコリ攻め",
-    power: 13,
+    power: 14,
     sound: "ぬじゅん、コリッ…",
     speech: "私の乳首、硬くなってるの分かりますか？大志さんのせいですよ。",
     text: "勃った乳首が裏筋をなぞるように擦れる。わちみなみ自身も感じ始め、息遣いが熱くなる。"
   },
   {
     phase: "7〜8分：深谷間サンド",
-    power: 14,
+    power: 15,
     sound: "ずりゅ、ずりゅ、ぬじゅん！",
     speech: "もっと深く挟みますね。根元まで、全部私のものです。",
     text: "巨根を根元まで谷間に沈め、圧と滑りを同時に強める。逃げ場のない快感が腰を震わせる。"
   },
   {
     phase: "8〜9分：ラストスパート",
-    power: 15,
+    power: 17,
     sound: "ぱふっ！ぱふっ！ぬじゅぬじゅ！",
     speech: "あと少しなのに、もう出ちゃいそうですよね？",
     text: "両手で爆乳を寄せ、高速で揺らしながら耳元で囁く。カウントダウンのプレッシャーまで武器になる。"
   },
   {
     phase: "9〜10分：最終奥義・爆乳プレス",
-    power: 17,
+    power: 19,
     sound: "ぎゅううっ！ぱふぱふぱふぱふっ！！",
     speech: "最後の1分です。大志さん、私の爆乳に勝てますか？",
     text: "最大の圧で挟み込み、大きく上下に揺らす。柔らかさ、重さ、滑り、音、その全部が最後の搾り取りにかかる。"
@@ -86,7 +86,7 @@ const ACTIONS = [
   {
     id: "breath",
     name: "深呼吸して耐える",
-    description: "限界度の上昇を抑え、集中力を回復する。安定した防御。",
+    description: "射精ゲージの上昇を抑え、集中力を回復する。安定した防御。",
     cooldown: 1
   },
   {
@@ -229,7 +229,7 @@ function renderActions() {
     button.type = "button";
     button.className = "action";
     const cooldown = state.cooldowns[action.id] || 0;
-    button.disabled = cooldown > 0 || (action.id === "hipsBack" && state.focus < 18);
+    button.disabled = cooldown > 0 || (action.id === "hipsBack" && state.focus < 22);
     button.innerHTML = `<strong>${action.name}${cooldown ? `（あと${cooldown}分）` : ""}</strong><span>${action.description}</span>`;
     button.addEventListener("click", () => takeTurn(action));
     el.actions.appendChild(button);
@@ -241,70 +241,94 @@ function applyAction(action, attack) {
   let actionText = "";
 
   if (action.id === "breath") {
-    multiplier = 0.58;
-    state.focus = clamp(state.focus + 14);
+    multiplier = 0.62;
+    state.focus = clamp(state.focus + 12);
     actionText = "大志は深呼吸して腰の震えを抑え込んだ。";
   }
 
   if (action.id === "lookAway") {
-    if (Math.random() < 0.28) {
-      multiplier = 1.05;
-      state.excitement = clamp(state.excitement + 7);
+    if (Math.random() < 0.35) {
+      multiplier = 1.12;
+      state.excitement = clamp(state.excitement + 5);
       actionText = "目を逸らそうとしたが、わちみなみに顎を掴まれて強制的に見つめ合わされた。";
     } else {
-      multiplier = 0.7;
+      multiplier = 0.76;
       actionText = "大志は視線を外し、爆乳の揺れから意識を切り離した。";
     }
   }
 
   if (action.id === "hipsBack") {
-    multiplier = 0.42;
-    state.focus = clamp(state.focus - 18);
+    multiplier = 0.5;
+    state.focus = clamp(state.focus - 22);
     actionText = "大志は腰を引いて一瞬だけ距離を作った。谷間の圧が弱まる。";
   }
 
   if (action.id === "counter") {
-    multiplier = 0.88;
-    const gain = 16 + Math.random() * 9;
+    multiplier = 0.96;
+    const gain = 9 + Math.random() * 5;
     state.excitement = clamp(state.excitement + gain);
     actionText = "大志は勃った乳首を指先で転がし、反撃した。わちみなみの腰が小さく跳ねる。";
   }
 
   if (action.id === "taunt") {
-    multiplier = 1.16;
-    state.focus = clamp(state.focus + 22);
-    state.limit = clamp(state.limit - 5);
-    state.excitement = clamp(state.excitement + 10);
+    multiplier = 1.25;
+    state.focus = clamp(state.focus + 20);
+    state.limit = clamp(state.limit - 4);
+    state.excitement = clamp(state.excitement + 6);
     actionText = "「その程度か？」と煽り返すと、わちみなみはムキになって圧を強めた。";
   }
 
   if (state.focus < 25 && action.id !== "breath" && action.id !== "taunt") {
-    multiplier += 0.12;
+    multiplier += 0.15;
     actionText += " 集中力が切れかけていて、防御が甘い。";
   }
 
-  if (state.excitement >= 70 && !state.weakened) {
+  if (state.excitement >= 80 && !state.weakened) {
     state.weakened = true;
     actionText += " わちみなみも感じすぎて、攻めのリズムが乱れ始めた。";
   }
 
-  if (state.weakened) multiplier *= 0.72;
+  if (state.weakened) multiplier *= 0.82;
 
-  const critical = Math.random() < 0.15;
-  if (critical) multiplier *= 1.35;
+  const critical = Math.random() < 0.18;
+  if (critical) multiplier *= 1.4;
 
-  const damage = attack.power * multiplier * (0.9 + Math.random() * 0.25);
+  const damage = attack.power * multiplier * (0.92 + Math.random() * 0.26);
   state.limit = clamp(state.limit + damage);
-  state.excitement = clamp(state.excitement + 3 + Math.random() * 4);
+  state.excitement = clamp(state.excitement + 1 + Math.random() * 2);
 
   return { actionText, damage, critical };
+}
+
+let wacchiStyleCache = null;
+
+async function loadWacchiStyle() {
+  if (wacchiStyleCache !== null) return wacchiStyleCache;
+
+  const candidates = ["./wacchi.txt", "../wacchi.txt", "../../wacchi.txt"];
+  for (const path of candidates) {
+    try {
+      const response = await fetch(path, { cache: "no-store" });
+      if (!response.ok) continue;
+      const text = await response.text();
+      const battleStart = text.indexOf("↓ここからバトル中のログ");
+      wacchiStyleCache = battleStart >= 0 ? text.slice(battleStart) : text.slice(-6000);
+      return wacchiStyleCache;
+    } catch (_) {
+      // 次の候補を試す
+    }
+  }
+
+  wacchiStyleCache = "";
+  return wacchiStyleCache;
 }
 
 async function generateAiNarration(attack, action, result) {
   if (!state.aiEnabled) return null;
 
+  const styleLog = await loadWacchiStyle();
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 14000);
+  const timeout = setTimeout(() => controller.abort(), 20000);
 
   try {
     const response = await fetch("/api/deepseek", {
@@ -316,15 +340,31 @@ async function generateAiNarration(attack, action, result) {
         prompt: [
           "あなたは、グラビアアイドル「わちみなみ」のファンの女性で、本人ではありません。",
           "大志と、10分耐えたら大志の勝ちというパイズリ耐久バトルをしています。",
-          "ゲームの実況として、今の1分間を日本語で短く描写してください。",
-          "選択肢やルール説明は書かず、わちみなみの台詞と擬音を入れてください。",
-          `現在: ${state.minute + 1}分目、攻め: ${attack.phase}、大志の行動: ${action.name}`,
-          `大志の限界度: ${Math.round(state.limit)}%、わちみなみの興奮度: ${Math.round(state.excitement)}%`
+          "以下は wacchi.txt にあるバトル中イメチャログです。この文体、喘ぎ、擬音、煽り合い、（）内の地の文描写を強く倣ってください。",
+          "--- wacchi.txt バトルログここから ---",
+          styleLog,
+          "--- wacchi.txt バトルログここまで ---",
+          "出力は、わちみなみの投稿を1つだけにしてください。大志の投稿は書かないでください。",
+          "形式は必ず次にしてください。",
+          "わちみなみ > 喘ぎと台詞♡（パイズリの行動と、大志の反応への地の文描写。擬音を入れる）【射精ゲージ○○%】",
+          "攻めはパイズリ中心です。手は爆乳を寄せたり圧をかけたりするだけにし、手コキやフェラはしないでください。",
+          "打ち合わせの【】PL会話は入れないでください。ルール説明や選択肢も書かないでください。",
+          `現在: ${state.minute}分目終了、攻め: ${attack.phase}、擬音: ${attack.sound}`,
+          `大志の行動: ${action.name}。${result.actionText}`,
+          result.critical ? "今回は急所を擦るクリティカルな攻めでした。" : "今回は通常の攻めでした。",
+          `大志の射精ゲージ: ${Math.round(state.limit)}%、わちみなみの興奮度: ${Math.round(state.excitement)}%、大志の集中力: ${Math.round(state.focus)}%`,
+          state.limit >= 100
+            ? "射精ゲージが100%に達したので、搾り取って勝った余韻まで書いてください。"
+            : state.minute >= 10
+              ? "10分耐え切られたので、悔しさと感じすぎた余韻を書いてください。"
+              : "まだバトルは続きます。次も搾り取る気満々で煽ってください。"
         ].join("\n"),
         history: [
           {
             role: "user",
-            content: `${attack.text}\n${result.actionText}\nこの場面を実況してください。`
+            content: `${attack.text}
+${result.actionText}
+この1分間を、wacchi.txtのバトルログ風にわちみなみの投稿として書いてください。`
           }
         ],
         historicalMemory: [],
@@ -358,20 +398,20 @@ async function takeTurn(action) {
   }
   state.cooldowns[action.id] = action.cooldown;
 
-  let narration = `${attack.text} ${result.actionText}`;
-  if (result.critical) narration += " 急所を擦られて、限界度が大きく跳ね上がった！";
+  let narration = `わちみなみ > ${attack.speech}（${attack.text} ${result.actionText}）【射精ゲージ${Math.round(state.limit)}%】`;
+  if (result.critical) narration += " 急所を擦られて、射精ゲージが大きく跳ね上がった！";
 
-  el.narration.textContent = "実況生成中…";
+  el.narration.textContent = "わちみなみが攻めています…";
   const aiNarration = await generateAiNarration(attack, action, result);
   if (aiNarration) narration = aiNarration;
 
   el.narration.textContent = narration;
-  addLog(`${state.minute}分目：${action.name}。限界度 ${Math.round(state.limit)}% / 興奮度 ${Math.round(state.excitement)}%。`);
+  addLog(`${state.minute}分目：${action.name}。射精ゲージ ${Math.round(state.limit)}% / 興奮度 ${Math.round(state.excitement)}%。`);
 
   if (state.excitement >= 100) {
     finish(true, "わちみなみが先に感じすぎて腰砕けになった。大志の逆転勝ち！");
   } else if (state.limit >= 100) {
-    finish(false, "限界突破。わちみなみの爆乳パイズリに搾り取られ、大志の負け。");
+    finish(false, "射精ゲージ100%。わちみなみの爆乳パイズリに搾り取られ、大志の負け。");
   } else if (state.minute >= 10) {
     finish(true, "10分耐久成功！わちみなみの最終奥義を耐え切った大志の勝ち。攻守交代の時間だ。");
   } else {

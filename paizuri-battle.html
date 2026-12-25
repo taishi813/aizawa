@@ -11,7 +11,7 @@
     <header class="hero">
       <p class="eyebrow">TAISHI vs WACHI MINAMI</p>
       <h1>10分パイズリ<br>耐久バトル</h1>
-      <p class="rule">10分間イかずに耐えたら大志の勝ち。限界度が100%になったら、わちみなみに搾り取られて負け。</p>
+      <p class="rule">10分間イかずに耐えたら大志の勝ち。射精ゲージが100%になったら、わちみなみに搾り取られて負け。</p>
     </header>
 
     <section class="stage" aria-label="バトル画面">
@@ -29,7 +29,7 @@
 
       <div class="meters">
         <div class="meter danger">
-          <div class="meter-label"><span>大志の限界度</span><strong id="limitValue">0%</strong></div>
+          <div class="meter-label"><span>大志の射精ゲージ</span><strong id="limitValue">0%</strong></div>
           <div class="meter-bar"><i id="limitBar"></i></div>
         </div>
         <div class="meter pink">
@@ -52,8 +52,8 @@
 
       <div id="startArea" class="start-area">
         <label class="ai-toggle">
-          <input type="checkbox" id="aiToggle">
-          <span>DeepSeekでAI実況を生成する（aizawaに配置して /api/deepseek が使える場合）</span>
+          <input type="checkbox" id="aiToggle" checked>
+          <span>DeepSeekで、wacchi.txtのイメチャログ風にわちみなみの行動と描写を生成する</span>
         </label>
         <button id="startBtn" class="primary">バトル開始</button>
       </div>
