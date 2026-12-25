@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>わちみなみ 10分パイズリ耐久バトル</title>
+  <link rel="stylesheet" href="./paizuri-battle.css">
+</head>
+<body>
+  <main class="game">
+    <header class="hero">
+      <p class="eyebrow">TAISHI vs WACHI MINAMI</p>
+      <h1>10分パイズリ<br>耐久バトル</h1>
+      <p class="rule">10分間イかずに耐えたら大志の勝ち。限界度が100%になったら、わちみなみに搾り取られて負け。</p>
+    </header>
+
+    <section class="stage" aria-label="バトル画面">
+      <div class="timer-card">
+        <span>残り時間</span>
+        <strong id="timer">10:00</strong>
+        <div class="timer-bar"><i id="timerBar"></i></div>
+      </div>
+
+      <div class="character-wrap" id="characterWrap">
+        <img id="characterImg" alt="わちみなみ">
+        <div class="speech" id="speech">大志さん、私の爆乳から10分逃げ切れますか？</div>
+        <div class="onomatopoeia" id="onomatopoeia" aria-hidden="true"></div>
+      </div>
+
+      <div class="meters">
+        <div class="meter danger">
+          <div class="meter-label"><span>大志の限界度</span><strong id="limitValue">0%</strong></div>
+          <div class="meter-bar"><i id="limitBar"></i></div>
+        </div>
+        <div class="meter pink">
+          <div class="meter-label"><span>わちみなみの興奮度</span><strong id="exciteValue">0%</strong></div>
+          <div class="meter-bar"><i id="exciteBar"></i></div>
+        </div>
+        <div class="meter stamina">
+          <div class="meter-label"><span>大志の集中力</span><strong id="focusValue">100%</strong></div>
+          <div class="meter-bar"><i id="focusBar"></i></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="phase-row">
+        <span id="phaseLabel">開始前</span>
+        <span id="turnLabel">0 / 10分</span>
+      </div>
+      <p id="narration" class="narration">ルールはシンプル。わちみなみのパイズリを1分ずつ耐えて、防御や反撃を選んでください。乳首攻めで反撃すると、わちみなみの興奮度が上がって攻めが弱まることもあります。</p>
+
+      <div id="startArea" class="start-area">
+        <label class="ai-toggle">
+          <input type="checkbox" id="aiToggle">
+          <span>DeepSeekでAI実況を生成する（aizawaに配置して /api/deepseek が使える場合）</span>
+        </label>
+        <button id="startBtn" class="primary">バトル開始</button>
+      </div>
+
+      <div id="actions" class="actions" hidden></div>
+      <button id="restartBtn" class="secondary" hidden>もう一度挑戦する</button>
+    </section>
+
+    <section class="log-panel">
+      <h2>バトルログ</h2>
+      <ol id="log" class="log"></ol>
+    </section>
+  </main>
+
+  <script src="./paizuri-battle.js"></script>
+</body>
+</html>
