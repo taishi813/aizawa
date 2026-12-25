@@ -94,17 +94,36 @@ const CHARACTERS = {
   }
 };
 
+const AFTER_LADDERS = {
+  wacchi:["お掃除バキュームフェラ","精液まみれ爆乳パイズリ","騎乗位挿入","杭打ちピストン","密着キス＆締め付け","最終搾り取りグラインド"],
+  aizawa:["軟乳パイズリ","ローション素股","顔面パイズリ","密着騎乗位","軟乳ホールド杭打ち","耳元煽り締め付け"],
+  harumi:["爆乳ホールド","圧殺パイズリ","体重騎乗位","密着グラインド","圧倒的杭打ち","全身密着搾り取り"]
+};
+const AFTER_LOSE_COMMANDS = [
+  {id:"endure",name:"堪えて耐える",desc:"追い打ちを少し抑えるが、相手はさらにムキになる。"},
+  {id:"counter",name:"突き上げて反撃する",desc:"勝者を絶頂させるチャンス。ただし自分もイきやすい。"},
+  {id:"escape",name:"逃げようとする",desc:"捕まれば攻めがさらに激しくなる。"},
+  {id:"tauntAfter",name:"煽り返す",desc:"熱気が上がり、勝者の支配欲と絶頂確率が増す。"}
+];
+const AFTER_WIN_COMMANDS = [
+  {id:"pistonAfter",name:"激しくピストンで追い打ち",desc:"相手を連続絶頂させる最大火力。自分も限界に近づく。"},
+  {id:"nippleAfter",name:"乳首責めしながら突く",desc:"爆乳と下半身を同時に責める。"},
+  {id:"fingerAfter",name:"クンニ＆指で追い込む",desc:"弱点を直接攻めて潮と絶頂を狙う。"},
+  {id:"closeAfter",name:"密着キスで締め付ける",desc:"熱気を保ちながらじっくり追い込む。"}
+];
+
 const state = {
   started:false, finished:false, turn:0,
   taishiHp:MAX_HP, wachiHp:MAX_HP,
-  inserted:false, buff:0, heals:3, aiEnabled:true, opponentId:"wacchi", lastCommandId:"", grapple:false
+  inserted:false, buff:0, heals:3, aiEnabled:true, opponentId:"wacchi", lastCommandId:"", grapple:false,
+  afterActive:false, afterTurn:0, afterMax:6, matchWinner:"", heat:100, taishiClimax:0, opponentClimax:0, overkill:0
 };
 
 const el = {};
 [
   "taishiHpText","taishiHpBar","wachiHpText","wachiHpBar","characterWrap","characterImg",
   "phaseBadge","speech","diceDisplay","insertionRate","insertionBar","insertionHint",
-  "opponentName","turnLabel","buffLabel","narration","startArea","aiToggle","startBtn","actions","restartBtn","log"
+  "opponentName","turnLabel","buffLabel","afterStats","narration","startArea","aiToggle","startBtn","actions","restartBtn","log"
 ].forEach(id => { el[id] = document.getElementById(id); });
 
 const clampHp = v => Math.max(0, Math.min(MAX_HP, Math.round(v)));
@@ -133,18 +152,22 @@ function setupImage() {
 function render() {
   el.taishiHpText.textContent = `HP ${state.taishiHp}/${MAX_HP}`;
   el.opponentName.textContent = char().name; el.wachiHpText.textContent = `HP ${state.wachiHp}/${char().maxHp}`;
-  el.taishiHpBar.style.width = `${state.taishiHp / MAX_HP * 100}%`;
-  el.wachiHpBar.style.width = `${state.wachiHp / char().maxHp * 100}%`;
+  el.taishiHpBar.style.width = `${Math.max(0,state.taishiHp) / MAX_HP * 100}%`;
+  el.wachiHpBar.style.width = `${Math.max(0,state.wachiHp) / char().maxHp * 100}%`;
   const chance = insertionChance();
-  el.insertionRate.textContent = state.inserted ? "挿入中" : `${Math.round(chance * 100)}%`;
-  el.insertionBar.style.width = `${chance * 100}%`;
-  el.insertionHint.textContent = state.inserted
+  el.insertionRate.textContent = state.afterActive ? `熱気 ${state.heat}%` : state.inserted ? "挿入中" : `${Math.round(chance * 100)}%`;
+  el.insertionBar.style.width = `${state.afterActive ? state.heat : chance * 100}%`;
+  el.afterStats.hidden = !(state.afterActive || state.matchWinner);
+  el.afterStats.textContent = state.matchWinner ? `決着済み：${state.matchWinner === "taishi" ? "大志の勝ち" : char().name + "の勝ち"} ／ アフターバトル ${state.afterTurn}/${state.afterMax} ／ 大志射精 ${state.taishiClimax}回 ／ ${char().short}絶頂 ${state.opponentClimax}回 ／ 追い打ち ${state.overkill}pt` : "";
+  el.insertionHint.textContent = state.afterActive
+    ? "勝敗は確定済み。HPはマイナスまで削れ、絶頂回数と追い打ちポイントで最終評価が決まります。"
+    : state.inserted
     ? "挿入中。互いの快感が一気に高まり、HPの削り合いが激しくなります。"
     : chance > 0
       ? "挿入コマンド解放中。互いのHPがさらに低いほど成功率が上がります。"
       : `挿入には大志HP${INSERTION_HP}以下、${char().short}HP${opponentInsertionHp()}以下が必要です。現在、大志${state.taishiHp} / ${char().short}${state.wachiHp}。`;
-  el.phaseBadge.textContent = !state.started ? "試合前" : state.finished ? "試合終了" : state.inserted ? "挿入フェーズ" : "前戯フェーズ";
-  el.turnLabel.textContent = state.started ? `${state.turn}ターン目` : "開始前";
+  el.phaseBadge.textContent = !state.started ? "試合前" : state.afterActive ? "アフターバトル" : state.finished ? "試合終了" : state.inserted ? "挿入フェーズ" : "前戯フェーズ";
+  el.turnLabel.textContent = state.afterActive ? `延長 ${state.afterTurn + 1}/${state.afterMax}ターン目` : state.started ? `${state.turn}ターン目` : "開始前";
   el.buffLabel.textContent = state.buff ? `次の攻撃 +${state.buff}` : "";
   el.characterWrap.classList.toggle("attacking", state.started && !state.finished && !state.inserted);
   el.characterWrap.classList.toggle("inserted", state.started && !state.finished && state.inserted);
@@ -163,9 +186,20 @@ function showDice(label, value) {
 
 function renderActions() {
   el.actions.innerHTML = "";
-  el.actions.hidden = !state.started || state.finished;
-  if (!state.started || state.finished) return;
+  el.actions.hidden = !state.started || (state.finished && !state.afterActive);
+  if (!state.started || (state.finished && !state.afterActive)) return;
 
+  if (state.afterActive) {
+    const commands = state.matchWinner === "taishi" ? AFTER_WIN_COMMANDS : AFTER_LOSE_COMMANDS;
+    for (const command of commands) {
+      const button = document.createElement("button");
+      button.type = "button"; button.className = "action after";
+      button.innerHTML = `<strong>${command.name}</strong><span>${command.desc}</span>`;
+      button.addEventListener("click", () => takeAfterTurn(command));
+      el.actions.appendChild(button);
+    }
+    return;
+  }
   const commands = state.inserted ? INSERTED_COMMANDS : PRE_COMMANDS;
   for (const command of commands) {
     const button = document.createElement("button");
@@ -264,9 +298,10 @@ async function generateAiNarration(event) {
           `大志の行動: ${event.playerText}。サイコロ${event.playerDice}、相手へのダメージ${event.playerDamage}。`,
           event.counterText ? `${char().short}の反撃: ${event.counterText}。サイコロ${event.counterDice}、大志へのダメージ${event.counterDamage}。` : "相手の反撃はありません。",
           `現在のHP: 大志${state.taishiHp}/50、${char().short}${state.wachiHp}/${char().maxHp}。`,
-          state.wachiHp <= 0
+          event.after ? `アフターバトル中です。勝敗は既に確定しており、勝者は${state.matchWinner === "taishi" ? "大志" : char().name}で絶対に覆りません。決着後もさらに過激に続行し、HPはマイナス表示のまま、射精回数${state.taishiClimax}回、${char().short}絶頂回数${state.opponentClimax}回、熱気${state.heat}%です。技名『${event.technique}！』を必ず強調してください。${event.taishiClimax ? "大志はこのターンも射精します。射精音を『どびゅるるるるっ！♡どっびゅ！♡ぶびゅるるる！』のように激しく書いてください。" : ""}${event.opponentClimax ? `${char().short}もこのターン絶頂します。ビクビクと震え、潮や締め付けまで派手に書いてください。` : ""}` : "",
+          state.wachiHp <= 0 && !event.after
             ? `${char().short}が先に絶頂して負けました。最後は長く派手に絶頂させ、ビクビクと全身を震わせ、潮や愛液、腰の跳ね、悔しさと快感の余韻まで濃く書いてください。`
-            : state.taishiHp <= 0
+            : state.taishiHp <= 0 && !event.after
               ? "大志が先に絶頂して負けました。最後は派手に射精させ、射精音は『どびゅるるるるっ！♡どっびゅ！♡ぶびゅるるる！♡どぷどぷどぷっ！♡』のように激しく長く書き、相手が搾り取り切って勝ち誇る余韻まで濃く書いてください。"
               : "まだ決着はついていません。"
         ].join("\n"),
@@ -289,14 +324,18 @@ async function finishTurn(event, fallback) {
   el.narration.textContent = "攻め合っています…";
   const ai = await generateAiNarration(event);
   let text = ai || fallback;
-  if (state.taishiHp <= 0) {
+  if (state.taishiHp <= 0 && !event.after) {
     text += `\n\n神田大志 > イく、イくイくイく……っ！！出る、出るぅううっっ！！（限界を超え、腰を跳ねさせながら派手に射精する）どびゅるるるるっ！♡どっびゅ！♡ぶびゅるるる！♡どぷどぷどぷっ！♡びゅるるるるるっ！！♡【HP:0/50】\n\n${char().name} > ほらほらぁ♡全部出しなさいっ！（最後の一滴まで搾り取り、勝ち誇って見下ろす）【HP:${state.wachiHp}/${char().maxHp}】`;
-  } else if (state.wachiHp <= 0) {
+  } else if (state.wachiHp <= 0 && !event.after) {
     text += `\n\n${char().name} > んぁぁぁぁっっ！！イく、イっちゃうぅううっっ！！♡（全身をビクビクビクッと震わせ、腰を大きく跳ねさせて派手に絶頂する。潮と愛液が溢れ、快感に溺れて崩れ落ちる）ビクビクビクビクッッ！！♡ぷしゃぁぁっ！♡【HP:0/${char().maxHp}】`;
   }
   el.narration.textContent = text;
-  addLog(`${state.turn}ターン目：大志HP${state.taishiHp} / ${char().short}HP${state.wachiHp}${state.inserted ? "（挿入中）" : ""}`);
-  if (state.wachiHp <= 0) finish(true);
+  addLog(event.after ? `アフターバトル${state.afterTurn}ターン目：大志HP${state.taishiHp} / ${char().short}HP${state.wachiHp} / 射精${state.taishiClimax}回 / 絶頂${state.opponentClimax}回` : `${state.turn}ターン目：大志HP${state.taishiHp} / ${char().short}HP${state.wachiHp}${state.inserted ? "（挿入中）" : ""}`);
+  if (event.after) {
+    if (state.afterTurn >= state.afterMax || state.heat <= 0) finishAfterBattle();
+    else renderActions();
+  }
+  else if (state.wachiHp <= 0) finish(true);
   else if (state.taishiHp <= 0) finish(false);
   else renderActions();
   render();
@@ -382,16 +421,78 @@ async function attemptInsertion() {
   }
 }
 
+async function takeAfterTurn(command) {
+  if (!state.afterActive) return;
+  el.actions.querySelectorAll("button").forEach(b => { b.disabled = true; });
+  state.afterTurn += 1;
+  const stage = Math.min(state.afterTurn - 1, AFTER_LADDERS[char().id].length - 1);
+  const technique = state.matchWinner === "taishi" ? command.name.replace(/で追い打ち|しながら突く|で追い込む|で締め付ける/g,"") : AFTER_LADDERS[char().id][stage];
+  const dice = roll(); showDice("アフターバトル", dice);
+  let taishiDamage = 0, opponentDamage = 0, taishiClimaxChance = 0.45, opponentClimaxChance = 0.35;
+  if (state.matchWinner === "opponent") {
+    taishiDamage = 3 + dice + stage;
+    if (command.id === "endure") { taishiDamage = Math.max(2, taishiDamage - 3); taishiClimaxChance = 0.35; opponentClimaxChance = 0.2; }
+    if (command.id === "counter") { taishiDamage += 2; taishiClimaxChance = 0.65; opponentClimaxChance = 0.65; }
+    if (command.id === "escape") { taishiDamage += dice >= 4 ? 5 : 1; taishiClimaxChance = 0.6; opponentClimaxChance = 0.3; }
+    if (command.id === "tauntAfter") { taishiDamage += 3; taishiClimaxChance = 0.6; opponentClimaxChance = 0.55; state.heat = Math.min(100, state.heat + 10); }
+  } else {
+    opponentDamage = 4 + dice + stage;
+    if (command.id === "pistonAfter") { opponentDamage += 3; opponentClimaxChance = 0.8; taishiClimaxChance = 0.55; }
+    if (command.id === "nippleAfter") { opponentDamage += 1; opponentClimaxChance = 0.7; taishiClimaxChance = 0.4; }
+    if (command.id === "fingerAfter") { opponentDamage += 2; opponentClimaxChance = 0.75; taishiClimaxChance = 0.3; }
+    if (command.id === "closeAfter") { opponentClimaxChance = 0.55; taishiClimaxChance = 0.35; state.heat = Math.min(100, state.heat + 10); }
+    taishiDamage = 2 + Math.floor(dice / 2) + Math.floor(stage / 2);
+  }
+  const taishiClimax = Math.random() < taishiClimaxChance + stage * 0.04;
+  const opponentClimax = Math.random() < opponentClimaxChance + stage * 0.03;
+  if (taishiClimax) { state.taishiClimax += 1; taishiDamage += 5; }
+  if (opponentClimax) { state.opponentClimax += 1; opponentDamage += 5; }
+  state.taishiHp -= taishiDamage;
+  state.wachiHp -= opponentDamage;
+  state.overkill += taishiDamage + opponentDamage;
+  state.heat = Math.max(0, Math.min(100, state.heat - 18 + (taishiClimax ? 10 : 0) + (opponentClimax ? 10 : 0)));
+  el.speech.textContent = state.matchWinner === "taishi" ? char().hurt : "まだまだ本番はこれからですよ♡";
+  const fallback =
+    `神田大志 > ${command.name}……っ！！${taishiClimax ? "イく、またイくぅううっっ！！どびゅるるるるっ！♡どっびゅ！♡ぶびゅるるる！♡どぷどぷどぷっ！♡" : "くっ、まだ終わらねぇ……っ！"}【HP:${state.taishiHp}/50】\n\n` +
+    `${char().name} > 【${technique}！】${opponentClimax ? "んぁぁぁっっ！！イっちゃうぅううっっ！！♡ビクビクビクビクッッ！！♡" : "ほらほらぁ♡まだ出せますよねっ！"}（決着後も攻めを止めず、さらに過激に続行する）【HP:${state.wachiHp}/${char().maxHp}】`;
+  await finishTurn({
+    after:true, technique, taishiClimax, opponentClimax,
+    playerText:`アフターバトルで${command.name}を選んだ。技は${technique}`,
+    playerDice:dice, playerDamage:opponentDamage,
+    counterText:`${technique}で決着後の追い打ちを続行した`,
+    counterDice:dice, counterDamage:taishiDamage
+  }, fallback);
+}
+
+function finishAfterBattle() {
+  state.afterActive = false; state.finished = true;
+  const total = state.taishiClimax + state.opponentClimax;
+  let rating = state.matchWinner === "taishi" ? "完全制圧" : "完全搾り取り";
+  if (total >= 8) rating = "伝説の延長戦";
+  else if (state.taishiClimax >= 3 && state.opponentClimax >= 3) rating = "両者崩壊";
+  else if (state.matchWinner === "opponent" && state.opponentClimax >= state.taishiClimax) rating = "名誉挽回・実質互角";
+  else if (state.matchWinner === "taishi" && state.taishiClimax >= state.opponentClimax) rating = "勝者も搾り取られた延長戦";
+  el.narration.textContent += `\n\n【アフターバトル終了：${rating}】勝者は${state.matchWinner === "taishi" ? "神田大志" : char().name}。大志射精${state.taishiClimax}回、${char().short}絶頂${state.opponentClimax}回、追い打ち${state.overkill}pt。両者は熱気の余韻の中で倒れ込み、次回への挑発を残して幕を閉じた。`;
+  el.speech.textContent = state.matchWinner === "taishi" ? char().lose : "今回は私の勝ちですからね♡次も勝ちますっ！";
+  el.actions.hidden = true; el.restartBtn.hidden = false;
+  addLog(`アフターバトル終了：${rating}`);
+}
+
 function finish(won) {
-  state.finished = true;
+  state.finished = false;
+  state.afterActive = true; state.afterTurn = 0; state.heat = 100; state.overkill = 0;
+  state.matchWinner = won ? "taishi" : "opponent";
+  state.taishiClimax = won ? 0 : 1;
+  state.opponentClimax = won ? 1 : 0;
   el.speech.textContent = won ? char().lose : char().win;
-  el.actions.hidden = true;
-  el.restartBtn.hidden = false;
-  addLog(won ? `${char().name}が先に絶頂。大志の勝ち！` : `大志が先に絶頂。${char().name}の勝ち！`);
+  el.narration.textContent += `\n\n【決着！しかし、試合はまだ終わらない】勝者は${won ? "神田大志" : char().name}に確定。ここから6ターンのアフターバトルが始まります。`;
+  el.restartBtn.hidden = true;
+  addLog(won ? `${char().name}が先に絶頂。大志の勝ち！アフターバトル開始。` : `大志が先に絶頂。${char().name}の勝ち！アフターバトル開始。`);
+  renderActions();
 }
 
 function startGame() {
-  Object.assign(state, { started:true, finished:false, turn:0, taishiHp:MAX_HP, wachiHp:char().maxHp, inserted:false, buff:0, heals:3, aiEnabled:el.aiToggle.checked, lastCommandId:"", grapple:false });
+  Object.assign(state, { started:true, finished:false, turn:0, taishiHp:MAX_HP, wachiHp:char().maxHp, inserted:false, buff:0, heals:3, aiEnabled:el.aiToggle.checked, lastCommandId:"", grapple:false, afterActive:false, afterTurn:0, matchWinner:"", heat:100, taishiClimax:0, opponentClimax:0, overkill:0 });
   el.log.innerHTML = "";
   el.startArea.hidden = true;
   el.restartBtn.hidden = true;
@@ -406,7 +507,7 @@ function startGame() {
 el.startBtn.addEventListener("click", startGame);
 el.restartBtn.addEventListener("click", () => {
   state.started = false; state.finished = false; state.turn = 0;
-  state.taishiHp = MAX_HP; state.wachiHp = char().maxHp; state.inserted = false; state.buff = 0; state.heals = 3; state.lastCommandId = ""; state.grapple = false;
+  state.taishiHp = MAX_HP; state.wachiHp = char().maxHp; state.inserted = false; state.buff = 0; state.heals = 3; state.lastCommandId = ""; state.grapple = false; state.afterActive = false; state.afterTurn = 0; state.matchWinner = ""; state.heat = 100; state.taishiClimax = 0; state.opponentClimax = 0; state.overkill = 0;
   el.startArea.hidden = false; el.restartBtn.hidden = true;
   el.speech.textContent = char().intro;
   el.narration.textContent = "再戦できます。DeepSeek生成を使うかどうか選んで、ゴングを鳴らしてください。";
