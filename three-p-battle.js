@@ -44,8 +44,8 @@ const STAGES={
  shower:{id:"shower",name:"狭いシャワー室",desc:"狭いシャワー室。観客もカメラもいません。逃げ場のない密着、壁やガラスへの押し付け、シャワーの水音、泡と濡れた肌を描写し、距離の近さと圧迫感を濃くしてください。",insertBonus:.05,counterMult:1.15}
 };
 const stage=()=>STAGES[state.stageId];
-const state={stageId:"ring",started:false,finished:false,turn:0,taishiHp:70,pairId:"wacchi-aizawa",opps:[],target:0,lastTarget:-1,inserted:-1,buff:0,heals:3,synergy:0,aiEnabled:true,afterActive:false,afterTurn:0,afterMax:8,matchWinner:"",heat:100,taishiClimax:0,overkill:0};
-const el={};["taishiHpText","taishiHpBar","opp0Name","opp0HpText","opp0HpBar","opp1Name","opp1HpText","opp1HpBar","img0","img1","phaseBadge","speech","diceDisplay","meterLabel","meterValue","meterBar","meterHint","turnLabel","targetLabel","afterStats","narration","startArea","aiToggle","startBtn","actions","restartBtn","log"].forEach(id=>el[id]=document.getElementById(id));
+const state={stageId:"ring",meetingStep:0,meetingDone:false,outfit:"ビキニ",callName:"大志さん",insertRule:"normal",afterLength:8,promise:"",meetingFree:[],started:false,finished:false,turn:0,taishiHp:70,pairId:"wacchi-aizawa",opps:[],target:0,lastTarget:-1,inserted:-1,buff:0,heals:3,synergy:0,aiEnabled:true,afterActive:false,afterTurn:0,afterMax:8,matchWinner:"",heat:100,taishiClimax:0,overkill:0};
+const el={};["taishiHpText","taishiHpBar","opp0Name","opp0HpText","opp0HpBar","opp1Name","opp1HpText","opp1HpBar","img0","img1","phaseBadge","speech","diceDisplay","meterLabel","meterValue","meterBar","meterHint","turnLabel","targetLabel","afterStats","narration","startArea","aiToggle","startBtn","actions","restartBtn","log","meetingLog","meetingChoices","meetingInput","meetingSend"].forEach(id=>el[id]=document.getElementById(id));
 const pair=()=>PAIRS[state.pairId]; const roll=()=>1+Math.floor(Math.random()*6);
 function setupOpps(){state.opps=pair().ids.map(id=>({...CHARS[id],hp:CHARS[id].maxHp,climax:0,jealousy:0}));}
 function setupImages(){state.opps.forEach((o,i)=>{const img=el["img"+i];const c=[`./${o.id}.png`,`https://raw.githubusercontent.com/taishi813/aizawa/main/${o.id}.png`];let n=0;img.onerror=()=>{n++;if(n<c.length)img.src=c[n];else img.style.display="none";};img.style.display="";img.src=c[0];});}
@@ -61,7 +61,7 @@ function render(){
  if(state.matchWinner)el.afterStats.textContent=`決着済み：${state.matchWinner==="taishi"?"大志の勝ち":pair().ids.map(id=>CHARS[id].name).join("＋")+"の勝ち"} ／ 延長 ${state.afterTurn}/${state.afterMax} ／ 大志射精 ${state.taishiClimax}回 ／ ${state.opps.map(o=>o.short+"絶頂"+o.climax+"回").join(" ／ ")} ／ 追い打ち ${state.overkill}pt`;
 }
 function addLog(t){const li=document.createElement("li");li.textContent=t;el.log.appendChild(li);}
-function insertionChance(i){const o=state.opps[i];if(state.taishiHp>42||o.hp>o.maxHp*.6)return 0;return Math.min(.95,stage().insertBonus+.5+(42-state.taishiHp)*.01+(o.maxHp*.6-o.hp)*.01);}
+function insertionChance(i){const o=state.opps[i];const th=state.insertRule==="early"?{t:52,r:.75}:state.insertRule==="late"?{t:34,r:.45}:{t:42,r:.6};if(state.taishiHp>th.t||o.hp>o.maxHp*th.r)return 0;return Math.min(.95,stage().insertBonus+.5+(42-state.taishiHp)*.01+(o.maxHp*.6-o.hp)*.01);}
 function renderActions(){
  el.actions.innerHTML="";el.actions.hidden=!state.started||(state.finished&&!state.afterActive);if(el.actions.hidden)return;
  if(state.afterActive){(state.matchWinner==="taishi"?AFTER_WIN:AFTER_LOSE).forEach(c=>{const b=document.createElement("button");b.className="action after";b.innerHTML=`<strong>${c.name}</strong><span>${c.desc}</span>`;b.onclick=()=>takeAfterTurn(c);el.actions.appendChild(b);});return;}
@@ -86,6 +86,7 @@ async function aiNarration(event){
  const prompt=[
   `あなたはグラビアアイドル${state.opps.map(o=>o.name).join("と")}のファンの女性たちで、本人ではありません。`,
   `神田大志と${stage().name}で3Pセックスバトルをしています。${stage().desc}嫉妬と連携があります。`,
+  `打ち合わせで決めたこと：衣装は${state.outfit}、呼び方は「${state.callName}」、挿入ルールは${state.insertRule}、アフターバトルは${state.afterLength}ターン、約束は${state.promise||"特になし"}。${state.meetingFree.length?"自由打ち合わせ："+state.meetingFree.join("／"):""}描写に反映してください。`,
   "大志とわちみなみのバトル、大志と相澤仁美のバトル、3P・タッグバトルの過去ログを参考にしてください。1投稿は長めにし、台詞・喘ぎ・擬音の合間に（）内で心理、駆け引き、体勢、観客や番組の空気まで描写してください。2人は同時に別々の場所を攻め、嫉妬・取り合い・連携を入れ、個性を分けてください。",
   "--- 文体参考ここから ---",battleStyle,"--- 文体参考ここまで ---",
   "出力は神田大志、"+state.opps.map(o=>o.name).join("、")+"の3投稿だけ。喘ぎ、擬音、（）内の地の文、技名の強調、HP表記を入れてください。",
@@ -149,10 +150,10 @@ async function attemptInsertion(){
  await finishTurn({text:`大志が${target.name}への挿入に${success?"成功":"失敗"}。反撃は${counters.map(c=>c.name).join("、")}。`},fallback);
 }
 function finish(won){
- state.afterActive=true;state.afterTurn=0;state.heat=100;state.overkill=0;state.matchWinner=won?"taishi":"opponents";
+ state.afterActive=true;state.afterTurn=0;state.afterMax=state.afterLength;state.heat=100;state.overkill=0;state.matchWinner=won?"taishi":"opponents";
  state.taishiClimax=won?0:1;state.opps.forEach(o=>o.climax=won?1:0);
  el.speech.textContent=won?"あぁっ……2人ともイっちゃうなんて……♡":"私たちの勝ちです♡まだまだ本番はこれからですよ！";
- el.narration.textContent+=`\n\n【決着！しかし、3Pバトルはまだ終わらない】勝者は${won?"神田大志":state.opps.map(o=>o.name).join("＋")}に確定。ここから8ターンのアフターバトルが始まります。`;
+ el.narration.textContent+=`\n\n【決着！しかし、3Pバトルはまだ終わらない】勝者は${won?"神田大志":state.opps.map(o=>o.name).join("＋")}に確定。ここから${state.afterLength}ターンのアフターバトルが始まります。`;
  el.restartBtn.hidden=true;addLog("決着。3Pアフターバトル開始。");renderActions();render();
 }
 async function takeAfterTurn(command){
@@ -205,5 +206,42 @@ function startGame(){
 el.startBtn.onclick=startGame;
 el.restartBtn.onclick=()=>{state.started=false;state.finished=false;state.afterActive=false;state.matchWinner="";state.taishiHp=70;setupOpps();setupImages();el.startArea.hidden=false;el.restartBtn.hidden=true;el.narration.textContent="再戦できます。ペアを選んでゴングを鳴らしてください。";renderActions();render();};
 document.querySelectorAll(".pair-card").forEach(b=>b.onclick=()=>{if(state.started&&!state.finished)return;state.pairId=b.dataset.pair;document.querySelectorAll(".pair-card").forEach(x=>x.classList.toggle("selected",x===b));setupOpps();setupImages();el.narration.textContent=`${state.opps.map(o=>o.name).join("＋")}との3Pバトルです。合体技は【${pair().combo}！】。`;render();});
-document.querySelectorAll(".stage-card").forEach(b=>b.onclick=()=>{if(state.started&&!state.finished)return;state.stageId=b.dataset.stage;document.querySelectorAll(".stage-card").forEach(x=>x.classList.toggle("selected",x===b));el.narration.textContent=`${stage().name}での3Pバトルです。${stage().desc}`;render();});
-setupOpps();setupImages();render();
+
+const MEETING_QUESTIONS=[
+ {key:"outfit",ask:()=>`【衣装はどうしましょうか。${stage().name}でしたら、${stage().id==="ring"?"ビキニ、サンタ衣装、ラウンドガール風":stage().id==="bath"?"タオル一枚、湯上がりバスタオル、濡れたビキニ":stage().id==="sauna"?"タオル一枚、サウナハット＋タオル、汗だくのビキニ":"泡まみれ、濡れたシャツ、タオル一枚"}あたりが良いかなと思います。】`,
+  choices:()=>stage().id==="ring"?["ビキニ","サンタ衣装","ラウンドガール風"]:stage().id==="bath"?["タオル一枚","湯上がりバスタオル","濡れたビキニ"]:stage().id==="sauna"?["タオル一枚","サウナハット＋タオル","汗だくのビキニ"]:["泡まみれ","濡れたシャツ","タオル一枚"]},
+ {key:"callName",ask:()=>"【呼び方はどうしましょうか。2人とも同じ呼び方で揃えた方が、取り合いが分かりやすいかなと思います。】",choices:()=>["先輩","大志さん","大志くん","大志"]},
+ {key:"insertRule",ask:()=>"【挿入の解禁はどうしましょうか。早めだと、1人に挿入しながらもう1人が攻める形が長くなります。】",choices:()=>[["早めに解禁","early"],["通常通り","normal"],["じっくり削ってから","late"]]},
+ {key:"afterLength",ask:()=>"【決着後のアフターバトルは、どのくらい続けましょうか。2人がかりですので、長めでも大丈夫ですか？】",choices:()=>[["短めに6ターン",6],["通常の8ターン",8],["長めに12ターン",12]]},
+ {key:"promise",ask:()=>"【最後に約束を決めたいです。ダブルパイズリ中心か、挿入後の同時攻めを濃くするか、制限なしで全力か。】",choices:()=>[["ダブルパイズリ中心で","paizuri"],["挿入後の同時攻めを濃く","insertion"],["制限なしで全力で","full"]]}
+];
+function meetingAppend(who,text){el.meetingLog.textContent+=`${who}>【${text}】\n\n`;el.meetingLog.scrollTop=el.meetingLog.scrollHeight;}
+async function meetingReply(userText){
+ const fallback=`了解致しました。${userText}ですね。では、その感じで2人で備えさせて頂きますね。`;
+ if(!el.aiToggle.checked)return fallback;
+ try{const r=await fetch("/api/deepseek",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({character:state.opps[0].id,prompt:`あなたは${state.opps.map(o=>o.name).join("と")}のファンの女性たちで、本人ではありません。大志と3Pバトル前の打ち合わせをしています。【】内のPL会話で、普通の丁寧なテンションのまま、衣装・呼び方・挿入ルール・決着後の続きなど、どエロいことを事務的に話してください。喘いだりバトル描写をしたりしないでください。ステージは${stage().name}。2人のうち1人が代表して短く返事してください。`,history:[{role:"user",content:`【${userText}】`}],historicalMemory:[],image:""})});
+ if(!r.ok)return fallback;const d=await r.json();return (d.reply||fallback).replace(/^.*?【/,"").replace(/】\s*$/,"").trim()||fallback;}catch(_){return fallback;}
+}
+function renderMeeting(){
+ el.meetingChoices.innerHTML="";
+ if(state.meetingDone){const b=document.createElement("button");b.className="meeting-choice";b.textContent="【打ち合わせ完了。この内容で開始できます】";b.disabled=true;el.meetingChoices.appendChild(b);return;}
+ const q=MEETING_QUESTIONS[state.meetingStep];
+ for(const c of q.choices()){const label=Array.isArray(c)?c[0]:c;const value=Array.isArray(c)?c[1]:c;
+  const b=document.createElement("button");b.type="button";b.className="meeting-choice";b.textContent=`【${label}でお願いします。】`;
+  b.onclick=async()=>{el.meetingChoices.querySelectorAll("button").forEach(x=>x.disabled=true);
+   meetingAppend("神田大志",`${label}でお願いします。`);
+   if(q.key==="outfit")state.outfit=value;if(q.key==="callName")state.callName=value;if(q.key==="insertRule")state.insertRule=value;if(q.key==="afterLength")state.afterLength=value;if(q.key==="promise")state.promise=value;
+   meetingAppend(state.opps[0].name,await meetingReply(`${label}でお願いします。`));
+   state.meetingStep++;
+   if(state.meetingStep>=MEETING_QUESTIONS.length){state.meetingDone=true;meetingAppend(state.opps[1].name,`では、${stage().name}で、衣装は${state.outfit}、呼び方は${state.callName}で。決着後も${state.afterLength}ターン続きをやる感じで、2人で待機しておきますね。`);}
+   else meetingAppend(state.opps[state.meetingStep%2].name,MEETING_QUESTIONS[state.meetingStep].ask().replace(/^【|】$/g,""));
+   renderMeeting();};
+  el.meetingChoices.appendChild(b);}
+}
+function resetMeeting(){state.meetingStep=0;state.meetingDone=false;state.meetingFree=[];el.meetingLog.textContent="";
+ meetingAppend(state.opps[0].name,`よろしくお願いしますね。次戦は${stage().name}で、2人がかりということで備えさせて頂きます。`);
+ meetingAppend(state.opps[1].name,MEETING_QUESTIONS[0].ask().replace(/^【|】$/g,""));renderMeeting();}
+el.meetingSend.onclick=async()=>{const text=el.meetingInput.value.trim().replace(/^【|】$/g,"");if(!text)return;el.meetingInput.value="";state.meetingFree.push(text);meetingAppend("神田大志",text);meetingAppend(state.opps[0].name,await meetingReply(text));};
+document.querySelectorAll(".stage-card").forEach(b=>b.onclick=()=>{if(state.started&&!state.finished)return;state.stageId=b.dataset.stage;
+document.querySelectorAll(".stage-card").forEach(x=>x.classList.toggle("selected",x===b));el.narration.textContent=`${stage().name}での3Pバトルです。${stage().desc}`;resetMeeting();render();});
+setupOpps();setupImages();resetMeeting();render();

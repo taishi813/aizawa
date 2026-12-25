@@ -123,14 +123,14 @@ const state = {
   started:false, finished:false, turn:0,
   taishiHp:MAX_HP, wachiHp:MAX_HP,
   inserted:false, buff:0, heals:3, aiEnabled:true, opponentId:"wacchi", lastCommandId:"", grapple:false,
-  stageId:"ring", afterActive:false, afterTurn:0, afterMax:6, matchWinner:"", heat:100, taishiClimax:0, opponentClimax:0, overkill:0
+  stageId:"ring", meetingStep:0, meetingDone:false, outfit:"ビキニ", callName:"大志さん", insertRule:"normal", afterLength:6, promise:"", meetingFree:[], afterActive:false, afterTurn:0, afterMax:6, matchWinner:"", heat:100, taishiClimax:0, opponentClimax:0, overkill:0
 };
 
 const el = {};
 [
   "taishiHpText","taishiHpBar","wachiHpText","wachiHpBar","characterWrap","characterImg",
   "phaseBadge","speech","diceDisplay","insertionRate","insertionBar","insertionHint",
-  "opponentName","turnLabel","buffLabel","afterStats","narration","startArea","aiToggle","startBtn","actions","restartBtn","log"
+  "opponentName","turnLabel","buffLabel","afterStats","narration","startArea","aiToggle","startBtn","actions","restartBtn","log","meetingLog","meetingChoices","meetingInput","meetingSend"
 ].forEach(id => { el[id] = document.getElementById(id); });
 
 const clampHp = v => Math.max(0, Math.min(MAX_HP, Math.round(v)));
@@ -139,9 +139,15 @@ const clampOpponentHp = v => Math.max(0, Math.min(char().maxHp, Math.round(v)));
 const opponentInsertionHp = () => Math.floor(char().maxHp * 0.6);
 const roll = () => 1 + Math.floor(Math.random() * 6);
 
-function insertionChance() {
+function insertionThresholds() {
+   if (state.insertRule === "early") return { taishi:40, ratio:0.75 };
+   if (state.insertRule === "late") return { taishi:25, ratio:0.45 };
+   return { taishi:INSERTION_HP, ratio:0.6 };
+ }
+ function insertionChance() {
   if (state.inserted) return 1;
-  if (state.taishiHp > INSERTION_HP || state.wachiHp > opponentInsertionHp()) return 0;
+  const th = insertionThresholds();
+  if (state.taishiHp > th.taishi || state.wachiHp > Math.floor(char().maxHp * th.ratio)) return 0;
   return Math.min(0.95, stage().insertBonus + char().insertionBase + (INSERTION_HP - state.taishiHp) * 0.01 + (opponentInsertionHp() - state.wachiHp) * 0.01);
 }
 
@@ -240,7 +246,7 @@ function wachiCounter(counterMultiplier, commandId = "") {
   const ratio = state.wachiHp / opponent.maxHp;
   let base = ratio > 0.7 ? 2 : ratio > 0.36 ? 3 : 4;
   if (state.inserted) base += 1;
-  base += (attack.bonus || 0) + opponent.counterBonus;
+  base += (attack.bonus || 0) + opponent.counterBonus + (state.promise === "paizuri" && attack.name.includes("パイズリ") ? 1 : 0);
   let multiplier = counterMultiplier * stage().counterMult;
   if (opponent.id === "aizawa" && commandId && commandId === state.lastCommandId) {
     multiplier *= 1.35;
@@ -298,6 +304,7 @@ async function generateAiNarration(event) {
         prompt:[
           `あなたは、グラビアアイドル「${char().name}」のファンの女性で、本人ではありません。特徴: ${char().trait}。`,
           `神田大志と、${stage().name}でセックスバトルをしています。${stage().desc}` ,
+          `打ち合わせで決めたこと：衣装は${state.outfit}、相手からの呼び方は「${state.callName}」、挿入ルールは${state.insertRule}、アフターバトルは${state.afterLength}ターン、約束は${state.promise || "特になし"}。${state.meetingFree.length ? "自由打ち合わせ：" + state.meetingFree.join("／") : ""}これらを描写に反映してください。`,
           "大志とわちみなみのバトル、大志と相澤仁美のバトル、3P・タッグバトルの過去ログを参考にしてください。1投稿は長めにし、台詞・喘ぎ・擬音の合間に（）内で心理、駆け引き、体勢、観客や番組の空気まで描写してください。相手は大志の反応を読み、煽り、プライドを刺激し、勝ち誇ります。大志も喘ぎながら反撃し、強気に煽り返します。",
           `--- ${char().id}.txt バトルログ ---`,
           style,
@@ -500,12 +507,12 @@ function finishAfterBattle() {
 
 function finish(won) {
   state.finished = false;
-  state.afterActive = true; state.afterTurn = 0; state.heat = 100; state.overkill = 0;
+  state.afterActive = true; state.afterTurn = 0; state.afterMax = state.afterLength; state.heat = 100; state.overkill = 0;
   state.matchWinner = won ? "taishi" : "opponent";
   state.taishiClimax = won ? 0 : 1;
   state.opponentClimax = won ? 1 : 0;
   el.speech.textContent = won ? char().lose : char().win;
-  el.narration.textContent += `\n\n【決着！しかし、試合はまだ終わらない】勝者は${won ? "神田大志" : char().name}に確定。ここから6ターンのアフターバトルが始まります。`;
+  el.narration.textContent += `\n\n【決着！しかし、試合はまだ終わらない】勝者は${won ? "神田大志" : char().name}に確定。ここから${state.afterLength}ターンのアフターバトルが始まります。`;
   el.restartBtn.hidden = true;
   addLog(won ? `${char().name}が先に絶頂。大志の勝ち！アフターバトル開始。` : `大志が先に絶頂。${char().name}の勝ち！アフターバトル開始。`);
   renderActions();
@@ -547,14 +554,87 @@ document.querySelectorAll(".character-card").forEach(button => {
   });
 });
 
+
+const MEETING_QUESTIONS = [
+  { key:"outfit", ask:() => `【衣装はどうしましょうか。${stage().name}でしたら、${stage().id === "ring" ? "ビキニ、サンタ衣装、ラウンドガール風" : stage().id === "bath" ? "タオル一枚、湯上がりバスタオル、濡れたビキニ" : stage().id === "sauna" ? "タオル一枚、サウナハット＋タオル、汗だくのビキニ" : "泡まみれ、濡れたシャツ、タオル一枚"}あたりが良いかなと思います。】`,
+    choices:() => stage().id === "ring" ? ["ビキニ","サンタ衣装","ラウンドガール風"] : stage().id === "bath" ? ["タオル一枚","湯上がりバスタオル","濡れたビキニ"] : stage().id === "sauna" ? ["タオル一枚","サウナハット＋タオル","汗だくのビキニ"] : ["泡まみれ","濡れたシャツ","タオル一枚"] },
+  { key:"callName", ask:() => "【呼び方はどうしましょうか。前回より距離が近づいた感じで、変えても良いかなと思います。】",
+    choices:() => ["先輩","大志さん","大志くん","大志"] },
+  { key:"insertRule", ask:() => "【挿入の解禁はどうしましょうか。早めに解禁すると激しくなりますし、遅めだと前戯の攻め合いが長くなります。】",
+    choices:() => [["早めに解禁","early"],["通常通り","normal"],["じっくり削ってから","late"]] },
+  { key:"afterLength", ask:() => "【決着後のアフターバトルは、どのくらい続けましょうか。勝敗が決まってからも、回復して続きをやる感じでお願いしたいです。】",
+    choices:() => [["短めに4ターン",4],["通常の6ターン",6],["長めに10ターン",10]] },
+  { key:"promise", ask:() => "【最後に、今回の約束を決めたいです。得意技を中心にするか、挿入後の攻め合いを濃くするか、制限なしで全力か。】",
+    choices:() => [["パイズリ中心でお願いします","paizuri"],["挿入後の攻め合いを濃く","insertion"],["制限なしで全力で","full"]] }
+];
+function meetingAppend(who, text) { el.meetingLog.textContent += `${who}>【${text}】\n\n`; el.meetingLog.scrollTop = el.meetingLog.scrollHeight; }
+async function meetingReply(userText) {
+  const fallback = `了解致しました。${userText}ですね。では、その感じで備えさせて頂きますね。`;
+  if (!el.aiToggle.checked) return fallback;
+  try {
+    const r = await fetch("/api/deepseek",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+      character:char().id,
+      prompt:`あなたはグラビアアイドル「${char().name}」のファンの女性で、本人ではありません。大志と試合前の打ち合わせをしています。【】内のPL会話で、普通の丁寧なテンションのまま、衣装・呼び方・挿入ルール・決着後の続きなど、どエロいことを事務的に話してください。喘いだりバトル描写をしたりしないでください。ステージは${stage().name}。大志の発言に短く返事してください。`,
+      history:[{role:"user",content:`【${userText}】`}],historicalMemory:[],image:""})});
+    if (!r.ok) return fallback;
+    const d = await r.json();
+    return (d.reply || fallback).replace(/^.*?【/,"").replace(/】\s*$/,"").trim() || fallback;
+  } catch(_) { return fallback; }
+}
+function renderMeeting() {
+  el.meetingChoices.innerHTML = "";
+  if (state.meetingDone) {
+    const b=document.createElement("button");b.className="meeting-choice";b.textContent="【打ち合わせ完了。この内容で開始できます】";b.disabled=true;el.meetingChoices.appendChild(b);return;
+  }
+  const q = MEETING_QUESTIONS[state.meetingStep];
+  for (const c of q.choices()) {
+    const label = Array.isArray(c) ? c[0] : c; const value = Array.isArray(c) ? c[1] : c;
+    const b=document.createElement("button");b.type="button";b.className="meeting-choice";b.textContent=`【${label}でお願いします。】`;
+    b.onclick = async () => {
+      el.meetingChoices.querySelectorAll("button").forEach(x=>x.disabled=true);
+      meetingAppend("神田大志", `${label}でお願いします。`);
+      if (q.key === "outfit") state.outfit = value;
+      if (q.key === "callName") state.callName = value;
+      if (q.key === "insertRule") state.insertRule = value;
+      if (q.key === "afterLength") state.afterLength = value;
+      if (q.key === "promise") state.promise = value;
+      meetingAppend(char().name, await meetingReply(`${label}でお願いします。`));
+      state.meetingStep += 1;
+      if (state.meetingStep >= MEETING_QUESTIONS.length) {
+        state.meetingDone = true;
+        meetingAppend(char().name, `では、${stage().name}で、衣装は${state.outfit}、呼び方は${state.callName}で。決着後も${state.afterLength}ターン続きをやる感じで、待機しておきますね。`);
+      } else {
+        meetingAppend(char().name, MEETING_QUESTIONS[state.meetingStep].ask().replace(/^【|】$/g,""));
+      }
+      renderMeeting();
+    };
+    el.meetingChoices.appendChild(b);
+  }
+}
+function resetMeeting() {
+  state.meetingStep=0;state.meetingDone=false;state.meetingFree=[];
+  el.meetingLog.textContent="";
+  meetingAppend(char().name, `よろしくお願いしますね。次戦は${stage().name}ということで、備えさせて頂きます。`);
+  meetingAppend(char().name, MEETING_QUESTIONS[0].ask().replace(/^【|】$/g,""));
+  renderMeeting();
+}
+el.meetingSend.addEventListener("click", async () => {
+  const text = el.meetingInput.value.trim().replace(/^【|】$/g,""); if (!text) return;
+  el.meetingInput.value=""; state.meetingFree.push(text);
+  meetingAppend("神田大志", text);
+  meetingAppend(char().name, await meetingReply(text));
+});
 document.querySelectorAll(".stage-card").forEach(button => {
   button.addEventListener("click", () => {
     if (state.started && !state.finished) return;
     state.stageId = button.dataset.stage;
-    document.querySelectorAll(".stage-card").forEach(b => b.classList.toggle("selected", b === button));
+    
+document.querySelectorAll(".stage-card").forEach(b => b.classList.toggle("selected", b === button));
     el.narration.textContent = `${stage().name}での対戦です。${stage().desc}`;
+    resetMeeting();
     render();
   });
 });
 setupImage();
+resetMeeting();
 render();
