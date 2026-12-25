@@ -348,13 +348,14 @@ async function generateAiNarration(attack, action, result) {
           "形式は必ず次にしてください。",
           "わちみなみ > 喘ぎと台詞♡（パイズリの行動と、大志の反応への地の文描写。擬音を入れる）【射精ゲージ○○%】",
           "攻めはパイズリ中心です。手は爆乳を寄せたり圧をかけたりするだけにし、手コキやフェラはしないでください。",
+          "必ず技名を強調して書いてください。例: 『爆乳パイズリ！』『高速パイズリ！』『深谷間パイズリ！』『乳首コリコリパイズリ！』『最終奥義・爆乳プレス！』のように、技名を叫ぶ形で入れてください。",
           "打ち合わせの【】PL会話は入れないでください。ルール説明や選択肢も書かないでください。",
           `現在: ${state.minute}分目終了、攻め: ${attack.phase}、擬音: ${attack.sound}`,
           `大志の行動: ${action.name}。${result.actionText}`,
           result.critical ? "今回は急所を擦るクリティカルな攻めでした。" : "今回は通常の攻めでした。",
           `大志の射精ゲージ: ${Math.round(state.limit)}%、わちみなみの興奮度: ${Math.round(state.excitement)}%、大志の集中力: ${Math.round(state.focus)}%`,
           state.limit >= 100
-            ? "射精ゲージが100%に達したので、搾り取って勝った余韻まで書いてください。"
+            ? "射精ゲージが100%に達しました。大志を派手に射精させ、射精音は『どびゅるるるるっ！♡どっびゅ！♡ぶびゅるるる！♡どぷどぷどぷっ！♡』のように激しく長く書き、搾り取り切って勝ち誇る余韻まで濃く書いてください。"
             : state.minute >= 10
               ? "10分耐え切られたので、悔しさと感じすぎた余韻を書いてください。"
               : "まだバトルは続きます。次も搾り取る気満々で煽ってください。"
@@ -405,6 +406,11 @@ async function takeTurn(action) {
   const aiNarration = await generateAiNarration(attack, action, result);
   if (aiNarration) narration = aiNarration;
 
+  if (state.limit >= 100) {
+    narration += "\n\n神田大志 > イく、イくイく……っ！！出るぅううっっ！！どびゅるるるるっ！♡どっびゅ！♡ぶびゅるるる！♡どぷどぷどぷっ！♡びゅるるるるるっ！！♡";
+  } else if (state.excitement >= 100) {
+    narration += "\n\nわちみなみ > んぁぁぁっっ！！イっちゃうぅううっっ！！♡ビクビクビクビクッッ！！♡（全身を震わせ、腰を跳ねさせて派手に絶頂する）";
+  }
   el.narration.textContent = narration;
   addLog(`${state.minute}分目：${action.name}。射精ゲージ ${Math.round(state.limit)}% / 興奮度 ${Math.round(state.excitement)}%。`);
 

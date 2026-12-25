@@ -209,6 +209,9 @@ function wachiCounter(counterMultiplier, commandId = "") {
     state.grapple = true;
     note = "根本はるみの密着ホールドで、次の攻めが弱まる。";
   }
+  if (attack.name.includes("手コキ") && dice >= 4) attack = { ...attack, name:"高速手コキ" };
+  if (attack.name.includes("フェラ")) attack = { ...attack, name: dice >= 5 ? "喉奥フェラ" : "バキュームフェラ" };
+  if (attack.name === "パイズリ") attack = { ...attack, name:"爆乳パイズリ" };
   const damage = Math.max(1, Math.round((base + dice + (dice === 6 ? 3 : 0)) * multiplier));
   state.taishiHp = clampHp(state.taishiHp - damage);
   return { attack, dice, damage, note };
@@ -255,11 +258,17 @@ async function generateAiNarration(event) {
           "神田大志 > 台詞と喘ぎ（大志の行動描写）【HP:○○/50】",
           `${char().name} > 台詞と喘ぎ♡（反撃描写）【HP:○○/${char().maxHp}】`,
           "HPや勝敗、サイコロの結果は変更しないでください。ルール説明は書かないでください。",
+          "相手の投稿では、必ず技名を強調して書いてください。例: 『パイズリ！』『手コキ！』『高速手コキ！』『喉奥フェラ！』『バキュームフェラ！』のように、技名を台詞や地の文の中で大きく叫ぶ形にしてください。",
+          "技名は反撃内容と一致させ、擬音と喘ぎを濃く入れて、エロく派手に描写してください。",
           `ターン: ${state.turn}、フェーズ: ${state.inserted ? "挿入中" : "前戯"}`,
           `大志の行動: ${event.playerText}。サイコロ${event.playerDice}、相手へのダメージ${event.playerDamage}。`,
           event.counterText ? `${char().short}の反撃: ${event.counterText}。サイコロ${event.counterDice}、大志へのダメージ${event.counterDamage}。` : "相手の反撃はありません。",
           `現在のHP: 大志${state.taishiHp}/50、${char().short}${state.wachiHp}/${char().maxHp}。`,
-          state.wachiHp <= 0 ? `${char().short}が先に絶頂して負けました。` : state.taishiHp <= 0 ? "大志が先に絶頂して負けました。" : "まだ決着はついていません。"
+          state.wachiHp <= 0
+            ? `${char().short}が先に絶頂して負けました。最後は長く派手に絶頂させ、ビクビクと全身を震わせ、潮や愛液、腰の跳ね、悔しさと快感の余韻まで濃く書いてください。`
+            : state.taishiHp <= 0
+              ? "大志が先に絶頂して負けました。最後は派手に射精させ、射精音は『どびゅるるるるっ！♡どっびゅ！♡ぶびゅるるる！♡どぷどぷどぷっ！♡』のように激しく長く書き、相手が搾り取り切って勝ち誇る余韻まで濃く書いてください。"
+              : "まだ決着はついていません。"
         ].join("\n"),
         history:[{ role:"user", content:"このターンを、過去のセックスバトルログ風に2投稿で書いてください。" }],
         historicalMemory:[],
@@ -279,7 +288,13 @@ async function generateAiNarration(event) {
 async function finishTurn(event, fallback) {
   el.narration.textContent = "攻め合っています…";
   const ai = await generateAiNarration(event);
-  el.narration.textContent = ai || fallback;
+  let text = ai || fallback;
+  if (state.taishiHp <= 0) {
+    text += `\n\n神田大志 > イく、イくイくイく……っ！！出る、出るぅううっっ！！（限界を超え、腰を跳ねさせながら派手に射精する）どびゅるるるるっ！♡どっびゅ！♡ぶびゅるるる！♡どぷどぷどぷっ！♡びゅるるるるるっ！！♡【HP:0/50】\n\n${char().name} > ほらほらぁ♡全部出しなさいっ！（最後の一滴まで搾り取り、勝ち誇って見下ろす）【HP:${state.wachiHp}/${char().maxHp}】`;
+  } else if (state.wachiHp <= 0) {
+    text += `\n\n${char().name} > んぁぁぁぁっっ！！イく、イっちゃうぅううっっ！！♡（全身をビクビクビクッと震わせ、腰を大きく跳ねさせて派手に絶頂する。潮と愛液が溢れ、快感に溺れて崩れ落ちる）ビクビクビクビクッッ！！♡ぷしゃぁぁっ！♡【HP:0/${char().maxHp}】`;
+  }
+  el.narration.textContent = text;
   addLog(`${state.turn}ターン目：大志HP${state.taishiHp} / ${char().short}HP${state.wachiHp}${state.inserted ? "（挿入中）" : ""}`);
   if (state.wachiHp <= 0) finish(true);
   else if (state.taishiHp <= 0) finish(false);
@@ -317,7 +332,7 @@ async function takeTurn(command) {
   const fallback =
     `神田大志 > ${dice === 6 ? "ほら、イっちまえよ……っ！！" : `いくぞ、${char().short}……っ！`}（${command.text}。サイコロ${dice}、${damage}ダメージ）【HP:${state.taishiHp}/50】\n\n` +
     (counter
-      ? `${char().name} > んはぁっ♡まだまだですよっ！（${counter.attack.name}で反撃し、${counter.attack.text}。${counter.note || ""}サイコロ${counter.dice}、${counter.damage}ダメージ）【HP:${state.wachiHp}/${char().maxHp}】`
+      ? `${char().name} > んはぁっ♡まだまだですよっ！【${counter.attack.name}！】（${counter.attack.name}で反撃し、${counter.attack.text}。${counter.note || ""}サイコロ${counter.dice}、${counter.damage}ダメージ）【HP:${state.wachiHp}/${char().maxHp}】`
       : `${char().name} > んぁぁぁっっ！！だ、だめぇぇっ！！（快感に屈し、先に絶頂してしまう）【HP:0/${char().maxHp}】`);
 
   state.lastCommandId = command.id;
@@ -359,7 +374,7 @@ async function attemptInsertion() {
     el.speech.textContent = char().resist;
     const fallback =
       `神田大志 > くっ、入れて……っ！（挿入を狙うが、相手に腰を引かれて主導権を奪われる）【HP:${state.taishiHp}/50】\n\n` +
-      `${char().name} > ふふ、焦りすぎですよっ♡（${counter.attack.name}で反撃し、${counter.attack.text}。${counter.damage}ダメージ）【HP:${state.wachiHp}/${char().maxHp}】`;
+      `${char().name} > ふふ、焦りすぎですよっ♡【${counter.attack.name}！】（${counter.attack.name}で反撃し、${counter.attack.text}。${counter.damage}ダメージ）【HP:${state.wachiHp}/${char().maxHp}】`;
     await finishTurn({
       playerText:"挿入に失敗した", playerDice:dice, playerDamage:0,
       counterText:counter.attack.text, counterDice:counter.dice, counterDamage:counter.damage
