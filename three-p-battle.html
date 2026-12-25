@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>3Pセックスバトル</title><link rel="stylesheet" href="./three-p-battle.css"></head>
+<body><main class="game">
+<header class="hero"><p class="eyebrow">SPECIAL 3P SEX BATTLE</p><h1>3Pセックス<br>バトル</h1>
+<p class="rule">大志1人 vs グラドル2人。先に絶頂したら負け。2人とも絶頂させれば勝ち。決着後も8ターンのアフターバトルが続く。</p>
+<nav class="nav"><a href="./index.html">イメチャへ戻る</a><a href="./sex-battle.html">1対1セックスバトル</a><a href="./paizuri-battle.html">パイズリ耐久</a></nav></header>
+<section class="stage">
+<div class="versus"><div class="fighter"><span>神田大志</span><strong id="taishiHpText">HP 70/70</strong><div class="bar"><i id="taishiHpBar"></i></div></div><div class="vs">VS</div>
+<div class="fighter"><span id="opp0Name">わちみなみ</span><strong id="opp0HpText">HP 40/40</strong><div class="bar"><i id="opp0HpBar"></i></div></div>
+<div class="fighter"><span id="opp1Name">相澤仁美</span><strong id="opp1HpText">HP 45/45</strong><div class="bar"><i id="opp1HpBar"></i></div></div></div>
+<div class="characters"><div class="character-wrap"><img id="img0" alt="対戦相手1"></div><div class="character-wrap"><img id="img1" alt="対戦相手2"></div>
+<div class="phase" id="phaseBadge">試合前</div><div class="speech" id="speech">2人がかりで搾り取ってあげます♡</div><div class="dice" id="diceDisplay"></div></div>
+<div class="meter"><div><span id="meterLabel">連携ゲージ</span><strong id="meterValue">0%</strong></div><div class="bar"><i id="meterBar"></i></div><p id="meterHint">均等に攻めると連携が上がり、合体技が来ます。片方ばかり攻めるともう片方が嫉妬します。</p></div>
+</section>
+<section class="panel"><div class="turn-row"><span id="turnLabel">開始前</span><span id="targetLabel"></span></div>
+<div id="afterStats" class="after-stats" hidden></div><div id="narration" class="narration">ペアを選んでゴングを鳴らしてください。</div>
+<div id="startArea"><div class="pair-select" id="pairSelect">
+<button type="button" class="pair-card selected" data-pair="wacchi-aizawa"><strong>わちみなみ＋相澤仁美</strong><span>爆乳＋軟乳</span><small>ダブルパイズリ</small></button>
+<button type="button" class="pair-card" data-pair="wacchi-harumi"><strong>わちみなみ＋根本はるみ</strong><span>パイズリ＋圧倒的密着</span><small>爆乳包囲網</small></button>
+<button type="button" class="pair-card" data-pair="aizawa-harumi"><strong>相澤仁美＋根本はるみ</strong><span>経験＋伝説級</span><small>最強ペア</small></button></div>
+<label class="ai-toggle"><input type="checkbox" id="aiToggle" checked><span>DeepSeekで3人の投稿を生成する</span></label>
+<button id="startBtn" class="primary">ゴングを鳴らして開始</button></div>
+<div id="actions" class="actions" hidden></div><button id="restartBtn" class="secondary" hidden>再戦する</button></section>
+<section class="log-panel"><h2>バトルログ</h2><ol id="log" class="log"></ol></section>
+</main><script src="./three-p-battle.js"></script></body></html>
