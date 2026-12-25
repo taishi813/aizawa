@@ -112,11 +112,18 @@ const AFTER_WIN_COMMANDS = [
   {id:"closeAfter",name:"密着キスで締め付ける",desc:"熱気を保ちながらじっくり追い込む。"}
 ];
 
+const STAGES={
+ ring:{id:"ring",name:"格闘リング",desc:"テレビ企画のリング型ベッド。観客とカメラの前で、ゴング、実況、煽り合い、再戦の因縁がある。観客やカメラを意識した派手なロルにしてください。",insertBonus:0,counterMult:1},
+ bath:{id:"bath",name:"無観客・混浴",desc:"無観客の混浴。観客もカメラもいません。湯気、水音、濡れた肌、湯船の縁や洗い場での密着を描写し、二人だけの背徳感と本音の煽り合いを濃くしてください。",insertBonus:.10,counterMult:1.08},
+ sauna:{id:"sauna",name:"無観客・サウナ",desc:"無観客のサウナ。観客もカメラもいません。熱気、汗、息苦しさ、木のベンチ、ロウリュの蒸気を描写し、熱で余裕を失っていく様子を濃くしてください。",insertBonus:.05,counterMult:1.05},
+ shower:{id:"shower",name:"狭いシャワー室",desc:"狭いシャワー室。観客もカメラもいません。逃げ場のない密着、壁やガラスへの押し付け、シャワーの水音、泡と濡れた肌を描写し、距離の近さと圧迫感を濃くしてください。",insertBonus:.05,counterMult:1.15}
+};
+const stage = () => STAGES[state.stageId];
 const state = {
   started:false, finished:false, turn:0,
   taishiHp:MAX_HP, wachiHp:MAX_HP,
   inserted:false, buff:0, heals:3, aiEnabled:true, opponentId:"wacchi", lastCommandId:"", grapple:false,
-  afterActive:false, afterTurn:0, afterMax:6, matchWinner:"", heat:100, taishiClimax:0, opponentClimax:0, overkill:0
+  stageId:"ring", afterActive:false, afterTurn:0, afterMax:6, matchWinner:"", heat:100, taishiClimax:0, opponentClimax:0, overkill:0
 };
 
 const el = {};
@@ -135,7 +142,7 @@ const roll = () => 1 + Math.floor(Math.random() * 6);
 function insertionChance() {
   if (state.inserted) return 1;
   if (state.taishiHp > INSERTION_HP || state.wachiHp > opponentInsertionHp()) return 0;
-  return Math.min(0.92, char().insertionBase + (INSERTION_HP - state.taishiHp) * 0.01 + (opponentInsertionHp() - state.wachiHp) * 0.01);
+  return Math.min(0.95, stage().insertBonus + char().insertionBase + (INSERTION_HP - state.taishiHp) * 0.01 + (opponentInsertionHp() - state.wachiHp) * 0.01);
 }
 
 function setupImage() {
@@ -234,7 +241,7 @@ function wachiCounter(counterMultiplier, commandId = "") {
   let base = ratio > 0.7 ? 2 : ratio > 0.36 ? 3 : 4;
   if (state.inserted) base += 1;
   base += (attack.bonus || 0) + opponent.counterBonus;
-  let multiplier = counterMultiplier;
+  let multiplier = counterMultiplier * stage().counterMult;
   if (opponent.id === "aizawa" && commandId && commandId === state.lastCommandId) {
     multiplier *= 1.35;
     note = "同じ攻めを読まれ、反撃が強くなった。";
@@ -290,7 +297,7 @@ async function generateAiNarration(event) {
         character:char().id,
         prompt:[
           `あなたは、グラビアアイドル「${char().name}」のファンの女性で、本人ではありません。特徴: ${char().trait}。`,
-          "神田大志と、テレビ企画のリング型ベッドでセックスバトルをしています。観客とカメラの前で、ゴング、煽り合い、再戦の因縁がある雰囲気です。",
+          `神田大志と、${stage().name}でセックスバトルをしています。${stage().desc}` ,
           "大志とわちみなみのバトル、大志と相澤仁美のバトル、3P・タッグバトルの過去ログを参考にしてください。1投稿は長めにし、台詞・喘ぎ・擬音の合間に（）内で心理、駆け引き、体勢、観客や番組の空気まで描写してください。相手は大志の反応を読み、煽り、プライドを刺激し、勝ち誇ります。大志も喘ぎながら反撃し、強気に煽り返します。",
           `--- ${char().id}.txt バトルログ ---`,
           style,
@@ -352,20 +359,23 @@ async function takeTurn(command) {
   if (!state.started || state.finished) return;
   el.actions.querySelectorAll("button").forEach(b => { b.disabled = true; });
   state.turn += 1;
+  if (stage().id === "sauna") { state.taishiHp = clampHp(state.taishiHp - 1); state.wachiHp = clampOpponentHp(state.wachiHp - 1); }
   const dice = roll();
   showDice("大志", dice);
 
   let damage = Math.max(0, command.base + dice + state.buff + (dice === 6 ? 3 : 0) - (dice === 1 ? 2 : 0));
   if (state.grapple && command.id !== "taunt" && command.id !== "defend") damage = Math.floor(damage / 2);
   state.grapple = false;
-  if (command.id === "taunt") { damage = Math.floor(Math.random() * 3); state.buff = 3; }
+  if (command.id === "taunt") { damage = Math.floor(Math.random() * 3); state.buff = stage().id === "ring" ? 4 : 3; }
   else if (command.id === "defend") {
     damage = 0;
     state.heals -= 1;
-    state.taishiHp = clampHp(state.taishiHp + 3);
+    state.taishiHp = clampHp(state.taishiHp + (stage().id === "shower" ? 1 : 3));
     state.buff = 0;
   } else state.buff = 0;
 
+  if (stage().id === "bath" && (command.id === "finger" || command.id === "cunni")) damage += 1;
+  if (stage().id === "shower" && (command.id === "kiss" || command.id === "close")) damage += 1;
   state.wachiHp = clampOpponentHp(state.wachiHp - damage);
   el.speech.textContent = dice === 6 ? char().hurt : char().resist;
 
@@ -395,6 +405,7 @@ async function attemptInsertion() {
   if (!state.started || state.finished || chance <= 0) return;
   el.actions.querySelectorAll("button").forEach(b => { b.disabled = true; });
   state.turn += 1;
+  if (stage().id === "sauna") { state.taishiHp = clampHp(state.taishiHp - 1); state.wachiHp = clampOpponentHp(state.wachiHp - 1); }
   const dice = roll();
   const success = Math.random() < chance;
   showDice("挿入判定", dice);
@@ -402,7 +413,9 @@ async function attemptInsertion() {
   if (success) {
     state.inserted = true;
     const damage = 2 + Math.floor(Math.random() * 4);
-    state.wachiHp = clampOpponentHp(state.wachiHp - damage);
+    if (stage().id === "bath" && (command.id === "finger" || command.id === "cunni")) damage += 1;
+  if (stage().id === "shower" && (command.id === "kiss" || command.id === "close")) damage += 1;
+  state.wachiHp = clampOpponentHp(state.wachiHp - damage);
     el.speech.textContent = char().hurt;
     let counter = null;
     if (state.wachiHp > 0) counter = wachiCounter(1);
@@ -505,7 +518,7 @@ function startGame() {
   el.restartBtn.hidden = true;
   el.diceDisplay.classList.remove("show");
   el.speech.textContent = char().intro;
-  el.narration.textContent = `神田大志 > いくぞ、${char().short}……！（リング型ベッドの中央で対峙し、試合開始のゴングが響く）【HP:50/50】\n\n${char().name} > 望むところですよっ♡（${char().trait}。詰め寄ってくる）【HP:${char().maxHp}/${char().maxHp}】`;
+  el.narration.textContent = `神田大志 > いくぞ、${char().short}……！（${stage().name}で対峙し、試合が始まる）【HP:50/50】\n\n${char().name} > 望むところですよっ♡（${char().trait}。詰め寄ってくる）【HP:${char().maxHp}/${char().maxHp}】`;
   addLog("セックスバトル開始。");
   renderActions();
   render();
@@ -534,5 +547,14 @@ document.querySelectorAll(".character-card").forEach(button => {
   });
 });
 
+document.querySelectorAll(".stage-card").forEach(button => {
+  button.addEventListener("click", () => {
+    if (state.started && !state.finished) return;
+    state.stageId = button.dataset.stage;
+    document.querySelectorAll(".stage-card").forEach(b => b.classList.toggle("selected", b === button));
+    el.narration.textContent = `${stage().name}での対戦です。${stage().desc}`;
+    render();
+  });
+});
 setupImage();
 render();

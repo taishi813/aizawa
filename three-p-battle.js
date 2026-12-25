@@ -37,7 +37,14 @@ const AFTER_WIN=[
  {id:"finger",name:"クンニ＆指で追い込む",desc:"弱点を直接攻める。"},
  {id:"close",name:"密着キスで締め付ける",desc:"熱気を保って追い込む。"}
 ];
-const state={started:false,finished:false,turn:0,taishiHp:70,pairId:"wacchi-aizawa",opps:[],target:0,lastTarget:-1,inserted:-1,buff:0,heals:3,synergy:0,aiEnabled:true,afterActive:false,afterTurn:0,afterMax:8,matchWinner:"",heat:100,taishiClimax:0,overkill:0};
+const STAGES={
+ ring:{id:"ring",name:"格闘リング",desc:"テレビ企画のリング型ベッド。観客とカメラの前で、ゴング、実況、煽り合い、再戦の因縁がある。観客やカメラを意識した派手なロルにしてください。",insertBonus:0,counterMult:1},
+ bath:{id:"bath",name:"無観客・混浴",desc:"無観客の混浴。観客もカメラもいません。湯気、水音、濡れた肌、湯船の縁や洗い場での密着を描写し、二人だけの背徳感と本音の煽り合いを濃くしてください。",insertBonus:.10,counterMult:1.08},
+ sauna:{id:"sauna",name:"無観客・サウナ",desc:"無観客のサウナ。観客もカメラもいません。熱気、汗、息苦しさ、木のベンチ、ロウリュの蒸気を描写し、熱で余裕を失っていく様子を濃くしてください。",insertBonus:.05,counterMult:1.05},
+ shower:{id:"shower",name:"狭いシャワー室",desc:"狭いシャワー室。観客もカメラもいません。逃げ場のない密着、壁やガラスへの押し付け、シャワーの水音、泡と濡れた肌を描写し、距離の近さと圧迫感を濃くしてください。",insertBonus:.05,counterMult:1.15}
+};
+const stage=()=>STAGES[state.stageId];
+const state={stageId:"ring",started:false,finished:false,turn:0,taishiHp:70,pairId:"wacchi-aizawa",opps:[],target:0,lastTarget:-1,inserted:-1,buff:0,heals:3,synergy:0,aiEnabled:true,afterActive:false,afterTurn:0,afterMax:8,matchWinner:"",heat:100,taishiClimax:0,overkill:0};
 const el={};["taishiHpText","taishiHpBar","opp0Name","opp0HpText","opp0HpBar","opp1Name","opp1HpText","opp1HpBar","img0","img1","phaseBadge","speech","diceDisplay","meterLabel","meterValue","meterBar","meterHint","turnLabel","targetLabel","afterStats","narration","startArea","aiToggle","startBtn","actions","restartBtn","log"].forEach(id=>el[id]=document.getElementById(id));
 const pair=()=>PAIRS[state.pairId]; const roll=()=>1+Math.floor(Math.random()*6);
 function setupOpps(){state.opps=pair().ids.map(id=>({...CHARS[id],hp:CHARS[id].maxHp,climax:0,jealousy:0}));}
@@ -54,7 +61,7 @@ function render(){
  if(state.matchWinner)el.afterStats.textContent=`決着済み：${state.matchWinner==="taishi"?"大志の勝ち":pair().ids.map(id=>CHARS[id].name).join("＋")+"の勝ち"} ／ 延長 ${state.afterTurn}/${state.afterMax} ／ 大志射精 ${state.taishiClimax}回 ／ ${state.opps.map(o=>o.short+"絶頂"+o.climax+"回").join(" ／ ")} ／ 追い打ち ${state.overkill}pt`;
 }
 function addLog(t){const li=document.createElement("li");li.textContent=t;el.log.appendChild(li);}
-function insertionChance(i){const o=state.opps[i];if(state.taishiHp>42||o.hp>o.maxHp*.6)return 0;return Math.min(.92,.5+(42-state.taishiHp)*.01+(o.maxHp*.6-o.hp)*.01);}
+function insertionChance(i){const o=state.opps[i];if(state.taishiHp>42||o.hp>o.maxHp*.6)return 0;return Math.min(.95,stage().insertBonus+.5+(42-state.taishiHp)*.01+(o.maxHp*.6-o.hp)*.01);}
 function renderActions(){
  el.actions.innerHTML="";el.actions.hidden=!state.started||(state.finished&&!state.afterActive);if(el.actions.hidden)return;
  if(state.afterActive){(state.matchWinner==="taishi"?AFTER_WIN:AFTER_LOSE).forEach(c=>{const b=document.createElement("button");b.className="action after";b.innerHTML=`<strong>${c.name}</strong><span>${c.desc}</span>`;b.onclick=()=>takeAfterTurn(c);el.actions.appendChild(b);});return;}
@@ -67,7 +74,7 @@ function renderActions(){
 function counterFrom(o,mult){
  const dice=roll();let name=o.attacks[Math.floor(Math.random()*o.attacks.length)];
  if(state.inserted>=0&&state.opps[state.inserted]!==o)name=Math.random()<.5?"爆乳パイズリ":"バキュームフェラ";
- let dmg=Math.max(1,Math.round((1+dice+(dice===6?2:0))*.55*mult));
+ let dmg=Math.max(1,Math.round((1+dice+(dice===6?2:0))*.55*mult*stage().counterMult));
  if(o.jealousy>=60){dmg+=3;o.jealousy=40;} 
  state.taishiHp-=dmg;return{name,dice,dmg,opp:o};
 }
@@ -78,7 +85,7 @@ async function aiNarration(event){
  const battleStyle=await loadBattleStyle();
  const prompt=[
   `あなたはグラビアアイドル${state.opps.map(o=>o.name).join("と")}のファンの女性たちで、本人ではありません。`,
-  "神田大志とテレビ企画のリング型ベッドで3Pセックスバトルをしています。観客、カメラ、ゴング、嫉妬と連携がある雰囲気です。",
+  `神田大志と${stage().name}で3Pセックスバトルをしています。${stage().desc}嫉妬と連携があります。`,
   "大志とわちみなみのバトル、大志と相澤仁美のバトル、3P・タッグバトルの過去ログを参考にしてください。1投稿は長めにし、台詞・喘ぎ・擬音の合間に（）内で心理、駆け引き、体勢、観客や番組の空気まで描写してください。2人は同時に別々の場所を攻め、嫉妬・取り合い・連携を入れ、個性を分けてください。",
   "--- 文体参考ここから ---",battleStyle,"--- 文体参考ここまで ---",
   "出力は神田大志、"+state.opps.map(o=>o.name).join("、")+"の3投稿だけ。喘ぎ、擬音、（）内の地の文、技名の強調、HP表記を入れてください。",
@@ -107,15 +114,15 @@ async function finishTurn(event,fallback){
  render();
 }
 async function takeTurn(command){
- el.actions.querySelectorAll("button").forEach(b=>b.disabled=true);state.turn++;
+ el.actions.querySelectorAll("button").forEach(b=>b.disabled=true);state.turn++;if(stage().id==="sauna"){state.taishiHp=Math.max(0,state.taishiHp-1);state.opps.forEach(o=>o.hp=Math.max(0,o.hp-1));}
  if(state.inserted>=0)state.target=state.inserted;
  const target=state.opps[state.target];const dice=roll();el.diceDisplay.textContent=`🎲 大志 ${dice}`;
  let dmg=Math.max(0,command.base+dice+state.buff+(dice===6?3:0)-(dice===1?2:0));
  if(command.id==="taunt"){dmg=Math.floor(Math.random()*3);state.buff=3;state.opps.forEach(o=>o.jealousy=Math.min(100,o.jealousy+15));}
- else if(command.id==="defend"){dmg=0;state.heals--;state.taishiHp=Math.min(70,state.taishiHp+4);state.buff=0;}
+ else if(command.id==="defend"){dmg=0;state.heals--;state.taishiHp=Math.min(70,state.taishiHp+(stage().id==="shower"?2:4));state.buff=0;}
  else state.buff=0;
  if(command.id==="switch"){state.inserted=1-state.inserted;state.target=state.inserted;}
- const hit=state.opps[state.target];hit.hp=Math.max(0,hit.hp-dmg);
+ if(stage().id==="bath"&&(command.id==="finger"||command.id==="cunni"))dmg+=1;if(stage().id==="shower"&&(command.id==="kiss"||command.id==="close"))dmg+=1;const hit=state.opps[state.target];hit.hp=Math.max(0,hit.hp-dmg);
  state.opps.forEach((o,i)=>{if(i===state.target)o.jealousy=Math.max(0,o.jealousy-10);else if(o.hp>0)o.jealousy=Math.min(100,o.jealousy+20);});
  if(state.lastTarget>=0&&state.lastTarget!==state.target)state.synergy=Math.min(100,state.synergy+25);else state.synergy=Math.min(100,state.synergy+10);
  state.lastTarget=state.target;
@@ -192,10 +199,11 @@ function startGame(){
  Object.assign(state,{started:true,finished:false,turn:0,taishiHp:70,target:0,lastTarget:-1,inserted:-1,buff:0,heals:3,synergy:0,aiEnabled:el.aiToggle.checked,afterActive:false,afterTurn:0,matchWinner:"",heat:100,taishiClimax:0,overkill:0});
  setupOpps();setupImages();el.log.innerHTML="";el.startArea.hidden=true;el.restartBtn.hidden=true;
  el.speech.textContent="2人がかりで搾り取ってあげます♡";
- el.narration.textContent=`神田大志 > 2人相手でも負けねぇぞ……！（リング型ベッドで対峙し、ゴングが響く）【HP:70/70】\n\n`+state.opps.map(o=>`${o.name} > 望むところですよっ♡（${o.trait}）【HP:${o.maxHp}/${o.maxHp}】`).join("\n\n");
+ el.narration.textContent=`神田大志 > 2人相手でも負けねぇぞ……！（${stage().name}で対峙し、試合が始まる）【HP:70/70】\n\n`+state.opps.map(o=>`${o.name} > 望むところですよっ♡（${o.trait}）【HP:${o.maxHp}/${o.maxHp}】`).join("\n\n");
  addLog("3Pセックスバトル開始。");renderActions();render();
 }
 el.startBtn.onclick=startGame;
 el.restartBtn.onclick=()=>{state.started=false;state.finished=false;state.afterActive=false;state.matchWinner="";state.taishiHp=70;setupOpps();setupImages();el.startArea.hidden=false;el.restartBtn.hidden=true;el.narration.textContent="再戦できます。ペアを選んでゴングを鳴らしてください。";renderActions();render();};
 document.querySelectorAll(".pair-card").forEach(b=>b.onclick=()=>{if(state.started&&!state.finished)return;state.pairId=b.dataset.pair;document.querySelectorAll(".pair-card").forEach(x=>x.classList.toggle("selected",x===b));setupOpps();setupImages();el.narration.textContent=`${state.opps.map(o=>o.name).join("＋")}との3Pバトルです。合体技は【${pair().combo}！】。`;render();});
+document.querySelectorAll(".stage-card").forEach(b=>b.onclick=()=>{if(state.started&&!state.finished)return;state.stageId=b.dataset.stage;document.querySelectorAll(".stage-card").forEach(x=>x.classList.toggle("selected",x===b));el.narration.textContent=`${stage().name}での3Pバトルです。${stage().desc}`;render();});
 setupOpps();setupImages();render();
