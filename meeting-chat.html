@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>打ち合わせ・雑談ルーム</title><link rel="stylesheet" href="./meeting-chat.css"></head>
+<body><main class="game">
+<header class="hero"><p class="eyebrow">OPEN CHAT / PL TALK</p><h1>打ち合わせ・<br>雑談ルーム</h1>
+<p class="rule">バトルとは別のオープンチャット。内のPL会話で、普通のテンションのまま、どんなセックスが興奮するか、次戦の約束、衣装や場所の希望を話せます。</p>
+<nav class="nav"><a href="./index.html">イメチャへ戻る</a><a href="./sex-battle.html">セックスバトル</a><a href="./three-p-battle.html">3Pバトル</a></nav></header>
+<section class="panel">
+<label class="select-label">話す相手
+<select id="charSelect">
+<option value="wacchi">わちみなみ</option><option value="aizawa">相澤仁美</option><option value="harumi">根本はるみ</option>
+<option value="ogura">小倉優香</option><option value="misato">深川美怜</option><option value="riho">吉岡里帆</option>
+<option value="yui">夏来唯</option><option value="megumi">MEGUMI</option><option value="reina">加藤玲菜</option>
+<option value="tomaru">都丸紗也華</option><option value="rika">泉里香</option><option value="ina">榎原依那</option>
+</select></label>
+<div class="character-wrap"><img id="characterImg" alt="話す相手"><div class="speech" id="speech">【こんばんは。今日は打ち合わせですか、それとも雑談ですか？】</div></div>
+<div id="chatLog" class="chat-log" aria-live="polite"></div>
+<div class="input-row"><textarea id="chatInput" rows="3" placeholder="【どんなセックスが興奮するか、普通に話しましょう】"></textarea><button id="sendBtn" class="primary">送る</button></div>
+<div class="actions-row">
+<button id="saveBtn" type="button">この打ち合わせをバトルへ引き継ぐ</button>
+<button id="copyBtn" type="button">ログをコピー</button>
+<button id="clearBtn" type="button">履歴を消す</button>
+</div>
+<p class="note">会話はこのブラウザに保存されます。「バトルへ引き継ぐ」を押すと、直近の打ち合わせ内容がセックスバトル／3Pバトルの描写に反映されます。</p>
+</section></main><script src="./meeting-chat.js"></script></body></html>

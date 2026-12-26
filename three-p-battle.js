@@ -86,7 +86,7 @@ async function aiNarration(event){
  const prompt=[
   `あなたはグラビアアイドル${state.opps.map(o=>o.name).join("と")}のファンの女性たちで、本人ではありません。`,
   `神田大志と${stage().name}で3Pセックスバトルをしています。${stage().desc}嫉妬と連携があります。`,
-  `打ち合わせで決めたこと：衣装は${state.outfit}、呼び方は「${state.callName}」、挿入ルールは${state.insertRule}、アフターバトルは${state.afterLength}ターン、約束は${state.promise||"特になし"}。${state.meetingFree.length?"自由打ち合わせ："+state.meetingFree.join("／"):""}描写に反映してください。`,
+  `打ち合わせで決めたこと：衣装は${state.outfit}、呼び方は「${state.callName}」、挿入ルールは${state.insertRule}、アフターバトルは${state.afterLength}ターン、約束は${state.promise||"特になし"}。${state.meetingFree.length?"自由打ち合わせ："+state.meetingFree.join("／"):""}描写に反映してください。${localStorage.getItem("meetingChatSummary")?"雑談ルームでの打ち合わせ："+localStorage.getItem("meetingChatSummary"):""}`,
   "大志とわちみなみのバトル、大志と相澤仁美のバトル、3P・タッグバトルの過去ログを参考にしてください。1投稿は長めにし、台詞・喘ぎ・擬音の合間に（）内で心理、駆け引き、体勢、観客や番組の空気まで描写してください。2人は同時に別々の場所を攻め、嫉妬・取り合い・連携を入れ、個性を分けてください。",
   "--- 文体参考ここから ---",battleStyle,"--- 文体参考ここまで ---",
   "出力は神田大志、"+state.opps.map(o=>o.name).join("、")+"の3投稿だけ。喘ぎ、擬音、（）内の地の文、技名の強調、HP表記を入れてください。",

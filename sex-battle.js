@@ -304,7 +304,7 @@ async function generateAiNarration(event) {
         prompt:[
           `あなたは、グラビアアイドル「${char().name}」のファンの女性で、本人ではありません。特徴: ${char().trait}。`,
           `神田大志と、${stage().name}でセックスバトルをしています。${stage().desc}` ,
-          `打ち合わせで決めたこと：衣装は${state.outfit}、相手からの呼び方は「${state.callName}」、挿入ルールは${state.insertRule}、アフターバトルは${state.afterLength}ターン、約束は${state.promise || "特になし"}。${state.meetingFree.length ? "自由打ち合わせ：" + state.meetingFree.join("／") : ""}これらを描写に反映してください。`,
+          `打ち合わせで決めたこと：衣装は${state.outfit}、相手からの呼び方は「${state.callName}」、挿入ルールは${state.insertRule}、アフターバトルは${state.afterLength}ターン、約束は${state.promise || "特になし"}。${state.meetingFree.length ? "自由打ち合わせ：" + state.meetingFree.join("／") : ""}これらを描写に反映してください。${localStorage.getItem("meetingChatSummary") ? "雑談ルームでの打ち合わせ：" + localStorage.getItem("meetingChatSummary") : ""}`,
           "大志とわちみなみのバトル、大志と相澤仁美のバトル、3P・タッグバトルの過去ログを参考にしてください。1投稿は長めにし、台詞・喘ぎ・擬音の合間に（）内で心理、駆け引き、体勢、観客や番組の空気まで描写してください。相手は大志の反応を読み、煽り、プライドを刺激し、勝ち誇ります。大志も喘ぎながら反撃し、強気に煽り返します。",
           `--- ${char().id}.txt バトルログ ---`,
           style,
