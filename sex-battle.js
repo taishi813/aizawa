@@ -123,14 +123,14 @@ const state = {
   started:false, finished:false, turn:0,
   taishiHp:MAX_HP, wachiHp:MAX_HP,
   inserted:false, buff:0, heals:3, aiEnabled:true, opponentId:"wacchi", lastCommandId:"", grapple:false,
-  stageId:"ring", meetingStep:0, meetingDone:false, outfit:"ビキニ", callName:"大志さん", insertRule:"normal", afterLength:6, promise:"", meetingFree:[], afterActive:false, afterTurn:0, afterMax:6, matchWinner:"", heat:100, taishiClimax:0, opponentClimax:0, overkill:0
+  stageId:"ring", meetingStep:0, meetingDone:false, meetingDecided:{}, outfit:"ビキニ", callName:"大志さん", insertRule:"normal", afterLength:6, promise:"", meetingFree:[], afterActive:false, afterTurn:0, afterMax:6, matchWinner:"", heat:100, taishiClimax:0, opponentClimax:0, overkill:0
 };
 
 const el = {};
 [
   "taishiHpText","taishiHpBar","wachiHpText","wachiHpBar","characterWrap","characterImg",
   "phaseBadge","speech","diceDisplay","insertionRate","insertionBar","insertionHint",
-  "opponentName","turnLabel","buffLabel","afterStats","narration","startArea","aiToggle","startBtn","actions","restartBtn","log","meetingLog","meetingChoices","meetingInput","meetingSend"
+  "opponentName","turnLabel","buffLabel","afterStats","narration","startArea","aiToggle","startBtn","actions","restartBtn","log","meetingLog","meetingInput","meetingSend"
 ].forEach(id => { el[id] = document.getElementById(id); });
 
 const clampHp = v => Math.max(0, Math.min(MAX_HP, Math.round(v)));
@@ -148,7 +148,7 @@ function insertionThresholds() {
   if (state.inserted) return 1;
   const th = insertionThresholds();
   if (state.taishiHp > th.taishi || state.wachiHp > Math.floor(char().maxHp * th.ratio)) return 0;
-  return Math.min(0.95, stage().insertBonus + char().insertionBase + (INSERTION_HP - state.taishiHp) * 0.01 + (opponentInsertionHp() - state.wachiHp) * 0.01);
+  return 1;
 }
 
 function setupImage() {
@@ -177,7 +177,7 @@ function render() {
     : state.inserted
     ? "挿入中。互いの快感が一気に高まり、HPの削り合いが激しくなります。"
     : chance > 0
-      ? "挿入コマンド解放中。互いのHPがさらに低いほど成功率が上がります。"
+      ? "挿入コマンド解放中。条件を満たしているので成功率100%です。"
       : `挿入には大志HP${INSERTION_HP}以下、${char().short}HP${opponentInsertionHp()}以下が必要です。現在、大志${state.taishiHp} / ${char().short}${state.wachiHp}。`;
   el.phaseBadge.textContent = !state.started ? "試合前" : state.afterActive ? "アフターバトル" : state.finished ? "試合終了" : state.inserted ? "挿入フェーズ" : "前戯フェーズ";
   el.turnLabel.textContent = state.afterActive ? `延長 ${state.afterTurn + 1}/${state.afterMax}ターン目` : state.started ? `${state.turn}ターン目` : "開始前";
@@ -230,7 +230,7 @@ function renderActions() {
     button.type = "button";
     button.className = "action insertion";
     button.disabled = chance <= 0;
-    button.innerHTML = `<strong>挿入する</strong><span>${chance > 0 ? `成功率${Math.round(chance * 100)}%。成功すれば最終局面へ。失敗すると大きく反撃される。` : `大志HP${INSERTION_HP}以下・${char().short}HP${opponentInsertionHp()}以下で解放される。`}</span>`;
+    button.innerHTML = `<strong>挿入する</strong><span>${chance > 0 ? `条件を満たしたので成功率100%。最終局面へ進む。` : `大志HP${INSERTION_HP}以下・${char().short}HP${opponentInsertionHp()}以下で解放される。`}</span>`;
     button.addEventListener("click", attemptInsertion);
     el.actions.appendChild(button);
   }
@@ -581,38 +581,27 @@ async function meetingReply(userText) {
     return (d.reply || fallback).replace(/^.*?【/,"").replace(/】\s*$/,"").trim() || fallback;
   } catch(_) { return fallback; }
 }
-function renderMeeting() {
-  el.meetingChoices.innerHTML = "";
-  if (state.meetingDone) {
-    const b=document.createElement("button");b.className="meeting-choice";b.textContent="【打ち合わせ完了。この内容で開始できます】";b.disabled=true;el.meetingChoices.appendChild(b);return;
-  }
-  const q = MEETING_QUESTIONS[state.meetingStep];
-  for (const c of q.choices()) {
-    const label = Array.isArray(c) ? c[0] : c; const value = Array.isArray(c) ? c[1] : c;
-    const b=document.createElement("button");b.type="button";b.className="meeting-choice";b.textContent=`【${label}でお願いします。】`;
-    b.onclick = async () => {
-      el.meetingChoices.querySelectorAll("button").forEach(x=>x.disabled=true);
-      meetingAppend("神田大志", `${label}でお願いします。`);
-      if (q.key === "outfit") state.outfit = value;
-      if (q.key === "callName") state.callName = value;
-      if (q.key === "insertRule") state.insertRule = value;
-      if (q.key === "afterLength") state.afterLength = value;
-      if (q.key === "promise") state.promise = value;
-      meetingAppend(char().name, await meetingReply(`${label}でお願いします。`));
-      state.meetingStep += 1;
-      if (state.meetingStep >= MEETING_QUESTIONS.length) {
-        state.meetingDone = true;
-        meetingAppend(char().name, `では、${stage().name}で、衣装は${state.outfit}、呼び方は${state.callName}で。決着後も${state.afterLength}ターン続きをやる感じで、待機しておきますね。`);
-      } else {
-        meetingAppend(char().name, MEETING_QUESTIONS[state.meetingStep].ask().replace(/^【|】$/g,""));
-      }
-      renderMeeting();
-    };
-    el.meetingChoices.appendChild(b);
-  }
+function renderMeeting() {}
+
+function parseMeetingDecision(text) {
+  const outfits=["サンタ衣装","ラウンドガール風","湯上がりバスタオル","濡れたビキニ","サウナハット＋タオル","汗だくのビキニ","泡まみれ","濡れたシャツ","タオル一枚","ビキニ"];
+  for (const o of outfits) if (text.includes(o)) { state.outfit=o; state.meetingDecided.outfit=true; }
+  for (const c of ["先輩","大志さん","大志くん"]) if (text.includes(c)) { state.callName=c; state.meetingDecided.callName=true; }
+  if (/呼び捨て|大志で/.test(text)) { state.callName="大志"; state.meetingDecided.callName=true; }
+  if (/早め|早く解禁/.test(text)) { state.insertRule="early"; state.meetingDecided.insertRule=true; }
+  else if (/じっくり|遅め|削ってから/.test(text)) { state.insertRule="late"; state.meetingDecided.insertRule=true; }
+  else if (/通常通り|普通で/.test(text) && state.meetingStep===2) { state.insertRule="normal"; state.meetingDecided.insertRule=true; }
+  const m=text.match(/(4|6|8|10|12)\s*ターン/); if (m) { state.afterLength=Number(m[1]); state.meetingDecided.afterLength=true; }
+  if (/短め/.test(text)) { state.afterLength=state.afterLength===8?6:4; state.meetingDecided.afterLength=true; }
+  if (/長め/.test(text)) { state.afterLength=state.afterLength===8?12:10; state.meetingDecided.afterLength=true; }
+  if (/パイズリ中心|ダブルパイズリ/.test(text)) { state.promise="paizuri"; state.meetingDecided.promise=true; }
+  else if (/挿入後/.test(text)) { state.promise="insertion"; state.meetingDecided.promise=true; }
+  else if (/制限なし|全力/.test(text)) { state.promise="full"; state.meetingDecided.promise=true; }
+  while (state.meetingStep < MEETING_QUESTIONS.length && state.meetingDecided[MEETING_QUESTIONS[state.meetingStep].key]) state.meetingStep++;
+  state.meetingDone = state.meetingStep >= MEETING_QUESTIONS.length;
 }
 function resetMeeting() {
-  state.meetingStep=0;state.meetingDone=false;state.meetingFree=[];
+  state.meetingStep=0;state.meetingDone=false;state.meetingDecided={};state.meetingFree=[];
   el.meetingLog.textContent="";
   meetingAppend(char().name, `よろしくお願いしますね。次戦は${stage().name}ということで、備えさせて頂きます。`);
   meetingAppend(char().name, MEETING_QUESTIONS[0].ask().replace(/^【|】$/g,""));
@@ -622,7 +611,10 @@ el.meetingSend.addEventListener("click", async () => {
   const text = el.meetingInput.value.trim().replace(/^【|】$/g,""); if (!text) return;
   el.meetingInput.value=""; state.meetingFree.push(text);
   meetingAppend("神田大志", text);
+  parseMeetingDecision(text);
   meetingAppend(char().name, await meetingReply(text));
+  if (state.meetingDone) meetingAppend(char().name, `では、${stage().name}で、衣装は${state.outfit}、呼び方は${state.callName}で。決着後も${state.afterLength}ターン続きをやる感じで、待機しておきますね。`);
+  else meetingAppend(char().name, MEETING_QUESTIONS[state.meetingStep].ask().replace(/^【|】$/g,""));
 });
 document.querySelectorAll(".stage-card").forEach(button => {
   button.addEventListener("click", () => {
