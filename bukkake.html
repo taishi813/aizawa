@@ -146,7 +146,7 @@ function draw(){
  ctx.fillStyle='rgba(255,47,146,.92)';ctx.fillRect(0,0,W,64);
  ctx.fillStyle='#fff';ctx.font='900 34px sans-serif';ctx.textAlign='center';ctx.fillText('GRADOL SEX BATTLE ♡ BUKKAKE',450,44);
  for(const f of floaters){ctx.save();ctx.globalAlpha=Math.max(0,f.life);ctx.translate(f.x,f.y);ctx.rotate(f.rot);ctx.font='1000 '+f.size+'px sans-serif';ctx.lineWidth=8;ctx.strokeStyle='rgba(122,0,48,.9)';ctx.fillStyle='#fff';ctx.strokeText(f.text,0,0);ctx.fillText(f.text,0,0);ctx.restore()}
- if(finished){ctx.save();ctx.translate(450,300);ctx.rotate(-.06);ctx.font='1000 92px sans-serif';ctx.lineWidth=16;ctx.strokeStyle='#7a0030';const t='完全搾り取り♡';ctx.strokeText(t,0,0);const tg=ctx.createLinearGradient(0,-80,0,20);tg.addColorStop(0,'#fff7ae');tg.addColorStop(.5,'#ffd166');tg.addColorStop(1,'#ff2f92');ctx.fillStyle=tg;ctx.fillText(t,0,0);ctx.font='900 40px sans-serif';ctx.fillStyle='#fff';ctx.lineWidth=8;const t2='フィニッシュ！射精 '+count+'回';ctx.strokeText(t2,0,70);ctx.fillText(t2,0,70);ctx.restore()}
+ if(finished){ctx.save();ctx.translate(450,1190);ctx.rotate(-.06);ctx.font='1000 64px sans-serif';ctx.lineWidth=16;ctx.strokeStyle='#7a0030';const t='完全搾り取り♡';ctx.strokeText(t,0,0);const tg=ctx.createLinearGradient(0,-80,0,20);tg.addColorStop(0,'#fff7ae');tg.addColorStop(.5,'#ffd166');tg.addColorStop(1,'#ff2f92');ctx.fillStyle=tg;ctx.fillText(t,0,0);ctx.font='900 40px sans-serif';ctx.fillStyle='#fff';ctx.lineWidth=8;const t2='フィニッシュ！射精 '+count+'回';ctx.strokeText(t2,0,70);ctx.fillText(t2,0,70);ctx.restore()}
 }
 function makeSplat(x,y){
  const streaks=[],drops=[];
