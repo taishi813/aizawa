@@ -32,10 +32,10 @@ document.getElementById("downloadBtn").onclick=async()=>{
  const load=src=>new Promise((res,rej)=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>res(i);i.onerror=rej;i.src=src;});
  try{
   const woman=await load(`./${c.id}.png`).catch(()=>load(c.img));
-  ctx.drawImage(woman,360,90,620,820);
+  ctx.drawImage(woman,430,110,450,760);
   const taishi=await load(window.TAISHI_IMG);
   ctx.shadowColor="rgba(0,0,0,.65)";ctx.shadowBlur=36;ctx.shadowOffsetX=22;
-  ctx.drawImage(taishi,-30,300,520,820);
+  ctx.drawImage(taishi,10,260,450,860);
   ctx.shadowBlur=0;ctx.shadowOffsetX=0;
   ctx.fillStyle="#ff2f92";ctx.fillRect(0,0,900,64);
   ctx.fillStyle="#fff";ctx.font="900 30px sans-serif";ctx.textAlign="center";
