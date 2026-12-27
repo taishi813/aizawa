@@ -31,7 +31,7 @@ document.getElementById("downloadBtn").onclick=async()=>{
  ctx.fillStyle=g;ctx.fillRect(0,0,900,1260);
  const load=src=>new Promise((res,rej)=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>res(i);i.onerror=rej;i.src=src;});
  try{
-  const woman=await load(c.img).catch(()=>load(`./${c.id}.png`));
+  const woman=await load(`./${c.id}.png`).catch(()=>load(c.img));
   ctx.drawImage(woman,360,90,620,820);
   const taishi=await load(window.TAISHI_IMG);
   ctx.shadowColor="rgba(0,0,0,.65)";ctx.shadowBlur=36;ctx.shadowOffsetX=22;
@@ -44,6 +44,6 @@ document.getElementById("downloadBtn").onclick=async()=>{
   ctx.fillText(`神田大志 vs ${c.name}`,36,1080);
   ctx.fillStyle="#ffd166";ctx.font="1000 72px sans-serif";
   ctx.fillText(title.value.trim()||c.sub,36,1160);
-  const a=document.createElement("a");a.download=`dvd-jacket-${c.id}.png`;a.href=canvas.toDataURL("image/png");a.click();
+  const url=canvas.toDataURL("image/png");const w=window.open(url,"_blank");if(!w){const a=document.createElement("a");a.download=`dvd-jacket-${c.id}.png`;a.href=url;a.click();}
  }catch(_){alert("画像の合成に失敗しました。表示中のジャケットをスクリーンショットしてください。");}
 };
