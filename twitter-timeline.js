@@ -17,10 +17,10 @@ function fallbackPosts(name,theme){
 }
 async function aiPosts(name,theme){
  let style="";
- try{const r=await fetch("./logmake.txt",{cache:"no-store"});if(r.ok)style=(await r.text()).slice(0,3500);}catch(_){}
+ try{const r=await fetch("./x.txt",{cache:"no-store"});if(r.ok)style=(await r.text()).slice(0,3500);}catch(_){}
  const r=await fetch("/api/deepseek",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
-  character:"logmake",
-  prompt:`あなたは公式Xアカウント「グラドルセックスバトル♡」です。神田大志と${name}の架空の対戦成績・配信開始・DVD化・再戦決定などを、Twitterの投稿として6件生成してください。テーマ：${theme||"自由"}。各投稿は2〜4文、宣伝文句らしく、射精回数や通算成績などの具体的な数字を入れてください。JSON配列の文字列だけを返してください。参考：${style}`,
+  character:"x",
+  prompt:`あなたは公式Xアカウント「グラドルセックスバトル♡」です。神田大志と${name}の架空の対戦成績・配信開始・DVD化・再戦決定などを、Twitterの投稿として6件生成してください。テーマ：${theme||"自由"}。過去ログのように【神田大志vs名前　第○回戦】で始まる煽り文を中心に、各投稿は3〜6文で、試合の展開と決着、射精回数や通算成績などの具体的な数字を入れてください。配信開始やDVD化の告知も混ぜてください。JSON配列の文字列だけを返してください。参考：${style}`,
   history:[{role:"user",content:"タイムラインを生成してください"}],historicalMemory:[],image:""})});
  if(!r.ok)throw new Error("ai");
  const d=await r.json();const text=d.reply||"";
