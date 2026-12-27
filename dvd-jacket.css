@@ -12,3 +12,9 @@ main{display:grid;place-items:center;padding:10px 16px 40px}
 .title span{display:block;font-size:1.35rem;font-weight:900}.title strong{display:block;font-size:2.5rem;line-height:1.05;color:#ffd166}
 .catch{position:absolute;left:16px;right:16px;bottom:42px;z-index:5;font-weight:800;color:#ffb7d9}
 .meta{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-around;gap:6px;padding:10px;background:rgba(0,0,0,.72);font-size:.72rem;z-index:5}
+
+.jacket.bg-black{background:#000}
+.jacket.bg-ring{background:radial-gradient(circle at 50% 18%,#a51c6b,#2a0a1e 55%,#0d0410)}
+.jacket.bg-bath{background:linear-gradient(180deg,#0d3b4c,#14606e 45%,#0a2e3d)}
+.jacket.bg-sauna{background:linear-gradient(180deg,#5a3418,#8a5524 50%,#3a2110)}
+.woman{right:2%;top:auto;bottom:11%;width:50%;height:70%;object-fit:contain;object-position:bottom center;z-index:2}

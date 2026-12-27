@@ -11,31 +11,34 @@ const CHARS=[
 {id:"ina",name:"榎原依那",img:"https://intervalues6.com/e/enoharaina162.jpg",sub:"新世代・無観客決戦"},
 {id:"megumi",name:"MEGUMI",img:"https://intervaluesh.com/m/megumi24.jpg",sub:"パワーパイズリ編"},
 {id:"tomaru",name:"都丸紗也華",img:"https://intervaluesb.com/t/tomarusayaka647.jpg",sub:"深夜の本気バトル"}];
-const sel=document.getElementById("charSelect"),title=document.getElementById("titleInput");
+const sel=document.getElementById("charSelect"),title=document.getElementById("titleInput"),bgSel=document.getElementById("bgSelect");
 CHARS.forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textContent=c.name;sel.appendChild(o);});
 function make(){
  const c=CHARS.find(x=>x.id===sel.value);
- const img=document.getElementById("womanImg");img.src=c.img;img.onerror=()=>{img.onerror=null;img.src=`./${c.id}.png`;};
+ const img=document.getElementById("womanImg");img.src=(window.WOMAN_CUTOUTS&&window.WOMAN_CUTOUTS[c.id])||c.img;img.onerror=()=>{img.onerror=null;img.src=`./${c.id}.png`;};
+ document.getElementById("jacket").className="jacket bg-"+bgSel.value;
  document.getElementById("matchTitle").textContent=`神田大志 vs ${c.name}`;
  document.getElementById("subTitle").textContent=title.value.trim()||c.sub;
  const d=new Date(Date.now()+14*864e5);
  document.getElementById("releaseDate").textContent=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} 発売予定`;
 }
-document.getElementById("makeBtn").onclick=make;sel.onchange=make;make();
+document.getElementById("makeBtn").onclick=make;sel.onchange=make;bgSel.onchange=make;make();
 
 document.getElementById("downloadBtn").onclick=async()=>{
  const c=CHARS.find(x=>x.id===sel.value);
  const canvas=document.createElement("canvas");canvas.width=900;canvas.height=1260;
  const ctx=canvas.getContext("2d");
- const g=ctx.createRadialGradient(650,260,80,450,630,900);g.addColorStop(0,"#8f145f");g.addColorStop(1,"#1a0714");
+ const bgs={black:["#000","#000"],ring:["#a51c6b","#0d0410"],bath:["#14606e","#0a2e3d"],sauna:["#8a5524","#3a2110"]};
+ const [c1,c2]=bgs[bgSel.value]||bgs.ring;
+ const g=ctx.createRadialGradient(450,240,80,450,630,950);g.addColorStop(0,c1);g.addColorStop(1,c2);
  ctx.fillStyle=g;ctx.fillRect(0,0,900,1260);
  const load=src=>new Promise((res,rej)=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>res(i);i.onerror=rej;i.src=src;});
  try{
-  const woman=await load(`./${c.id}.png`).catch(()=>load(c.img));
-  ctx.drawImage(woman,430,110,450,760);
+  const woman=await load(window.WOMAN_CUTOUTS[c.id]);
+  const wh=860,ww=wh*woman.width/woman.height;ctx.drawImage(woman,880-ww,1020-wh,ww,wh);
   const taishi=await load(window.TAISHI_IMG);
   ctx.shadowColor="rgba(0,0,0,.65)";ctx.shadowBlur=36;ctx.shadowOffsetX=22;
-  ctx.drawImage(taishi,10,260,450,860);
+  const th=860,tw=th*taishi.width/taishi.height;ctx.drawImage(taishi,20,1020-th,tw,th);
   ctx.shadowBlur=0;ctx.shadowOffsetX=0;
   ctx.fillStyle="#ff2f92";ctx.fillRect(0,0,900,64);
   ctx.fillStyle="#fff";ctx.font="900 30px sans-serif";ctx.textAlign="center";
