@@ -2,6 +2,13 @@
 const NAMES={wacchi:"わちみなみ",aizawa:"相澤仁美",harumi:"根本はるみ",ogura:"小倉優香",misato:"深川美怜",riho:"吉岡里帆",yui:"夏来唯",reina:"加藤玲菜",rika:"泉里香",ina:"榎原依那"};
 const el={};["charSelect","themeInput","imageUrlInput","generateBtn","timeline"].forEach(id=>el[id]=document.getElementById(id));
 const IMAGE_POOL={"wacchi": ["https://contents.magazinesummit.jp/_wp/wp-content/uploads/2018/06/0612watiminami.jpg", "https://images.entamenext.com/articles/13000/13222/OG/4f3ca3638c6ebebefa1d315a929b6d7a.jpg", "https://tarzanweb.jp/uploads/2019/10/01/20191001rm_wachiminami03.jpg"], "aizawa": ["https://idle-girl.com/wp-content/uploads/2018/11/aizawa_hitomi_g005.jpg", "https://oppai.blog/wp-content/uploads/2026/01/20230220162329b47.jpg", "https://blog-imgs-159.fc2.com/u/u/m/uumoecsvldk3/2023022016195912a.jpg"], "harumi": ["https://oppai.blog/wp-content/uploads/2025/12/20210814182222a23.jpg", "https://oppai.blog/wp-content/uploads/2025/12/20210814180939143.jpg", "https://blog-imgs-145.fc2.com/u/u/m/uumoecsvldk3/202108141809197ce.jpg"]};
+IMAGE_POOL.riho=["https://intervaluesb.com/y/yosiokariho225.jpg", "https://intervaluesb.com/y/yosiokariho226.jpg"];
+IMAGE_POOL.yui=["https://intervaluese.com/n/natukiyui163.jpg", "https://intervaluese.com/n/natukiyui164.jpg"];
+IMAGE_POOL.reina=["https://intervaluesj.com/k/kato_rena1.jpg", "https://intervaluesj.com/k/kato_rena2.jpg"];
+IMAGE_POOL.rika=["https://intervaluesb.com/i/izumirika34.jpg", "https://intervaluesb.com/i/izumirika35.jpg"];
+IMAGE_POOL.ina=["https://intervalues6.com/e/enoharaina162.jpg", "https://intervalues6.com/e/enoharaina163.jpg"];
+IMAGE_POOL.megumi=["https://intervaluesh.com/m/megumi24.jpg", "https://intervaluesh.com/m/megumi25.jpg"];
+IMAGE_POOL.tomaru=["https://intervaluesb.com/t/tomarusayaka647.jpg", "https://intervaluesb.com/t/tomarusayaka648.jpg"];
 const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 function pastDate(){const d=new Date(Date.now()-rnd(1,1800)*864e5);d.setHours(rnd(18,23),rnd(0,59));return d;}
 function fmt(d){return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getDate()).padStart(2,"0")} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;}
