@@ -1,16 +1,16 @@
 document.getElementById("taishiImg").src=window.TAISHI_IMG;
 "use strict";
 const CHARS=[
-{id:"wacchi",name:"わちみなみ",sub:"爆乳新星バトル",line:"先輩、今日こそ搾り取ります♡",record:"大志 5勝4敗1分",climax:"絶頂 23回",ejac:"射精 19回",points:"名勝負 98点",move:"爆乳パイズリ",weak:"耳元で名前を呼ばれること"},
-{id:"aizawa",name:"相澤仁美",sub:"軟乳女王決戦",line:"同じ攻め、もう読めてますよ♡",record:"大志 3勝5敗",climax:"絶頂 18回",ejac:"射精 21回",points:"名勝負 96点",move:"顔面パイズリ",weak:"じっくり焦らされること"},
-{id:"harumi",name:"根本はるみ",sub:"爆乳爆根完全ドキュメント",line:"逃げ場、ありませんよ♡",record:"大志 1勝4敗",climax:"絶頂 9回",ejac:"射精 17回",points:"名勝負 99点",move:"爆乳ホールド",weak:"密着キスで堪えられること"},
-{id:"riho",name:"吉岡里帆",sub:"清楚系最終決戦",line:"清楚な顔で、搾り取ります♡",record:"大志 2勝1敗",climax:"絶頂 11回",ejac:"射精 8回",points:"名勝負 91点",move:"清楚系密着攻め",weak:"真面目に煽られること"},
-{id:"yui",name:"夏来唯",sub:"過激派参戦",line:"最初から全力でいきます♡",record:"大志 2勝2敗",climax:"絶頂 14回",ejac:"射精 13回",points:"名勝負 93点",move:"高速手コキ",weak:"主導権を奪われること"},
-{id:"reina",name:"加藤玲菜",sub:"憧れのパイズリ決戦",line:"大志さんのこと、ずっと研究してました♡",record:"大志 1勝0敗",climax:"絶頂 6回",ejac:"射精 5回",points:"名勝負 94点",move:"憧れのパイズリ",weak:"褒められながら攻められること"},
-{id:"rika",name:"泉里香",sub:"女王の密着攻め",line:"女王の密着、耐えられますか♡",record:"大志 2勝3敗",climax:"絶頂 15回",ejac:"射精 16回",points:"名勝負 95点",move:"女王の密着グラインド",weak:"耳元で囁かれること"},
-{id:"ina",name:"榎原依那",sub:"新世代・無観客決戦",line:"新世代の搾り取り、見せます♡",record:"大志 3勝1敗",climax:"絶頂 16回",ejac:"射精 11回",points:"名勝負 92点",move:"新世代パイズリ",weak:"じっと見つめられること"},
-{id:"megumi",name:"MEGUMI",sub:"パワーパイズリ編",line:"パワーで押し切ります♡",record:"大志 1勝3敗",climax:"絶頂 10回",ejac:"射精 15回",points:"名勝負 97点",move:"パワーパイズリ",weak:"丁寧に焦らされること"},
-{id:"tomaru",name:"都丸紗也華",sub:"深夜の本気バトル",line:"深夜の本気、受け止めて♡",record:"大志 2勝2敗1分",climax:"絶頂 13回",ejac:"射精 12回",points:"名勝負 93点",move:"深夜の密着攻め",weak:"名前を呼び捨てにされること"}];
+{id:"wacchi",scale:0.8,name:"わちみなみ",sub:"爆乳新星バトル",line:"先輩、今日こそ搾り取ります♡",record:"大志 5勝4敗1分",climax:"絶頂 23回",ejac:"射精 19回",points:"名勝負 98点",move:"爆乳パイズリ",weak:"耳元で名前を呼ばれること"},
+{id:"aizawa",scale:0.66,name:"相澤仁美",sub:"軟乳女王決戦",line:"同じ攻め、もう読めてますよ♡",record:"大志 3勝5敗",climax:"絶頂 18回",ejac:"射精 21回",points:"名勝負 96点",move:"顔面パイズリ",weak:"じっくり焦らされること"},
+{id:"harumi",scale:0.7,name:"根本はるみ",sub:"爆乳爆根完全ドキュメント",line:"逃げ場、ありませんよ♡",record:"大志 1勝4敗",climax:"絶頂 9回",ejac:"射精 17回",points:"名勝負 99点",move:"爆乳ホールド",weak:"密着キスで堪えられること"},
+{id:"riho",scale:0.74,name:"吉岡里帆",sub:"清楚系最終決戦",line:"清楚な顔で、搾り取ります♡",record:"大志 2勝1敗",climax:"絶頂 11回",ejac:"射精 8回",points:"名勝負 91点",move:"清楚系密着攻め",weak:"真面目に煽られること"},
+{id:"yui",scale:0.75,name:"夏来唯",sub:"過激派参戦",line:"最初から全力でいきます♡",record:"大志 2勝2敗",climax:"絶頂 14回",ejac:"射精 13回",points:"名勝負 93点",move:"高速手コキ",weak:"主導権を奪われること"},
+{id:"reina",scale:0.86,name:"加藤玲菜",sub:"憧れのパイズリ決戦",line:"大志さんのこと、ずっと研究してました♡",record:"大志 1勝0敗",climax:"絶頂 6回",ejac:"射精 5回",points:"名勝負 94点",move:"憧れのパイズリ",weak:"褒められながら攻められること"},
+{id:"rika",scale:0.75,name:"泉里香",sub:"女王の密着攻め",line:"女王の密着、耐えられますか♡",record:"大志 2勝3敗",climax:"絶頂 15回",ejac:"射精 16回",points:"名勝負 95点",move:"女王の密着グラインド",weak:"耳元で囁かれること"},
+{id:"ina",scale:0.7,name:"榎原依那",sub:"新世代・無観客決戦",line:"新世代の搾り取り、見せます♡",record:"大志 3勝1敗",climax:"絶頂 16回",ejac:"射精 11回",points:"名勝負 92点",move:"新世代パイズリ",weak:"じっと見つめられること"},
+{id:"megumi",scale:0.8,name:"MEGUMI",sub:"パワーパイズリ編",line:"パワーで押し切ります♡",record:"大志 1勝3敗",climax:"絶頂 10回",ejac:"射精 15回",points:"名勝負 97点",move:"パワーパイズリ",weak:"丁寧に焦らされること"},
+{id:"tomaru",scale:0.8,name:"都丸紗也華",sub:"深夜の本気バトル",line:"深夜の本気、受け止めて♡",record:"大志 2勝2敗1分",climax:"絶頂 13回",ejac:"射精 12回",points:"名勝負 93点",move:"深夜の密着攻め",weak:"名前を呼び捨てにされること"}];
 const BGS={
 black:{label:"黒一色・無観客",band:"完全搾り取り♡　HP0でも終わらないアフターバトル収録♡　黒背景・無観客完全版",catch:"黒一色の空間で、逃げ場なしの完全搾り取り♡"},
 ring:{label:"格闘リング・観客カメラあり",band:"完全搾り取り♡　HP0でも終わらないアフターバトル収録♡　観客・カメラあり完全版",catch:"観客とカメラの前で、決着後も終わらない♡"},
@@ -27,6 +27,7 @@ function make(){
  const jacket=document.getElementById("jacket");jacket.className="jacket bg-"+bgSel.value;
  jacket.style.backgroundImage=(window.JACKET_BGS&&window.JACKET_BGS[bgSel.value])?`url(${window.JACKET_BGS[bgSel.value]})`:"";
  document.getElementById("giantText").textContent=c.name;
+ document.getElementById("jacket").style.setProperty("--wscale",c.scale||.78);
  document.getElementById("bubbleText").textContent=c.line;
  document.getElementById("matchTitle").textContent=`神田大志 vs ${c.name}`;
  document.getElementById("subTitle").textContent=subOf(c);
@@ -102,46 +103,55 @@ document.getElementById("downloadBtn").onclick=async()=>{
   // 足元の影
   ctx.save();ctx.translate(450,1046);ctx.scale(1,.16);const sg=ctx.createRadialGradient(0,0,10,0,0,390);sg.addColorStop(0,"rgba(0,0,0,.72)");sg.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=sg;ctx.beginPath();ctx.arc(0,0,390,0,7);ctx.fill();ctx.restore();
   const woman=await load(window.WOMAN_CUTOUTS[c.id]);
-  const wh=780,ww=wh*woman.width/woman.height;
-  ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=30;ctx.shadowOffsetX=-16;
-  ctx.drawImage(woman,886-ww,1058-wh,ww,wh);
   const taishi=await load(window.TAISHI_IMG);
-  ctx.shadowOffsetX=20;const th=800,tw=th*taishi.width/taishi.height;
-  ctx.drawImage(taishi,14,1058-th,tw,th);
-  ctx.shadowBlur=0;ctx.shadowOffsetX=0;
+  const th=800,tw=th*taishi.width/taishi.height;
+  const wh=800*(c.scale||.78),ww=wh*woman.width/woman.height;
+  ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=28;
+  ctx.filter="brightness(1.02) saturate(.9) contrast(1.05) sepia(.12) hue-rotate(-4deg)";
+  ctx.shadowOffsetX=14;ctx.drawImage(taishi,468-tw,1058-th,tw,th);
+  ctx.filter="brightness(.94) saturate(.84) contrast(1.07) sepia(.14) hue-rotate(-5deg)";
+  ctx.shadowOffsetX=-12;ctx.drawImage(woman,432,1058-wh,ww,wh);
+  ctx.filter="none";ctx.shadowBlur=0;ctx.shadowOffsetX=0;
+  // 共通グレーディング＋ビネット（同じ空間に見せる）
+  ctx.save();ctx.globalCompositeOperation="soft-light";
+  const grade=ctx.createLinearGradient(0,0,0,1260);
+  grade.addColorStop(0,"rgba(255,170,90,.55)");grade.addColorStop(.62,"rgba(255,47,146,.5)");grade.addColorStop(1,"rgba(0,0,0,.65)");
+  ctx.fillStyle=grade;ctx.fillRect(0,0,900,1260);ctx.restore();
+  const vig=ctx.createRadialGradient(450,480,260,450,620,820);
+  vig.addColorStop(0,"rgba(0,0,0,0)");vig.addColorStop(1,"rgba(20,0,14,.42)");
+  ctx.fillStyle=vig;ctx.fillRect(0,0,900,1260);
   // 上部バー
   const top=ctx.createLinearGradient(0,0,900,0);top.addColorStop(0,"#ff2f92");top.addColorStop(1,"#7b104f");
   ctx.fillStyle=top;ctx.fillRect(0,0,900,60);
   ctx.fillStyle="#fff";ctx.font="900 29px sans-serif";ctx.textAlign="center";
   ctx.fillText("GRADOL SEX BATTLE ♡ OFFICIAL DVD",450,40);
   // バッジ
-  const badge=(x,rot,lines,c1,c2)=>{ctx.save();ctx.translate(x,150);ctx.rotate(rot);const g=ctx.createRadialGradient(-24,-24,8,0,0,78);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,74,0,7);ctx.fill();ctx.fillStyle="#fff";ctx.font="1000 21px sans-serif";ctx.textAlign="center";lines.forEach((l,i)=>ctx.fillText(l,0,-14+i*26));ctx.restore();};
-  badge(96,-.17,["初回限定","打ち合わせログ","完全収録♡"],"#ffd166","#a30054");
-  badge(804,.17,["特典映像","試合後","インタビュー"],"#ff9ec7","#7b104f");
+  const badge=(x,rot,lines,c1,c2)=>{ctx.save();ctx.translate(x,138);ctx.rotate(rot);const g=ctx.createRadialGradient(-24,-24,8,0,0,78);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,58,0,7);ctx.fill();ctx.fillStyle="#fff";ctx.font="1000 17px sans-serif";ctx.textAlign="center";lines.forEach((l,i)=>ctx.fillText(l,0,-12+i*21));ctx.restore();};
+  badge(76,-.17,["初回限定","打ち合わせログ","完全収録♡"],"#ffd166","#a30054");
+  badge(824,.17,["特典映像","試合後","インタビュー"],"#ff9ec7","#7b104f");
   // 吹き出し
-  ctx.save();ctx.translate(648,300);ctx.rotate(.05);
-  ctx.fillStyle="rgba(255,255,255,.95)";rr(-150,-52,300,96,26);ctx.fill();
-  ctx.beginPath();ctx.moveTo(-96,42);ctx.lineTo(-78,74);ctx.lineTo(-56,42);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#a30054";ctx.font="900 27px sans-serif";ctx.textAlign="center";
+  ctx.save();ctx.translate(450,196);ctx.rotate(.05);
+  ctx.fillStyle="rgba(255,255,255,.95)";rr(-190,-40,380,80,24);ctx.fill();
+  ctx.beginPath();ctx.moveTo(120,38);ctx.lineTo(142,66);ctx.lineTo(164,38);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#a30054";ctx.font="900 26px sans-serif";ctx.textAlign="center";
   const line=c.line;let rows=[],cur2="";
-  for(const ch of line){if(ctx.measureText(cur2+ch).width>268){rows.push(cur2);cur2=ch;}else cur2+=ch;}
+  for(const ch of line){if(ctx.measureText(cur2+ch).width>348){rows.push(cur2);cur2=ch;}else cur2+=ch;}
   if(cur2)rows.push(cur2);
   rows.slice(0,3).forEach((r,i)=>ctx.fillText(r,0,-6+i*32-(rows.length-1)*8));
   ctx.restore();
   // VS炎ロゴ
-  ctx.save();ctx.translate(450,560);ctx.rotate(-.14);ctx.textAlign="center";
+  ctx.save();ctx.translate(450,610);ctx.rotate(-.14);ctx.textAlign="center";
   ctx.font="italic 1000 132px sans-serif";
   const vg=ctx.createLinearGradient(0,-100,0,30);vg.addColorStop(0,"#fff7ae");vg.addColorStop(.4,"#ffd166");vg.addColorStop(.7,"#ff7a00");vg.addColorStop(1,"#e60023");
   ctx.shadowColor="rgba(255,90,0,.85)";ctx.shadowBlur=30;ctx.shadowOffsetY=8;
   ctx.lineWidth=8;ctx.strokeStyle="#7a0030";ctx.strokeText("VS",0,0);
   ctx.fillStyle=vg;ctx.fillText("VS",0,0);ctx.restore();
   // チャプター
-  ctx.textAlign="center";ctx.font="800 23px sans-serif";ctx.fillStyle="#ffe3f1";
-  ctx.shadowColor="#000";ctx.shadowBlur=8;
-  ctx.fillText("Chapter1 打ち合わせ（PL会話）／ Chapter2 挿入解禁 ／ Chapter3 アフターバトル",450,952);
-  ctx.shadowBlur=0;
+  ctx.fillStyle="rgba(0,0,0,.55)";rr(120,1148,660,38,19);ctx.fill();
+  ctx.textAlign="center";ctx.font="800 21px sans-serif";ctx.fillStyle="#ffe3f1";
+  ctx.fillText("Chapter1 打ち合わせ（PL会話）／ Chapter2 挿入解禁 ／ Chapter3 アフターバトル",450,1174);
   // タイトルロゴ（斜め・グラデーション・縁取り）
-  ctx.save();ctx.translate(40,1018);ctx.rotate(-.05);ctx.textAlign="left";
+  ctx.save();ctx.translate(40,985);ctx.rotate(-.05);ctx.textAlign="left";
   ctx.font="1000 46px sans-serif";ctx.lineWidth=6;ctx.strokeStyle="rgba(163,0,84,.9)";
   ctx.strokeText(`神田大志 vs ${c.name}`,0,0);ctx.fillStyle="#fff";ctx.fillText(`神田大志 vs ${c.name}`,0,0);
   ctx.font="1000 84px sans-serif";
@@ -151,9 +161,9 @@ document.getElementById("downloadBtn").onclick=async()=>{
   ctx.fillStyle=tg;ctx.fillText(subOf(c),0,84);ctx.restore();
   // キャッチ
   ctx.textAlign="left";ctx.font="900 31px sans-serif";ctx.fillStyle="#ffb7d9";
-  ctx.shadowColor="#000";ctx.shadowBlur=8;ctx.fillText(aiCatch||bg.catch,36,1146);ctx.shadowBlur=0;
+  ctx.shadowColor="#000";ctx.shadowBlur=8;ctx.fillText(aiCatch||bg.catch,36,1132);ctx.shadowBlur=0;
   // 煽り帯
-  ctx.save();ctx.translate(450,1194);ctx.rotate(-.028);
+  ctx.save();ctx.translate(450,1216);ctx.rotate(-.028);
   const bgd=ctx.createLinearGradient(-470,0,470,0);bgd.addColorStop(0,"#c4003a");bgd.addColorStop(.5,"#ff2f92");bgd.addColorStop(1,"#c4003a");
   ctx.fillStyle=bgd;ctx.fillRect(-470,-27,940,54);
   ctx.fillStyle="#fff";ctx.font="1000 27px sans-serif";ctx.textAlign="center";
