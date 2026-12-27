@@ -35,12 +35,68 @@ const LINES=['んっ♡','あっ…♡','すごい量…♡','まだ出るの…
 function load(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
 async function setBg(){const v=bgSel.value;bgImg=null;if(v!=='black'&&window.JACKET_BGS&&JACKET_BGS[v]){try{bgImg=await load(JACKET_BGS[v])}catch(e){}}}
 function drawCover(img){const s=Math.max(W/img.width,H/img.height),w=img.width*s,h=img.height*s;ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h)}
+function blobGrad(x,y,r){
+ const g=ctx.createRadialGradient(x-r*.35,y-r*.45,r*.08,x,y,r*1.15);
+ g.addColorStop(0,'rgba(255,255,252,.98)');
+ g.addColorStop(.35,'rgba(255,250,238,.95)');
+ g.addColorStop(.72,'rgba(246,238,222,.88)');
+ g.addColorStop(1,'rgba(226,214,196,.55)');
+ return g;
+}
+function drawBlob(x,y,rx,ry,rot){
+ ctx.save();ctx.translate(x,y);ctx.rotate(rot||0);
+ ctx.fillStyle=blobGrad(0,0,Math.max(rx,ry));
+ ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,7);ctx.fill();
+ ctx.strokeStyle='rgba(190,170,150,.35)';ctx.lineWidth=1.6;ctx.stroke();
+ // glossy highlight
+ ctx.fillStyle='rgba(255,255,255,.9)';
+ ctx.beginPath();ctx.ellipse(-rx*.34,-ry*.42,Math.max(2,rx*.26),Math.max(1.4,ry*.16),-.5,0,7);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.55)';
+ ctx.beginPath();ctx.ellipse(rx*.28,ry*.34,Math.max(1.5,rx*.14),Math.max(1,ry*.09),.4,0,7);ctx.fill();
+ ctx.restore();
+}
+function drawStrand(x,y,w,len,sway){
+ if(len<6)return;
+ const tipX=x+sway,tipY=y+len,bulb=w*(1.25+Math.min(.7,len/420));
+ ctx.save();
+ const g=ctx.createLinearGradient(x,y,tipX,tipY);
+ g.addColorStop(0,'rgba(255,250,238,.92)');g.addColorStop(.6,'rgba(248,240,224,.9)');g.addColorStop(1,'rgba(238,226,206,.82)');
+ ctx.fillStyle=g;
+ ctx.beginPath();
+ ctx.moveTo(x-w,y);
+ ctx.bezierCurveTo(x-w*.72,y+len*.35,tipX-bulb*.72,tipY-bulb*1.5,tipX-bulb*.55,tipY-bulb*.35);
+ ctx.quadraticCurveTo(tipX-bulb,tipY+bulb*.75,tipX,tipY+bulb);
+ ctx.quadraticCurveTo(tipX+bulb,tipY+bulb*.75,tipX+bulb*.55,tipY-bulb*.35);
+ ctx.bezierCurveTo(tipX+bulb*.72,tipY-bulb*1.5,x+w*.72,y+len*.35,x+w,y);
+ ctx.closePath();ctx.fill();
+ ctx.strokeStyle='rgba(190,170,150,.3)';ctx.lineWidth=1.4;ctx.stroke();
+ // highlight line down the strand
+ ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=Math.max(1.6,w*.28);ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(x-w*.34,y+6);
+ ctx.bezierCurveTo(x-w*.3,y+len*.4,tipX-bulb*.34,tipY-bulb*1.1,tipX-bulb*.3,tipY-bulb*.15);ctx.stroke();
+ drawBlob(tipX,tipY+bulb*.28,bulb,bulb*1.12,0);
+ ctx.restore();
+}
 function drawSplat(s){
  ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.rot);
- ctx.fillStyle='rgba(255,252,245,.96)';ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=4;ctx.shadowOffsetY=3;
+ // soft contact shadow for thickness
+ ctx.save();ctx.translate(3,6);ctx.fillStyle='rgba(60,35,25,.28)';
  for(const b of s.blobs){ctx.beginPath();ctx.ellipse(b.x,b.y,b.rx,b.ry,b.r,0,7);ctx.fill()}
- // drips
- for(const d of s.drips){const len=d.len*s.drip;if(len<4)continue;ctx.beginPath();ctx.ellipse(d.x,len/2,d.w,len/2,0,0,7);ctx.fill();ctx.beginPath();ctx.arc(d.x,len,d.w*1.25,0,7);ctx.fill()}
+ ctx.restore();
+ // thin threads linking blobs / droplets
+ ctx.strokeStyle='rgba(255,250,240,.55)';ctx.lineCap='round';
+ for(const t of s.threads){ctx.lineWidth=t.w;ctx.beginPath();ctx.moveTo(t.x1,t.y1);
+  ctx.quadraticCurveTo((t.x1+t.x2)/2+t.sag,(t.y1+t.y2)/2+Math.abs(t.y2-t.y1)*.18,t.x2,t.y2);ctx.stroke()}
+ // hanging strands (grow slowly)
+ for(const d of s.drips){
+   const grow=Math.min(1,s.drip*d.speed);
+   const ease=1-Math.pow(1-grow,3);
+   drawStrand(d.x,d.y,d.w,d.len*ease,Math.sin(s.drip*2+d.phase)*4*ease);
+ }
+ // main thick blobs
+ for(const b of s.blobs)drawBlob(b.x,b.y,b.rx,b.ry,b.r);
+ // scattered round droplets
+ for(const d of s.drops)drawBlob(d.x,d.y,d.r,d.r*.94,0);
  ctx.restore();
 }
 function draw(){
@@ -51,18 +107,41 @@ function draw(){
  const g=ctx.createRadialGradient(450,520,80,450,620,720);g.addColorStop(0,'rgba(255,220,240,.20)');g.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  if(charImg){const h=1080,w=h*charImg.width/charImg.height;ctx.save();ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=30;ctx.shadowOffsetY=14;ctx.drawImage(charImg,(W-w)/2,H-h-30,w,h);ctx.restore()}
  for(const s of splats)drawSplat(s);
- for(const p of particles){ctx.fillStyle='rgba(255,252,245,.97)';ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*1.7,p.r,p.ang,0,7);ctx.fill()}
+ for(const p of particles){if(p.t<0)continue;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ang);ctx.fillStyle=blobGrad(0,0,p.r*1.7);ctx.beginPath();ctx.ellipse(0,0,p.r*1.9,p.r,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.ellipse(-p.r*.7,-p.r*.4,p.r*.55,p.r*.24,-.4,0,7);ctx.fill();ctx.restore()}
  // top banner
  ctx.fillStyle='rgba(255,47,146,.92)';ctx.fillRect(0,0,W,64);
  ctx.fillStyle='#fff';ctx.font='900 34px sans-serif';ctx.textAlign='center';ctx.fillText('GRADOL SEX BATTLE ♡ BUKKAKE',450,44);
  for(const f of floaters){ctx.save();ctx.globalAlpha=Math.max(0,f.life);ctx.translate(f.x,f.y);ctx.rotate(f.rot);ctx.font='1000 '+f.size+'px sans-serif';ctx.lineWidth=8;ctx.strokeStyle='rgba(122,0,48,.9)';ctx.fillStyle='#fff';ctx.strokeText(f.text,0,0);ctx.fillText(f.text,0,0);ctx.restore()}
  if(finished){ctx.save();ctx.translate(450,300);ctx.rotate(-.06);ctx.font='1000 92px sans-serif';ctx.lineWidth=16;ctx.strokeStyle='#7a0030';const t='完全搾り取り♡';ctx.strokeText(t,0,0);const tg=ctx.createLinearGradient(0,-80,0,20);tg.addColorStop(0,'#fff7ae');tg.addColorStop(.5,'#ffd166');tg.addColorStop(1,'#ff2f92');ctx.fillStyle=tg;ctx.fillText(t,0,0);ctx.font='900 40px sans-serif';ctx.fillStyle='#fff';ctx.lineWidth=8;const t2='フィニッシュ！射精 '+count+'回';ctx.strokeText(t2,0,70);ctx.fillText(t2,0,70);ctx.restore()}
 }
-function makeSplat(x,y){
- const blobs=[],drips=[];const n=7+Math.floor(Math.random()*6);
- for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,d=Math.random()*70;blobs.push({x:Math.cos(a)*d,y:Math.sin(a)*d*.7,rx:14+Math.random()*46,ry:9+Math.random()*30,r:Math.random()*3})}
- for(let i=0;i<4;i++)drips.push({x:(Math.random()-.5)*110,w:5+Math.random()*8,len:60+Math.random()*190});
- return{x,y,rot:(Math.random()-.5)*.5,blobs,drips,drip:0};
+function makeSplat(x,y,scale){
+ scale=scale||1;
+ const blobs=[],drips=[],drops=[],threads=[];
+ // chain of thick linked blobs, biased vertical like the reference
+ let cx=0,cy=-50*scale;
+ const n=13+Math.floor(Math.random()*7);
+ for(let i=0;i<n;i++){
+   cx+=(Math.random()-.5)*74*scale; cx*=.82;
+   cy+= (16+Math.random()*30)*scale;
+   const rx=(20+Math.random()*44)*scale, ry=rx*(.62+Math.random()*.5);
+   blobs.push({x:cx+(Math.random()-.5)*36*scale,y:cy+(Math.random()-.5)*22*scale,rx,ry,r:(Math.random()-.5)*1.1});
+ }
+ // extra side blobs
+ for(let i=0;i<6;i++){const a=Math.random()*Math.PI*2,d=(50+Math.random()*80)*scale;
+   blobs.push({x:Math.cos(a)*d,y:Math.sin(a)*d*.72,rx:(13+Math.random()*30)*scale,ry:(10+Math.random()*22)*scale,r:Math.random()*3})}
+ // hanging strands from lower blobs
+ const sorted=[...blobs].sort((a,b)=>b.y-a.y);
+ for(let i=0;i<6;i++){const b=sorted[i%sorted.length];
+   drips.push({x:b.x+(Math.random()-.5)*b.rx,y:b.y+b.ry*.4,w:(5+Math.random()*8)*scale,
+     len:(90+Math.random()*300)*scale,speed:.55+Math.random()*.8,phase:Math.random()*6})}
+ // round droplets scattered wide
+ for(let i=0;i<22;i++){const a=Math.random()*Math.PI*2,d=(60+Math.random()*190)*scale;
+   drops.push({x:Math.cos(a)*d,y:Math.sin(a)*d*.8,r:(3.5+Math.random()*14)*scale})}
+ // threads between nearby blobs and to some droplets
+ for(let i=0;i<blobs.length-1;i++)threads.push({x1:blobs[i].x,y1:blobs[i].y,x2:blobs[i+1].x,y2:blobs[i+1].y,w:1.4+Math.random()*2.2,sag:(Math.random()-.5)*22});
+ for(let i=0;i<7;i++){const b=blobs[Math.floor(Math.random()*blobs.length)],d=drops[Math.floor(Math.random()*drops.length)];
+   threads.push({x1:b.x,y1:b.y,x2:d.x,y2:d.y,w:.9+Math.random()*1.4,sag:(Math.random()-.5)*30})}
+ return{x,y,rot:(Math.random()-.5)*.34,blobs,drips,drops,threads,drip:0};
 }
 function shoot(tx,ty){
  count++;const dmg=5+Math.floor(Math.random()*6);hp-=dmg;
@@ -71,18 +150,18 @@ function shoot(tx,ty){
  document.getElementById('hpLabel').textContent='HP '+hp;
  document.getElementById('hpFill').style.width=Math.max(0,hp)+'%';
  const sx=450,sy=H+40;
- for(let i=0;i<26;i++){const gx=tx+(Math.random()-.5)*150,gy=ty+(Math.random()-.5)*110;
-  particles.push({x:sx+(Math.random()-.5)*60,y:sy,tx:gx,ty:gy,t:-Math.random()*.18,dur:.32+Math.random()*.22,r:5+Math.random()*11,ang:Math.atan2(gy-sy,gx-sx),main:i===0})}
+ for(let i=0;i<44;i++){const gx=tx+(Math.random()-.5)*230,gy=ty+(Math.random()-.5)*180;
+  particles.push({x:sx+(Math.random()-.5)*60,y:sy,tx:gx,ty:gy,t:-Math.random()*.18,dur:.32+Math.random()*.22,r:5+Math.random()*15,ang:Math.atan2(gy-sy,gx-sx),main:i===0})}
  floaters.push({text:SOUNDS[Math.floor(Math.random()*SOUNDS.length)],x:450+(Math.random()-.5)*160,y:ty-90,rot:(Math.random()-.5)*.16,size:52,life:1});
  if(Math.random()<.6)floaters.push({text:LINES[Math.floor(Math.random()*LINES.length)],x:tx,y:ty+110,rot:(Math.random()-.5)*.12,size:38,life:1});
  if(navigator.vibrate)navigator.vibrate(35);
 }
 let last=performance.now();
 function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;
- for(const s of splats)s.drip=Math.min(1,s.drip+dt*.25);
+ for(const s of splats)s.drip=Math.min(1.6,s.drip+dt*.14);
  particles=particles.filter(p=>{p.t+=dt/p.dur;if(p.t<0)return true;const k=Math.min(1,p.t),e=1-Math.pow(1-k,2);
   p.x=p.x+(p.tx-p.x)*Math.min(1,dt*14);p.y=(H+40)+(p.ty-(H+40))*e-Math.sin(e*Math.PI)*60;
-  if(k>=1){if(p.main)splats.push(makeSplat(p.tx,p.ty));else if(Math.random()<.35)splats.push(makeSplat(p.tx,p.ty));return false}return true});
+  if(k>=1){if(p.main)splats.push(makeSplat(p.tx,p.ty,1.15));else if(Math.random()<.22)splats.push(makeSplat(p.tx,p.ty,.45+Math.random()*.35));return false}return true});
  floaters=floaters.filter(f=>{f.y-=dt*55;f.life-=dt*.55;return f.life>0});
  draw();requestAnimationFrame(tick)}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=cv.getBoundingClientRect();
