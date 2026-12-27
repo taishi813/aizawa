@@ -29,76 +29,71 @@ canvas#stage{width:100%;display:block;border-radius:18px;box-shadow:0 30px 80px 
 const cv=document.getElementById('stage'),ctx=cv.getContext('2d'),W=900,H=1260;
 const bgSel=document.getElementById('bgSelect');
 let charImg=null,bgImg=null,count=0,hp=100,finished=false;
-let splats=[],particles=[],floaters=[];
+let splats=[],particles=[],floaters=[],falls=[];
 const SOUNDS=['どびゅるるるるっ！♡','どっびゅ！♡','ぶびゅるるる！♡','どぷどぷどぷっ！♡','びゅるるるるるっ！！♡'];
 const LINES=['んっ♡','あっ…♡','すごい量…♡','まだ出るの…？♡','顔にかかってます♡','搾り取られてます♡'];
 function load(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
 async function setBg(){const v=bgSel.value;bgImg=null;if(v!=='black'&&window.JACKET_BGS&&JACKET_BGS[v]){try{bgImg=await load(JACKET_BGS[v])}catch(e){}}}
 function drawCover(img){const s=Math.max(W/img.width,H/img.height),w=img.width*s,h=img.height*s;ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h)}
-function blobGrad(x,y,r){
- const g=ctx.createRadialGradient(x-r*.35,y-r*.45,r*.08,x,y,r*1.15);
- g.addColorStop(0,'rgba(255,255,252,.98)');
- g.addColorStop(.35,'rgba(255,250,238,.95)');
- g.addColorStop(.72,'rgba(246,238,222,.88)');
- g.addColorStop(1,'rgba(226,214,196,.55)');
- return g;
-}
-function drawBlob(x,y,rx,ry,rot){
- ctx.save();ctx.translate(x,y);ctx.rotate(rot||0);
- ctx.fillStyle=blobGrad(0,0,Math.max(rx,ry));
+function drawDrop(x,y,rx,ry,alpha){
+ ctx.save();ctx.translate(x,y);
+ ctx.fillStyle='rgba(255,252,244,'+alpha+')';
  ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,7);ctx.fill();
- ctx.strokeStyle='rgba(190,170,150,.35)';ctx.lineWidth=1.6;ctx.stroke();
- // glossy highlight
- ctx.fillStyle='rgba(255,255,255,.9)';
- ctx.beginPath();ctx.ellipse(-rx*.34,-ry*.42,Math.max(2,rx*.26),Math.max(1.4,ry*.16),-.5,0,7);ctx.fill();
- ctx.fillStyle='rgba(255,255,255,.55)';
- ctx.beginPath();ctx.ellipse(rx*.28,ry*.34,Math.max(1.5,rx*.14),Math.max(1,ry*.09),.4,0,7);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,'+(alpha*.75)+')';
+ ctx.beginPath();ctx.ellipse(-rx*.3,-ry*.38,Math.max(1,rx*.3),Math.max(.8,ry*.18),-.5,0,7);ctx.fill();
  ctx.restore();
 }
-function drawStrand(x,y,w,len,sway){
- if(len<6)return;
- const tipX=x+sway,tipY=y+len,bulb=w*(1.25+Math.min(.7,len/420));
+// one thin, flat, irregular streak flowing downward under gravity
+function drawStreak(st,age){
+ const grow=Math.min(1,age*st.speed);
+ const ease=1-Math.pow(1-grow,2);
+ const len=st.len*ease;
+ if(len<8)return;
+ const seg=9,pts=[];
+ for(let i=0;i<=seg;i++){
+   const t=i/seg;
+   // width: a little wider at the top, narrow in the middle, swelling at the tip
+   const w=st.w*(1.15-.55*Math.sin(Math.min(1,t*1.15)*Math.PI*.72))*(1+ (t>.82?(t-.82)*3.2:0));
+   const cx=st.dx+Math.sin(t*4.2+st.phase)*st.wob*t;
+   pts.push({x:cx,y:t*len,w:w*(0.82+st.jitter[i]*.36)});
+ }
  ctx.save();
- const g=ctx.createLinearGradient(x,y,tipX,tipY);
- g.addColorStop(0,'rgba(255,250,238,.92)');g.addColorStop(.6,'rgba(248,240,224,.9)');g.addColorStop(1,'rgba(238,226,206,.82)');
- ctx.fillStyle=g;
+ // soft shadow offset, very faint
+ for(const pass of [0,1]){
+   ctx.beginPath();
+   const ox=pass?0:2,oy=pass?0:3;
+   ctx.moveTo(pts[0].x-pts[0].w+ox,pts[0].y+oy);
+   for(let i=1;i<=seg;i++)ctx.lineTo(pts[i].x-pts[i].w+ox,pts[i].y+oy);
+   // rounded bulbous tip
+   const tip=pts[seg];
+   ctx.quadraticCurveTo(tip.x-tip.w*1.15+ox,tip.y+tip.w*1.5+oy,tip.x+ox,tip.y+tip.w*1.7+oy);
+   ctx.quadraticCurveTo(tip.x+tip.w*1.15+ox,tip.y+tip.w*1.5+oy,tip.x+tip.w+ox,tip.y+oy);
+   for(let i=seg-1;i>=0;i--)ctx.lineTo(pts[i].x+pts[i].w+ox,pts[i].y+oy);
+   ctx.quadraticCurveTo(pts[0].x+ox,pts[0].y-pts[0].w*1.1+oy,pts[0].x-pts[0].w+ox,pts[0].y+oy);
+   ctx.closePath();
+   ctx.fillStyle=pass?'rgba(255,252,244,.40)':'rgba(70,45,35,.10)';
+   ctx.fill();
+ }
+ // thinner brighter core
  ctx.beginPath();
- ctx.moveTo(x-w,y);
- ctx.bezierCurveTo(x-w*.72,y+len*.35,tipX-bulb*.72,tipY-bulb*1.5,tipX-bulb*.55,tipY-bulb*.35);
- ctx.quadraticCurveTo(tipX-bulb,tipY+bulb*.75,tipX,tipY+bulb);
- ctx.quadraticCurveTo(tipX+bulb,tipY+bulb*.75,tipX+bulb*.55,tipY-bulb*.35);
- ctx.bezierCurveTo(tipX+bulb*.72,tipY-bulb*1.5,x+w*.72,y+len*.35,x+w,y);
- ctx.closePath();ctx.fill();
- ctx.strokeStyle='rgba(190,170,150,.3)';ctx.lineWidth=1.4;ctx.stroke();
- // highlight line down the strand
- ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=Math.max(1.6,w*.28);ctx.lineCap='round';
- ctx.beginPath();ctx.moveTo(x-w*.34,y+6);
- ctx.bezierCurveTo(x-w*.3,y+len*.4,tipX-bulb*.34,tipY-bulb*1.1,tipX-bulb*.3,tipY-bulb*.15);ctx.stroke();
- drawBlob(tipX,tipY+bulb*.28,bulb,bulb*1.12,0);
+ ctx.moveTo(pts[0].x-pts[0].w*.45,pts[0].y);
+ for(let i=1;i<=seg;i++)ctx.lineTo(pts[i].x-pts[i].w*.45,pts[i].y);
+ for(let i=seg;i>=0;i--)ctx.lineTo(pts[i].x+pts[i].w*.45,pts[i].y);
+ ctx.closePath();ctx.fillStyle='rgba(255,255,250,.22)';ctx.fill();
+ // glossy highlight following the flow
+ ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;ctx.lineCap='round';
+ ctx.beginPath();
+ for(let i=0;i<=seg;i++){const q=pts[i];const hx=q.x-q.w*.38;i?ctx.lineTo(hx,q.y):ctx.moveTo(hx,q.y)}
+ ctx.stroke();
  ctx.restore();
 }
 function drawSplat(s){
- ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.rot);
- // soft contact shadow for thickness
- ctx.save();ctx.translate(3,6);ctx.fillStyle='rgba(60,35,25,.28)';
- for(const b of s.blobs){ctx.beginPath();ctx.ellipse(b.x,b.y,b.rx,b.ry,b.r,0,7);ctx.fill()}
- ctx.restore();
- // thin threads linking blobs / droplets
- ctx.strokeStyle='rgba(255,250,240,.55)';ctx.lineCap='round';
- for(const t of s.threads){ctx.lineWidth=t.w;ctx.beginPath();ctx.moveTo(t.x1,t.y1);
-  ctx.quadraticCurveTo((t.x1+t.x2)/2+t.sag,(t.y1+t.y2)/2+Math.abs(t.y2-t.y1)*.18,t.x2,t.y2);ctx.stroke()}
- // hanging strands (grow slowly)
- for(const d of s.drips){
-   const grow=Math.min(1,s.drip*d.speed);
-   const ease=1-Math.pow(1-grow,3);
-   drawStrand(d.x,d.y,d.w,d.len*ease,Math.sin(s.drip*2+d.phase)*4*ease);
- }
- // main thick blobs
- for(const b of s.blobs)drawBlob(b.x,b.y,b.rx,b.ry,b.r);
- // scattered round droplets
- for(const d of s.drops)drawBlob(d.x,d.y,d.r,d.r*.94,0);
+ ctx.save();ctx.translate(s.x,s.y);
+ for(const st of s.streaks)drawStreak(st,s.age);
+ for(const d of s.drops)drawDrop(d.x,d.y,d.r,d.r*.9,.42);
  ctx.restore();
 }
+
 function draw(){
  ctx.clearRect(0,0,W,H);
  if(bgImg)drawCover(bgImg);else{ctx.fillStyle='#050208';ctx.fillRect(0,0,W,H)}
@@ -107,42 +102,36 @@ function draw(){
  const g=ctx.createRadialGradient(450,520,80,450,620,720);g.addColorStop(0,'rgba(255,220,240,.20)');g.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  if(charImg){const h=1080,w=h*charImg.width/charImg.height;ctx.save();ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=30;ctx.shadowOffsetY=14;ctx.drawImage(charImg,(W-w)/2,H-h-30,w,h);ctx.restore()}
  for(const s of splats)drawSplat(s);
- for(const p of particles){if(p.t<0)continue;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ang);ctx.fillStyle=blobGrad(0,0,p.r*1.7);ctx.beginPath();ctx.ellipse(0,0,p.r*1.9,p.r,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.ellipse(-p.r*.7,-p.r*.4,p.r*.55,p.r*.24,-.4,0,7);ctx.fill();ctx.restore()}
+ for(const f of falls)drawDrop(f.x,f.y,f.r*.8,f.r*1.25,.45);
+ for(const p of particles){if(p.t<0)continue;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ang);ctx.fillStyle='rgba(255,252,244,.55)';ctx.beginPath();ctx.ellipse(0,0,p.r*2.1,p.r*.8,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.ellipse(-p.r*.7,-p.r*.3,p.r*.6,p.r*.2,-.4,0,7);ctx.fill();ctx.restore()}
  // top banner
  ctx.fillStyle='rgba(255,47,146,.92)';ctx.fillRect(0,0,W,64);
  ctx.fillStyle='#fff';ctx.font='900 34px sans-serif';ctx.textAlign='center';ctx.fillText('GRADOL SEX BATTLE ♡ BUKKAKE',450,44);
  for(const f of floaters){ctx.save();ctx.globalAlpha=Math.max(0,f.life);ctx.translate(f.x,f.y);ctx.rotate(f.rot);ctx.font='1000 '+f.size+'px sans-serif';ctx.lineWidth=8;ctx.strokeStyle='rgba(122,0,48,.9)';ctx.fillStyle='#fff';ctx.strokeText(f.text,0,0);ctx.fillText(f.text,0,0);ctx.restore()}
  if(finished){ctx.save();ctx.translate(450,300);ctx.rotate(-.06);ctx.font='1000 92px sans-serif';ctx.lineWidth=16;ctx.strokeStyle='#7a0030';const t='完全搾り取り♡';ctx.strokeText(t,0,0);const tg=ctx.createLinearGradient(0,-80,0,20);tg.addColorStop(0,'#fff7ae');tg.addColorStop(.5,'#ffd166');tg.addColorStop(1,'#ff2f92');ctx.fillStyle=tg;ctx.fillText(t,0,0);ctx.font='900 40px sans-serif';ctx.fillStyle='#fff';ctx.lineWidth=8;const t2='フィニッシュ！射精 '+count+'回';ctx.strokeText(t2,0,70);ctx.fillText(t2,0,70);ctx.restore()}
 }
-function makeSplat(x,y,scale){
- scale=scale||1;
- const blobs=[],drips=[],drops=[],threads=[];
- // chain of thick linked blobs, biased vertical like the reference
- let cx=0,cy=-50*scale;
- const n=13+Math.floor(Math.random()*7);
+function makeSplat(x,y){
+ const streaks=[],drops=[];
+ const n=3+Math.floor(Math.random()*2); // 3-4 streaks per shot, like the reference
  for(let i=0;i<n;i++){
-   cx+=(Math.random()-.5)*74*scale; cx*=.82;
-   cy+= (16+Math.random()*30)*scale;
-   const rx=(20+Math.random()*44)*scale, ry=rx*(.62+Math.random()*.5);
-   blobs.push({x:cx+(Math.random()-.5)*36*scale,y:cy+(Math.random()-.5)*22*scale,rx,ry,r:(Math.random()-.5)*1.1});
+   streaks.push({
+     dx:(i-(n-1)/2)*(26+Math.random()*30)+(Math.random()-.5)*22,
+     w:6+Math.random()*7,
+     len:150+Math.random()*260,
+     speed:.10+Math.random()*.10, // reaches full length over ~5-10s
+     phase:Math.random()*6.28,
+     wob:4+Math.random()*7,
+     jitter:Array.from({length:10},()=>Math.random())
+   });
  }
- // extra side blobs
- for(let i=0;i<6;i++){const a=Math.random()*Math.PI*2,d=(50+Math.random()*80)*scale;
-   blobs.push({x:Math.cos(a)*d,y:Math.sin(a)*d*.72,rx:(13+Math.random()*30)*scale,ry:(10+Math.random()*22)*scale,r:Math.random()*3})}
- // hanging strands from lower blobs
- const sorted=[...blobs].sort((a,b)=>b.y-a.y);
- for(let i=0;i<6;i++){const b=sorted[i%sorted.length];
-   drips.push({x:b.x+(Math.random()-.5)*b.rx,y:b.y+b.ry*.4,w:(5+Math.random()*8)*scale,
-     len:(90+Math.random()*300)*scale,speed:.55+Math.random()*.8,phase:Math.random()*6})}
- // round droplets scattered wide
- for(let i=0;i<22;i++){const a=Math.random()*Math.PI*2,d=(60+Math.random()*190)*scale;
-   drops.push({x:Math.cos(a)*d,y:Math.sin(a)*d*.8,r:(3.5+Math.random()*14)*scale})}
- // threads between nearby blobs and to some droplets
- for(let i=0;i<blobs.length-1;i++)threads.push({x1:blobs[i].x,y1:blobs[i].y,x2:blobs[i+1].x,y2:blobs[i+1].y,w:1.4+Math.random()*2.2,sag:(Math.random()-.5)*22});
- for(let i=0;i<7;i++){const b=blobs[Math.floor(Math.random()*blobs.length)],d=drops[Math.floor(Math.random()*drops.length)];
-   threads.push({x1:b.x,y1:b.y,x2:d.x,y2:d.y,w:.9+Math.random()*1.4,sag:(Math.random()-.5)*30})}
- return{x,y,rot:(Math.random()-.5)*.34,blobs,drips,drops,threads,drip:0};
+ const nd=10+Math.floor(Math.random()*7); // 10-16 small droplets
+ for(let i=0;i<nd;i++){
+   const a=Math.random()*Math.PI*2,d=25+Math.random()*130;
+   drops.push({x:Math.cos(a)*d,y:Math.sin(a)*d*.62+(Math.random()*40),r:2.5+Math.random()*6.5});
+ }
+ return{x,y,streaks,drops,age:0};
 }
+
 function shoot(tx,ty){
  count++;const dmg=5+Math.floor(Math.random()*6);hp-=dmg;
  if(hp<=0&&!finished){finished=true}
@@ -150,24 +139,27 @@ function shoot(tx,ty){
  document.getElementById('hpLabel').textContent='HP '+hp;
  document.getElementById('hpFill').style.width=Math.max(0,hp)+'%';
  const sx=450,sy=H+40;
- for(let i=0;i<44;i++){const gx=tx+(Math.random()-.5)*230,gy=ty+(Math.random()-.5)*180;
-  particles.push({x:sx+(Math.random()-.5)*60,y:sy,tx:gx,ty:gy,t:-Math.random()*.18,dur:.32+Math.random()*.22,r:5+Math.random()*15,ang:Math.atan2(gy-sy,gx-sx),main:i===0})}
+ for(let i=0;i<14;i++){const gx=tx+(Math.random()-.5)*150,gy=ty+(Math.random()-.5)*110;
+  particles.push({x:sx+(Math.random()-.5)*60,y:sy,tx:gx,ty:gy,t:-Math.random()*.18,dur:.32+Math.random()*.22,r:2.5+Math.random()*5,ang:Math.atan2(gy-sy,gx-sx),main:i===0,tx0:tx,ty0:ty})}
  floaters.push({text:SOUNDS[Math.floor(Math.random()*SOUNDS.length)],x:450+(Math.random()-.5)*160,y:ty-90,rot:(Math.random()-.5)*.16,size:52,life:1});
  if(Math.random()<.6)floaters.push({text:LINES[Math.floor(Math.random()*LINES.length)],x:tx,y:ty+110,rot:(Math.random()-.5)*.12,size:38,life:1});
  if(navigator.vibrate)navigator.vibrate(35);
 }
 let last=performance.now();
 function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;
- for(const s of splats)s.drip=Math.min(1.6,s.drip+dt*.14);
+ for(const s of splats){s.age+=dt;
+  for(const st of s.streaks){if(s.age*st.speed>1&&Math.random()<dt*.12)
+    falls.push({x:s.x+st.dx,y:s.y+st.len+st.w*2,vy:30,r:4+Math.random()*4})}}
+ falls=falls.filter(f=>{f.vy+=900*dt;f.y+=f.vy*dt;return f.y<H-40});
  particles=particles.filter(p=>{p.t+=dt/p.dur;if(p.t<0)return true;const k=Math.min(1,p.t),e=1-Math.pow(1-k,2);
   p.x=p.x+(p.tx-p.x)*Math.min(1,dt*14);p.y=(H+40)+(p.ty-(H+40))*e-Math.sin(e*Math.PI)*60;
-  if(k>=1){if(p.main)splats.push(makeSplat(p.tx,p.ty,1.15));else if(Math.random()<.22)splats.push(makeSplat(p.tx,p.ty,.45+Math.random()*.35));return false}return true});
+  if(k>=1){if(p.main)splats.push(makeSplat(p.tx0,p.ty0));return false}return true});
  floaters=floaters.filter(f=>{f.y-=dt*55;f.life-=dt*.55;return f.life>0});
  draw();requestAnimationFrame(tick)}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=cv.getBoundingClientRect();
  shoot((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H)});
-document.getElementById('wipeBtn').onclick=()=>{splats=[];particles=[]};
-document.getElementById('resetBtn').onclick=()=>{splats=[];particles=[];floaters=[];count=0;hp=100;finished=false;
+document.getElementById('wipeBtn').onclick=()=>{splats=[];particles=[];falls=[]};
+document.getElementById('resetBtn').onclick=()=>{splats=[];particles=[];floaters=[];falls=[];count=0;hp=100;finished=false;
  document.getElementById('countLabel').textContent='射精 0回';document.getElementById('hpLabel').textContent='HP 100';document.getElementById('hpFill').style.width='100%'};
 document.getElementById('saveBtn').onclick=()=>{draw();const url=cv.toDataURL('image/png');const w=window.open(url,'_blank');
  if(!w){const a=document.createElement('a');a.download='bukkake.png';a.href=url;a.click()}};
