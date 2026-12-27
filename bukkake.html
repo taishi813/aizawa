@@ -4,16 +4,20 @@
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#120711;color:#fff;text-align:center}
 header{padding:14px 10px 4px}h1{margin:0;font-size:1.35rem;background:linear-gradient(180deg,#fff7ae,#ffd166 40%,#ff2f92);-webkit-background-clip:text;background-clip:text;color:transparent}
 nav a{color:#ffb7d9;margin:0 6px;font-size:.85rem}
-.controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px}
-.controls select,.controls button{padding:12px 16px;border:0;border-radius:999px;font-weight:900;font-size:16px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:520px;margin:0 auto;padding:10px 10px 4px}
+.controls select,.controls button{padding:12px 10px;border:0;border-radius:14px;font-weight:900;font-size:16px;min-height:52px;width:100%}
+.actionbar{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:8px;max-width:520px;margin:0 auto;padding:8px 10px;background:rgba(18,7,17,.94);backdrop-filter:blur(6px)}
+.actionbar button{padding:12px 4px;border:0;border-radius:14px;font-weight:900;font-size:15px;min-height:54px;background:#ff2f92;color:#fff;cursor:pointer}
+#modeBtn{background:#155e9e;box-shadow:0 0 0 2px #7ad7ff inset}
+#resetBtn{background:#e60023}
 .controls button{background:#ff2f92;color:#fff;cursor:pointer}.controls button:active{transform:scale(.96)}
-.stats{display:flex;gap:10px;justify-content:center;align-items:center;padding:2px 10px 10px;font-weight:900}
+.stats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:6px 10px 4px;font-weight:900}
 .hpbar{width:min(300px,52vw);height:18px;background:#3a0a26;border-radius:999px;overflow:hidden;border:1px solid #ff69b4}
 .hpfill{height:100%;width:100%;background:linear-gradient(90deg,#ff2f92,#ffd166);transition:width .35s}
 #stageWrap{position:relative;width:min(520px,96vw);margin:0 auto 18px}
 canvas#stage{width:100%;display:block;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 0 2px rgba(255,253,231,.25),0 0 44px rgba(255,47,146,.35);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;background:#000}
 .hint{color:#ffb7d9;font-size:.85rem;padding-bottom:20px}
-.stats2{display:flex;gap:10px;justify-content:center;align-items:center;padding:0 10px 10px;font-weight:900;font-size:.9rem}
+.stats2{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:3px 10px;font-weight:900;font-size:.9rem}
 .limitbar{width:min(220px,40vw);height:14px;background:#2a1030;border-radius:999px;overflow:hidden;border:1px solid #ffd166}
 .limitfill{height:100%;width:0%;background:linear-gradient(90deg,#ffd166,#ff7a00,#e60023);transition:width .2s}
 .limitfill.max{animation:limitPulse .5s infinite alternate}
@@ -28,8 +32,8 @@ canvas#stage{width:100%;display:block;border-radius:18px;box-shadow:0 30px 80px 
 <div class="controls">
 <select id="charSelect"><option value="0">キャラ：アバター♡</option><option value="1">キャラ：オレンジ水着・海♡</option><option value="2">キャラ：大志と赤ランジェリー♡</option><option value="3">キャラ：大志と黒ワンピース水着♡</option><option value="4">キャラ：大志とピンクランジェリー♡</option></select>
 <select id="bgSelect"><option value="black">背景：黒一色</option><option value="ring" selected>背景：リング風</option><option value="bath">背景：混浴風</option><option value="sauna">背景：サウナ風</option><option value="shower">背景：シャワー室</option></select>
-<button id="modeBtn">通常モード（10秒）</button><button id="wipeBtn">拭き取る♡</button><button id="resetBtn">バトル開始♡</button><button id="saveBtn">合成して保存</button>
 </div>
+<div class="actionbar"><button id="modeBtn">通常モード（10秒）<br>タップで連発へ</button><button id="resetBtn">バトル開始♡</button><button id="wipeBtn">拭き取る♡</button><button id="saveBtn">合成して保存</button></div>
 <div class="stats"><span id="countLabel">射精 0回</span><div class="hpbar"><div class="hpfill" id="hpFill"></div></div><span id="hpLabel">HP 100</span></div>
 <div class="stats2"><span id="comboLabel">コンボ 0</span><span>大志・射精ゲージ</span><div class="limitbar"><div class="limitfill" id="limitFill"></div></div><span id="limitLabel">0%</span></div>
 <div class="stats2"><span id="timerLabel">残り 180秒</span><span id="missionLabel">ミッション：HP0／残量30%以上／顔面3回</span></div>
@@ -39,7 +43,7 @@ canvas#stage{width:100%;display:block;border-radius:18px;box-shadow:0 30px 80px 
 </header>
 <main><div id="stageWrap"><canvas id="stage" width="900" height="1260"></canvas></div>
 <div id="resultBox" style="display:none;max-width:520px;margin:0 auto 12px;padding:14px;border:2px solid #ffd166;border-radius:16px;background:rgba(58,10,38,.9);font-weight:900;line-height:1.7"></div>
-<p class="hint">通常は約10秒に1発、連発モードは約3秒間隔（威力低め・残量効率悪め）♡　待ち時間に狙って長押しチャージ、75〜90%で離すとジャストクリティカル♡　溜めすぎると挑発ゲージが満タンで反撃されます。同じ部位ばかり狙うと読まれて回避。残量が尽きる前にHP0にすれば勝ち、アフターバトルでは主導権を奪われてオートで射精させられます（連打で抵抗♡）</p></main>
+<p class="hint">通常は約10秒に1発、連発モードは約3秒間隔（威力低め・残量効率悪め）♡　待ち時間に狙って長押しチャージ、75〜90%で離すとジャストクリティカル♡　溜めすぎると挑発ゲージが満タンで反撃されます。同じ部位ばかり狙うと読まれて回避。残量が尽きる前にHP0にすればYou Win♡ 負けるとアフターバトルで主導権を奪われてオートで射精させられます（連打で抵抗♡）青い文字は大志のセリフです</p></main>
 <script src="./bg-data.js"></script><script src="./bukkake-char-data.js"></script>
 <script>
 
@@ -197,6 +201,7 @@ const CHARS=[
 ];
 const PARTS={face:{name:'顔面',mult:1.3},chest:{name:'胸',mult:1.2},belly:{name:'お腹',mult:1.0},lower:{name:'下半身',mult:.8}};
 let phase='battle'; // battle | after | over
+let winFlag=false,winBonusAdded=false;
 let rapid=false,lastShotAt=-99999,charge=0,storedCharge=0,aimPos=null;
 let provocation=0,timer=180,score=0,faceHits=0,crits=0,lastPart=null,samePart=0;
 let swayT=0,shake=0,tauntTimer=4,washTimer=25,afterTimer=0,autoTimer=3,autoCount=0,resist=0,idleTime=0,resultShown=false;
@@ -208,7 +213,27 @@ function charBox(){if(!charImg)return{x:170,y:150,w:560,h:1080};let h=1080,w=h*c
 function partAt(x,y){const b=charBox();const sway=Math.sin(swayT*1.4)*14;
  if(x<b.x+sway-30||x>b.x+b.w+sway+30||y<b.y-20||y>b.y+b.h)return null;
  const t=(y-b.y)/b.h;return t<.26?'face':t<.52?'chest':t<.78?'belly':'lower'}
-function floater(text,x,y,size,life){floaters.push({text,x,y,rot:(Math.random()-.5)*.12,size:size||40,life:life||1.1})}
+const TAISHI_SHOT=['うお！♡いく！♡んっ！♡','出すぞっ！♡顔で受け止めろっ！♡','くっ…！♡出るっ！♡','はぁっ！♡全部受け止めろっ！♡','うおおっ！♡どびゅるるるっ！♡','んぐっ…！♡いくぞっ！♡','まだ出るぞっ！♡','ほらっ！♡顔面にぶっかけるぞっ！♡','くぅっ！♡射精するっ！♡','受け止めろっ！♡俺の全部だっ！♡'];
+const TAISHI_CHARGE=['溜めるぞ…っ♡','くっ…我慢だ…♡','濃いのを出すからなっ♡','今に見てろ…っ♡','限界まで溜めるぞっ♡'];
+const TAISHI_CRIT=['ジャストだっ！♡うおおっ！♡','決まったっ！♡顔で受け止めろっ！♡','最高の一発だっ！♡','弱点直撃だっ！♡いくっ！♡'];
+const TAISHI_LOW=['くっ…量が減ってきた…♡','まだ出る…っ♡まだだっ！♡','搾り取られてる…っ♡','はぁ…はぁ…♡次で決めるっ！♡','薄くなってきた…くそっ♡'];
+const TAISHI_AFTER=['うおっ…！♡勝手に出るっ…！♡','やめろ…っ♡もう出ない…♡','くぅっ…♡搾り取られる…！♡','透明なのしか…っ♡','はぁっ…♡主導権、奪われた…♡','んっ…！♡オートで出させられてる…♡'];
+const TAISHI_COUNTER=['くっ…！♡その技は反則だろっ！♡','うおっ…！♡主導権が…！♡','やばい…っ♡限界が近い…！♡'];
+const TAISHI_WIN=['勝った…っ♡俺の勝ちだっ！♡','どうだっ！♡完全搾り取りだっ！♡','はぁ…♡出し切った…勝ったぞっ！♡'];
+const LINES_LOSE=['負けました…♡大志さんの射精強すぎる♡','もう限界です…♡完全に搾り取られました♡','顔も胸もまみれで…負けました…♡','大志さん、強すぎます…♡降参です♡','こんなにかけられて…もう無理です…♡'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function floater(text,x,y,size,life,color){
+ size=size||40;
+ // keep text inside canvas and nudge away from other floaters so lines don't overlap
+ const half=Math.min(430,text.length*size*.52);
+ x=Math.max(half+8,Math.min(W-half-8,x));
+ for(let tries=0;tries<8;tries++){
+   const clash=floaters.some(f=>Math.abs(f.y-y)<size*.95&&Math.abs(f.x-x)<(f.text.length*f.size+text.length*size)*.42);
+   if(!clash)break;
+   y+=size+14; if(y>H-90)y=140+tries*10;
+ }
+ floaters.push({text,x,y,rot:(Math.random()-.5)*.08,size,life:life||1.1,color:color||'#fff'})}
+function taishiLine(pool,y,size){floater(pick(pool),450,y||1080,size||42,1.25,'#7ad7ff')}
 function updateGauges(){
  document.getElementById('limitFill').style.width=Math.min(100,limitGauge)+'%';
  document.getElementById('limitFill').classList.toggle('max',limitGauge>=100);
@@ -264,7 +289,7 @@ function shoot(tx,ty,ch,auto){
       *(1+ch*.6)*comboMult*PARTS[part].mult*(part===cs.weak?1.35:1)*stageMult()*(just?1.6:1)*(0.45+0.55*strength);
    hp-=dmg;score+=Math.round(dmg*10);
    if(part==='face'){faceHits++;score+=120}
-   if(just){crits++;score+=200;floater('ジャストクリティカル♡♡',450,190,58,1.3)}
+   if(just){crits++;score+=200;floater('ジャストクリティカル♡♡',450,190,58,1.3);taishiLine(TAISHI_CRIT,1080,44)}
    if(part===cs.weak)floater('弱点・'+PARTS[part].name+'直撃♡',450,255,44,1.1);
    floater(PARTS[part].name+'命中 -'+Math.round(dmg),tx,Math.max(110,ty-150),40,1);
  }else if(evaded){
@@ -276,12 +301,13 @@ function shoot(tx,ty,ch,auto){
  limitGauge=Math.min(100,limitGauge+(rapid?7:4)+ch*10);
  const vol=Math.max(.12,Math.min(4.2,(type==='massive'?2.1:type==='thick'?1.45:1)+ch*1.6+Math.min(combo,10)*.04))*strength;
  spawnShot(tx,ty,type,vol,strength);
+ if(!just)taishiLine(reserve<32?TAISHI_LOW:TAISHI_SHOT,1080,42);
  if(type!=='normal'&&strength>.35)floater(type==='massive'?'大量射精♡♡':'濃厚♡',450,150,60,1.2);
  if(reserve<32&&reserve>0&&Math.random()<.8)floater(LINES_LOWRES[Math.floor(Math.random()*LINES_LOWRES.length)],tx,ty+110,38,1);
  else if(Math.random()<.75)floater(pickLine(type,ch),tx,ty+110,38,1);
  updateGauges();
- if(hp<=0){hp=0;startAfter();return}
- if(reserve<=0){endGame(false,'残量が尽きて、完全に搾り取られました…♡');return}
+ if(hp<=0){hp=0;endGame(true,'相手HP0！完全搾り取りで勝利♡');return}
+ if(reserve<=0){startAfter('残量が尽きて負け…主導権を奪われました♡');return}
  if(provocation>=100)counterAttack();
  else if(limitGauge>=100)forcedShot();
 }
@@ -289,7 +315,7 @@ function counterAttack(){
  const cs=CHARS[+charSel.value]||CHARS[0];
  provocation=25;shake=1;
  floater('反撃！『'+cs.tech[Math.floor(Math.random()*cs.tech.length)]+'』',450,300,62,1.5);
- floater('主導権を奪われてる…♡',450,375,40,1.2);
+ taishiLine(TAISHI_COUNTER,1080,42);
  limitGauge=Math.min(100,limitGauge+38);
  if(navigator.vibrate)navigator.vibrate([60,40,60]);
  updateGauges();
@@ -301,18 +327,20 @@ function forcedShot(){
  const b=charBox(),tx=b.x+b.w*(.3+Math.random()*.4),ty=b.y+b.h*(.2+Math.random()*.5);
  const strength=Math.max(.1,0.22+0.78*(reserve/100));
  reserve=Math.max(0,reserve-16);
- floater('強制射精させられた…♡♡',450,230,60,1.5);
+ floater('強制射精させられた…♡♡',450,230,60,1.5);taishiLine(TAISHI_AFTER,1080,42);
  floater('無駄撃ち、もったいないですね♡',450,300,40,1.2);
  spawnShot(tx,ty,'massive',2.2*strength,strength);
  hp-=3;updateGauges();
- if(hp<=0){hp=0;startAfter();return}
- if(reserve<=0)endGame(false,'強制射精で空っぽに搾り取られました…♡');
+ if(hp<=0){hp=0;endGame(true,'相手HP0！完全搾り取りで勝利♡');return}
+ if(reserve<=0)startAfter('強制射精で空っぽにされて負け…♡');
 }
-function startAfter(){
- phase='after';finished=true;afterTimer=0;autoTimer=2.2;autoCount=0;resist=0;provocation=0;
- floater('完全搾り取り♡ アフターバトル突入',450,240,56,1.8);
- floater('勝敗は決まってますが、まだ搾りますね♡',450,315,40,1.6);
- score+=1000+Math.round(reserve*15)+Math.max(0,Math.round(timer*5));
+function startAfter(reason){
+ if(phase!=='battle')return;
+ phase='after';finished=false;afterTimer=0;autoTimer=2.2;autoCount=0;resist=0;provocation=0;
+ floater('敗北…♡ アフターバトル突入',450,240,56,1.8);
+ floater(reason||'主導権を奪われました♡',450,315,40,1.6);
+ floater('勝敗は決まってますが、まだ搾りますね♡',450,380,38,1.6);
+ taishiLine(TAISHI_AFTER,1080,44);
  updateGauges();
 }
 function autoShoot(){
@@ -320,15 +348,16 @@ function autoShoot(){
  const b=charBox(),tx=b.x+b.w*(.35+Math.random()*.3),ty=b.y+b.h*(.15+Math.random()*.45);
  const strength=Math.max(.05,0.1+0.5*(reserve/100));
  reserve=Math.max(0,reserve-(7+Math.random()*5));
- floater('オートで射精させられてる…♡',450,230,50,1.3);
+ floater('オートで射精させられてる…♡',450,230,50,1.3);taishiLine(TAISHI_AFTER,1080,42);
  floater(reserve<=8?LINES_EMPTY[Math.floor(Math.random()*LINES_EMPTY.length)]:LINES_DONE[Math.floor(Math.random()*LINES_DONE.length)],tx,ty+110,38,1.1);
  spawnShot(tx,ty,'normal',Math.max(.15,.8*strength),strength);
  if(navigator.vibrate)navigator.vibrate([30,40,30]);
  updateGauges();
- if(reserve<=0||autoCount>=7)endGame(true,'アフターバトル終了♡ 透明な数滴まで搾り取られました♡');
+ if(reserve<=0||autoCount>=7)endGame(false,'アフターバトル終了♡ 透明な数滴まで搾り取られました♡');
 }
 function endGame(win,msg){
- if(phase==='over')return;phase='over';finished=win;
+ if(phase==='over')return;phase='over';finished=win;winFlag=win;
+ if(win&&!winBonusAdded){winBonusAdded=true;score+=1000+Math.round(reserve*15)+Math.max(0,Math.round(timer*5))}
  const missions=[
   ['HP0で勝利',win],['残量30%以上残して勝利',win&&reserve>=30],
   ['顔面3回命中',faceHits>=3],['ジャストクリティカル2回',crits>=2],
@@ -339,7 +368,8 @@ function endGame(win,msg){
  box.innerHTML='🏆 '+rank+'<br>'+msg+'<br>スコア '+score+' ／ 射精 '+count+'回 ／ 顔面命中 '+faceHits+'回 ／ クリティカル '+crits+'回 ／ 残量 '+Math.ceil(reserve)+'%<br>'
   +missions.map(m=>(m[1]?'✅ ':'⬜ ')+m[0]).join('<br>')
   +'<br><span style="color:#ffb7d9">「バトル開始♡」でもう一度。合成して保存で記念画像も作れます♡</span>';
- floater(win?'完全搾り取り♡':'搾り取られた…♡',450,300,72,2);
+ if(win){floater(pick(LINES_LOSE),450,430,44,2.2);taishiLine(TAISHI_WIN,1080,46)}
+ else floater('搾り取られた…♡',450,300,72,2);
  updateGauges();
 }
 function makeSplat(x,y,type,vol,strength){
@@ -427,7 +457,7 @@ function draw(){
   ctx.beginPath();ctx.moveTo(-62,0);ctx.lineTo(-20,0);ctx.moveTo(20,0);ctx.lineTo(62,0);ctx.moveTo(0,-62);ctx.lineTo(0,-20);ctx.moveTo(0,20);ctx.lineTo(0,62);ctx.stroke();
   if(rem>0){ctx.strokeStyle='#7ad7ff';ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.arc(0,0,58,-Math.PI/2,-Math.PI/2+(1-rem/dur)*Math.PI*2);ctx.stroke();
    ctx.font='1000 30px sans-serif';ctx.lineWidth=6;ctx.strokeStyle='rgba(10,20,40,.9)';ctx.fillStyle='#fff';
-   const t='次弾まで '+rem.toFixed(1)+'秒';ctx.strokeText(t,0,-84);ctx.fillText(t,0,-84);}
+   const t='次弾まで '+rem.toFixed(1)+'秒';ctx.strokeText(t,0,112);ctx.fillText(t,0,112);}
   ctx.restore();}
  if(charging&&chargePos){const ch=charge;
   ctx.save();ctx.translate(chargePos.x,chargePos.y);
@@ -439,16 +469,25 @@ function draw(){
   ctx.fillStyle='rgba(250,244,230,'+(.25+ch*.55)+')';ctx.beginPath();ctx.arc(0,0,10+ch*10,0,7);ctx.fill();
   ctx.font='1000 30px sans-serif';ctx.textAlign='center';ctx.lineWidth=6;ctx.strokeStyle='rgba(122,0,48,.9)';ctx.fillStyle='#fff';
   const ct=ch>=.97?'溜めすぎ…！':ch>=.72&&ch<=.90?'今！ジャスト♡':ch>=.45?'濃厚チャージ♡':'チャージ中…';
-  ctx.strokeText(ct,0,-100);ctx.fillText(ct,0,-100);ctx.restore();}
+  ctx.strokeText(ct,0,-104);ctx.fillText(ct,0,-104);ctx.restore();}
  if(phase==='after'){ctx.save();ctx.translate(450,1190);ctx.rotate(-.06);ctx.font='1000 58px sans-serif';ctx.lineWidth=16;ctx.strokeStyle='#7a0030';const t='アフターバトル♡';ctx.strokeText(t,0,0);const tg=ctx.createLinearGradient(0,-80,0,20);tg.addColorStop(0,'#fff7ae');tg.addColorStop(.5,'#ffd166');tg.addColorStop(1,'#ff2f92');ctx.fillStyle=tg;ctx.fillText(t,0,0);
   ctx.font='900 36px sans-serif';ctx.fillStyle='#fff';ctx.lineWidth=8;const t2='オート搾り取り中… 連打で抵抗！ '+Math.floor(resist)+'%';ctx.strokeText(t2,0,64);ctx.fillText(t2,0,64);ctx.restore()}
- for(const f of floaters){ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,f.life));ctx.translate(f.x,f.y);ctx.rotate(f.rot);ctx.font='1000 '+f.size+'px sans-serif';ctx.lineWidth=8;ctx.strokeStyle='rgba(122,0,48,.9)';ctx.fillStyle='#fff';ctx.strokeText(f.text,0,0);ctx.fillText(f.text,0,0);ctx.restore()}
+ if(phase==='over'&&winFlag){ctx.save();ctx.translate(450,215);ctx.rotate(-.05);
+  const pulse=1+Math.sin(swayT*5)*.04;ctx.scale(pulse,pulse);
+  ctx.font='1000 118px sans-serif';ctx.textAlign='center';ctx.lineWidth=22;ctx.strokeStyle='#7a0030';
+  ctx.shadowColor='rgba(255,47,146,.9)';ctx.shadowBlur=42;
+  ctx.strokeText('You Win！♡',0,0);
+  const wg=ctx.createLinearGradient(0,-100,0,25);wg.addColorStop(0,'#fff7ae');wg.addColorStop(.45,'#ffd166');wg.addColorStop(1,'#ff2f92');
+  ctx.fillStyle=wg;ctx.fillText('You Win！♡',0,0);
+  ctx.shadowBlur=0;ctx.font='1000 44px sans-serif';ctx.lineWidth=10;ctx.fillStyle='#fff';
+  ctx.strokeText('完全搾り取り♡',0,78);ctx.fillText('完全搾り取り♡',0,78);ctx.restore()}
+ for(const f of floaters){ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,f.life));ctx.translate(f.x,f.y);ctx.rotate(f.rot);ctx.font='1000 '+f.size+'px sans-serif';ctx.lineWidth=8;ctx.strokeStyle=f.color==='#7ad7ff'?'rgba(8,40,90,.95)':'rgba(122,0,48,.9)';ctx.fillStyle=f.color||'#fff';ctx.strokeText(f.text,0,0);ctx.fillText(f.text,0,0);ctx.restore()}
 }
 let last=performance.now();
 function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;swayT+=dt;if(shake>0)shake=Math.max(0,shake-dt*1.6);
  if(comboTimer>0){comboTimer-=dt;if(comboTimer<=0&&combo>0){combo=0}}
  if(phase==='battle'){
-   timer-=dt;if(timer<=0){timer=0;endGame(false,'時間切れ…♡ 搾り取り切れませんでした')}
+   timer-=dt;if(timer<=0){timer=0;startAfter('時間切れで負け…♡ 主導権を奪われました♡')}
    if(charging){charge=Math.min(1,charge+dt/1.6);provocation=Math.min(130,provocation+dt*(5+charge*13)*(bgSel.value==='sauna'?1.45:1));
      if(provocation>=100&&charge>.3){charging=false;charge=0;storedCharge=0;counterAttack()}}
    else if(storedCharge>0)storedCharge=Math.max(0,storedCharge-dt*.06);
@@ -464,7 +503,7 @@ function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;swayT+=dt;if(
  }else if(phase==='after'){
    afterTimer+=dt;autoTimer-=dt;resist=Math.max(0,resist-dt*9);
    if(autoTimer<=0){autoTimer=4.2+Math.random()*1.2;if(phase==='after')autoShoot()}
-   if(afterTimer>40&&phase==='after')endGame(true,'アフターバトル終了♡');
+   if(afterTimer>40&&phase==='after')endGame(false,'アフターバトル終了♡ 透明な数滴まで搾り取られました♡');
  }
  for(const s of splats){s.age+=dt;
   for(const st of s.streaks){if(s.age*st.speed>.75&&Math.random()<dt*.22)
@@ -484,10 +523,10 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCaptur
      const strength=Math.max(.05,0.1+0.5*(reserve/100));
      floater('抵抗成功！反撃の一発♡',450,260,52,1.3);spawnShot(pos.x,pos.y,'normal',.9*strength,strength);
      reserve=Math.max(0,reserve-4);updateGauges();
-     if(reserve<=0)endGame(true,'アフターバトル終了♡ 透明な数滴まで搾り取られました♡');}
+     if(reserve<=0)endGame(false,'アフターバトル終了♡ 透明な数滴まで搾り取られました♡');}
    return}
  if(phase!=='battle')return;
- charging=true;charge=storedCharge;chargePos=pos;});
+ charging=true;charge=storedCharge;chargePos=pos;if(Math.random()<.55)taishiLine(TAISHI_CHARGE,1080,40);});
 cv.addEventListener('pointermove',e=>{aimPos=canvasPos(e);if(charging)chargePos=aimPos;});
 function releaseCharge(e){if(!charging)return;charging=false;const pos=canvasPos(e);aimPos=pos;
  if(phase!=='battle'){chargePos=null;return}
@@ -495,12 +534,12 @@ function releaseCharge(e){if(!charging)return;charging=false;const pos=canvasPos
  const ch=charge;charge=0;storedCharge=0;chargePos=null;shoot(pos.x,pos.y,ch);}
 cv.addEventListener('pointerup',releaseCharge);
 cv.addEventListener('pointercancel',()=>{charging=false;chargePos=null;charge=0;});
-document.getElementById('modeBtn').onclick=function(){rapid=!rapid;this.textContent=rapid?'連発モード（3秒）':'通常モード（10秒）';this.classList.toggle('rapid',rapid);
+document.getElementById('modeBtn').onclick=function(){rapid=!rapid;this.innerHTML=rapid?'連発モード（3秒）<br>タップで通常へ':'通常モード（10秒）<br>タップで連発へ';this.classList.toggle('rapid',rapid);
  floater(rapid?'連発モード♡ 3秒間隔で撃てます':'通常モード♡ 10秒に1発、威力重視',450,200,40,1.2);updateGauges()};
 document.getElementById('wipeBtn').onclick=()=>{splats=[];particles=[];falls=[]};
 function resetGame(){splats=[];particles=[];floaters=[];falls=[];count=0;finished=false;combo=0;comboTimer=0;limitGauge=0;reserve=100;
  const cs=CHARS[+charSel.value]||CHARS[0];hpMax=cs.hp;hp=hpMax;phase='battle';lastShotAt=-99999;charge=0;storedCharge=0;provocation=0;
- timer=180;score=0;faceHits=0;crits=0;lastPart=null;samePart=0;tauntTimer=4;washTimer=25;resist=0;idleTime=0;
+ timer=180;score=0;faceHits=0;crits=0;lastPart=null;samePart=0;tauntTimer=4;washTimer=25;resist=0;idleTime=0;winFlag=false;winBonusAdded=false;
  document.getElementById('resultBox').style.display='none';
  floater('バトル開始♡ 残量が尽きる前にHP0へ',450,240,48,1.6);
  floater('弱点は'+PARTS[cs.weak].name+'…かも♡',450,310,38,1.4);
