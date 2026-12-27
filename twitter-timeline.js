@@ -20,18 +20,15 @@ async function aiPosts(name,theme){
  try{const r=await fetch("./x.txt",{cache:"no-store"});if(r.ok)style=(await r.text()).slice(0,3500);}catch(_){}
  const r=await fetch("/api/deepseek",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
   character:"x",
-  prompt:`あなたは公式Xアカウント「グラドルセックスバトル♡」です。神田大志と${name}の架空の対戦成績・配信開始・DVD化・再戦決定などを、Twitterの投稿として6件生成してください。テーマ：${theme||"自由"}。過去ログのように【神田大志vs名前　第○回戦】で始まる煽り文を中心に、各投稿は3〜6文で、試合の展開と決着、射精回数や通算成績などの具体的な数字を入れてください。配信開始やDVD化の告知も混ぜてください。JSON配列の文字列だけを返してください。参考：${style}`,
+  prompt:`あなたは公式Xアカウント「グラドルセックスバトル♡」です。神田大志と${name}の架空の対戦成績・配信開始・DVD化・再戦決定などを、Twitterの投稿として1件だけ生成してください。対戦相手は必ず${name}で、他のグラドルの名前は出さないでください。テーマ：${theme||"自由"}。過去ログのように【神田大志vs名前　第○回戦】で始まる煽り文を中心に、各投稿は3〜6文で、試合の展開と決着、射精回数や通算成績などの具体的な数字を入れてください。配信開始やDVD化の告知も混ぜてください。投稿本文だけを返してください。参考：${style}`,
   history:[{role:"user",content:"タイムラインを生成してください"}],historicalMemory:[],image:""})});
  if(!r.ok)throw new Error("ai");
- const d=await r.json();const text=d.reply||"";
- const m=text.match(/\[[\s\S]*\]/);if(!m)throw new Error("parse");
- const arr=JSON.parse(m[0]);if(!Array.isArray(arr)||!arr.length)throw new Error("empty");
- return arr.map(String).slice(0,8);
+ const d=await r.json();const text=(d.reply||"").trim();if(!text)throw new Error("empty");return text.includes(name)?text:`【神田大志vs${name}】${text}`;
 }
-function render(posts){
- const id=el.charSelect.value;
+let timelinePosts=[];
+function render(){const posts=timelinePosts;
  el.timeline.innerHTML="";
- posts.map(text=>({text,date:pastDate()})).sort((a,b)=>b.date-a.date).forEach((p,index)=>{const pair=imgs(id,index);
+ posts.forEach((p,index)=>{const id=p.charId;const pair=imgs(id,index);
   const article=document.createElement("article");article.className="post";
   article.innerHTML=`<img class="avatar" src="./wacchi.png" alt="">
    <div><div class="post-head"><span class="name">グラドルセックスバトル♡</span><span class="date">${fmt(p.date)}</span></div>
@@ -44,10 +41,13 @@ function render(posts){
 }
 async function generate(){
  el.generateBtn.disabled=true;el.generateBtn.textContent="生成中…";
- const name=NAMES[el.charSelect.value],theme=el.themeInput.value.trim();
- try{render(await aiPosts(name,theme));}
- catch(_){render(fallbackPosts(name,theme));}
- el.generateBtn.disabled=false;el.generateBtn.textContent="架空の戦績タイムラインを生成";
+ const id=el.charSelect.value,name=NAMES[id],theme=el.themeInput.value.trim();
+ let text;
+ try{text=await aiPosts(name,theme);}
+ catch(_){text=fallbackPosts(name,theme)[rnd(0,3)];}
+ timelinePosts.unshift({text,charId:id,date:new Date()});
+ render();
+ el.generateBtn.disabled=false;el.generateBtn.textContent="記事を1件生成";
 }
 el.generateBtn.onclick=generate;
-render(fallbackPosts(NAMES[el.charSelect.value],""));
+timelinePosts=[{text:fallbackPosts(NAMES.wacchi,"")[0],charId:"wacchi",date:pastDate()}];render();
