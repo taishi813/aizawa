@@ -2,13 +2,13 @@ document.getElementById("taishiImg").src=window.TAISHI_IMG;
 "use strict";
 const CHARS=[
 {id:"wacchi",scale:0.8,name:"わちみなみ",sub:"爆乳新星バトル",line:"先輩、今日こそ搾り取ります♡",record:"大志 5勝4敗1分",climax:"絶頂 23回",ejac:"射精 19回",points:"名勝負 98点",move:"爆乳パイズリ",weak:"耳元で名前を呼ばれること"},
-{id:"aizawa",scale:0.66,name:"相澤仁美",sub:"軟乳女王決戦",line:"同じ攻め、もう読めてますよ♡",record:"大志 3勝5敗",climax:"絶頂 18回",ejac:"射精 21回",points:"名勝負 96点",move:"顔面パイズリ",weak:"じっくり焦らされること"},
-{id:"harumi",scale:0.7,name:"根本はるみ",sub:"爆乳爆根完全ドキュメント",line:"逃げ場、ありませんよ♡",record:"大志 1勝4敗",climax:"絶頂 9回",ejac:"射精 17回",points:"名勝負 99点",move:"爆乳ホールド",weak:"密着キスで堪えられること"},
-{id:"riho",scale:0.74,name:"吉岡里帆",sub:"清楚系最終決戦",line:"清楚な顔で、搾り取ります♡",record:"大志 2勝1敗",climax:"絶頂 11回",ejac:"射精 8回",points:"名勝負 91点",move:"清楚系密着攻め",weak:"真面目に煽られること"},
-{id:"yui",scale:0.75,name:"夏来唯",sub:"過激派参戦",line:"最初から全力でいきます♡",record:"大志 2勝2敗",climax:"絶頂 14回",ejac:"射精 13回",points:"名勝負 93点",move:"高速手コキ",weak:"主導権を奪われること"},
-{id:"reina",scale:0.86,name:"加藤玲菜",sub:"憧れのパイズリ決戦",line:"大志さんのこと、ずっと研究してました♡",record:"大志 1勝0敗",climax:"絶頂 6回",ejac:"射精 5回",points:"名勝負 94点",move:"憧れのパイズリ",weak:"褒められながら攻められること"},
-{id:"rika",scale:0.75,name:"泉里香",sub:"女王の密着攻め",line:"女王の密着、耐えられますか♡",record:"大志 2勝3敗",climax:"絶頂 15回",ejac:"射精 16回",points:"名勝負 95点",move:"女王の密着グラインド",weak:"耳元で囁かれること"},
-{id:"ina",scale:0.7,name:"榎原依那",sub:"新世代・無観客決戦",line:"新世代の搾り取り、見せます♡",record:"大志 3勝1敗",climax:"絶頂 16回",ejac:"射精 11回",points:"名勝負 92点",move:"新世代パイズリ",weak:"じっと見つめられること"},
+{id:"aizawa",scale:0.82,name:"相澤仁美",sub:"軟乳女王決戦",line:"同じ攻め、もう読めてますよ♡",record:"大志 3勝5敗",climax:"絶頂 18回",ejac:"射精 21回",points:"名勝負 96点",move:"顔面パイズリ",weak:"じっくり焦らされること"},
+{id:"harumi",scale:0.8,name:"根本はるみ",sub:"爆乳爆根完全ドキュメント",line:"逃げ場、ありませんよ♡",record:"大志 1勝4敗",climax:"絶頂 9回",ejac:"射精 17回",points:"名勝負 99点",move:"爆乳ホールド",weak:"密着キスで堪えられること"},
+{id:"riho",scale:0.8,name:"吉岡里帆",sub:"清楚系最終決戦",line:"清楚な顔で、搾り取ります♡",record:"大志 2勝1敗",climax:"絶頂 11回",ejac:"射精 8回",points:"名勝負 91点",move:"清楚系密着攻め",weak:"真面目に煽られること"},
+{id:"yui",scale:0.8,name:"夏来唯",sub:"過激派参戦",line:"最初から全力でいきます♡",record:"大志 2勝2敗",climax:"絶頂 14回",ejac:"射精 13回",points:"名勝負 93点",move:"高速手コキ",weak:"主導権を奪われること"},
+{id:"reina",scale:0.82,name:"加藤玲菜",sub:"憧れのパイズリ決戦",line:"大志さんのこと、ずっと研究してました♡",record:"大志 1勝0敗",climax:"絶頂 6回",ejac:"射精 5回",points:"名勝負 94点",move:"憧れのパイズリ",weak:"褒められながら攻められること"},
+{id:"rika",scale:0.8,name:"泉里香",sub:"女王の密着攻め",line:"女王の密着、耐えられますか♡",record:"大志 2勝3敗",climax:"絶頂 15回",ejac:"射精 16回",points:"名勝負 95点",move:"女王の密着グラインド",weak:"耳元で囁かれること"},
+{id:"ina",scale:0.8,name:"榎原依那",sub:"新世代・無観客決戦",line:"新世代の搾り取り、見せます♡",record:"大志 3勝1敗",climax:"絶頂 16回",ejac:"射精 11回",points:"名勝負 92点",move:"新世代パイズリ",weak:"じっと見つめられること"},
 {id:"megumi",scale:0.8,name:"MEGUMI",sub:"パワーパイズリ編",line:"パワーで押し切ります♡",record:"大志 1勝3敗",climax:"絶頂 10回",ejac:"射精 15回",points:"名勝負 97点",move:"パワーパイズリ",weak:"丁寧に焦らされること"},
 {id:"tomaru",scale:0.8,name:"都丸紗也華",sub:"深夜の本気バトル",line:"深夜の本気、受け止めて♡",record:"大志 2勝2敗1分",climax:"絶頂 13回",ejac:"射精 12回",points:"名勝負 93点",move:"深夜の密着攻め",weak:"名前を呼び捨てにされること"}];
 const BGS={
