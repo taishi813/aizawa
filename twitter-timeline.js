@@ -1,10 +1,11 @@
 "use strict";
 const NAMES={wacchi:"わちみなみ",aizawa:"相澤仁美",harumi:"根本はるみ",ogura:"小倉優香",misato:"深川美怜",riho:"吉岡里帆",yui:"夏来唯",reina:"加藤玲菜",rika:"泉里香",ina:"榎原依那"};
 const el={};["charSelect","themeInput","imageUrlInput","generateBtn","timeline"].forEach(id=>el[id]=document.getElementById(id));
+const IMAGE_POOL={"wacchi": ["https://contents.magazinesummit.jp/_wp/wp-content/uploads/2018/06/0612watiminami.jpg", "https://images.entamenext.com/articles/13000/13222/OG/4f3ca3638c6ebebefa1d315a929b6d7a.jpg", "https://tarzanweb.jp/uploads/2019/10/01/20191001rm_wachiminami03.jpg"], "aizawa": ["https://idle-girl.com/wp-content/uploads/2018/11/aizawa_hitomi_g005.jpg", "https://oppai.blog/wp-content/uploads/2026/01/20230220162329b47.jpg", "https://blog-imgs-159.fc2.com/u/u/m/uumoecsvldk3/2023022016195912a.jpg"], "harumi": ["https://oppai.blog/wp-content/uploads/2025/12/20210814182222a23.jpg", "https://oppai.blog/wp-content/uploads/2025/12/20210814180939143.jpg", "https://blog-imgs-145.fc2.com/u/u/m/uumoecsvldk3/202108141809197ce.jpg"]};
 const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 function pastDate(){const d=new Date(Date.now()-rnd(1,1800)*864e5);d.setHours(rnd(18,23),rnd(0,59));return d;}
 function fmt(d){return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getDate()).padStart(2,"0")} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;}
-function img(id){return el.imageUrlInput.value.trim()||`./${id}.png`;}
+function imgs(id,index){const custom=el.imageUrlInput.value.trim();if(custom)return[custom,custom];const pool=IMAGE_POOL[id];if(pool&&pool.length)return[pool[index%pool.length],pool[(index+1)%pool.length]];return[`./${id}.png`,`./${id}.png`];}
 function fallbackPosts(name,theme){
  const t=theme||"超絶パイズリバトル";
  return [
@@ -30,12 +31,12 @@ async function aiPosts(name,theme){
 function render(posts){
  const id=el.charSelect.value;
  el.timeline.innerHTML="";
- posts.map(text=>({text,date:pastDate()})).sort((a,b)=>b.date-a.date).forEach(p=>{
+ posts.map(text=>({text,date:pastDate()})).sort((a,b)=>b.date-a.date).forEach((p,index)=>{const pair=imgs(id,index);
   const article=document.createElement("article");article.className="post";
   article.innerHTML=`<img class="avatar" src="./wacchi.png" alt="">
    <div><div class="post-head"><span class="name">グラドルセックスバトル♡</span><span class="date">${fmt(p.date)}</span></div>
    <div class="text"></div>
-   <div class="images"><img src="${img(id)}" alt="${NAMES[id]}"><img class="second" src="${img(id)}" alt="${NAMES[id]}"></div>
+   <div class="images"><img src="${pair[0]}" alt="${NAMES[id]}" onerror="this.onerror=null;this.src='./${id}.png'"><img class="second" src="${pair[1]}" alt="${NAMES[id]}" onerror="this.onerror=null;this.src='./${id}.png'"></div>
    <div class="actions"><span>💬 ${rnd(12,480)}</span><span>🔁 ${rnd(30,2400)}</span><span>♡ ${rnd(120,9800)}</span><span>···</span></div></div>`;
   article.querySelector(".text").textContent=p.text;
   el.timeline.appendChild(article);
