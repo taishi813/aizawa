@@ -38,6 +38,9 @@ function make(){
  document.getElementById("backRelease").textContent=ds;
  document.getElementById("backTitle").textContent=`神田大志 vs ${c.name}「${subOf(c)}」`;
  document.getElementById("backCatch").textContent=`${bg.label}。${aiCatch||bg.catch} 打ち合わせのPL会話から、挿入解禁、決着後のアフターバトルまで完全収録。得意技は${c.move}、弱点は${c.weak}。`;
+ const caps=[`Chapter2 ${c.move}攻め♡`,"Chapter3 種付けプレス決着♡","特典 お掃除フェラ♡"];
+ const stills=(window.JACKET_STILLS&&window.JACKET_STILLS[c.id])||[];
+ document.getElementById("stillsGrid").innerHTML=stills.map((src,i)=>`<figure class="still"><img src="${src}" alt=""><figcaption>${caps[i]||""}</figcaption></figure>`).join("");
  document.getElementById("statsGrid").innerHTML=[[c.record,"通算成績（架空）"],[c.climax,"グラドル絶頂回数"],[c.ejac,"大志・射精回数"],[c.points,"名勝負ポイント"],[c.move,"得意技"],[c.weak,"弱点"]].map(([v,k])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join("");
 }
 document.getElementById("makeBtn").onclick=make;
@@ -48,7 +51,7 @@ document.getElementById("flipBtn").onclick=e=>{
  const back=document.getElementById("backJacket"),front=document.getElementById("jacket");
  const showBack=back.classList.contains("hidden");
  back.classList.toggle("hidden",!showBack);front.classList.toggle("hidden",showBack);
- e.target.textContent=showBack?"表ジャケットを見る":"裏ジャケットを見る";
+ e.target.textContent=showBack?"表ジャケットを見る":"裏ジャケットを見る";document.getElementById("downloadBtn").textContent=showBack?"裏ジャケットを合成して保存":"同じ空間で合成して保存";
 };
 const FALLBACK=[
 {t:"完全搾り取り決戦",c:"決着後も終わらない、アフターバトル完全収録♡",b:"完全搾り取り♡　HP0でも終わらないアフターバトル収録♡"},
@@ -79,6 +82,7 @@ make();
 
 document.getElementById("downloadBtn").onclick=async()=>{
  const c=cur(),bg=BGS[bgSel.value];
+ if(!document.getElementById("backJacket").classList.contains("hidden")){await downloadBack(c,bg);return;}
  const canvas=document.createElement("canvas");canvas.width=900;canvas.height=1260;
  const ctx=canvas.getContext("2d");
  const load=src=>new Promise((res,rej)=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>res(i);i.onerror=rej;i.src=src;});
@@ -173,3 +177,51 @@ document.getElementById("downloadBtn").onclick=async()=>{
   const url=canvas.toDataURL("image/png");const w=window.open(url,"_blank");if(!w){const a=document.createElement("a");a.download=`dvd-jacket-${c.id}.png`;a.href=url;a.click();}
  }catch(_){alert("画像の合成に失敗しました。表示中のジャケットをスクリーンショットしてください。");}
 };
+
+async function downloadBack(c,bg){
+ const canvas=document.createElement("canvas");canvas.width=900;canvas.height=1260;
+ const ctx=canvas.getContext("2d");
+ const load=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src;});
+ try{
+  const g=ctx.createLinearGradient(0,0,0,1260);g.addColorStop(0,"#2a0a1e");g.addColorStop(1,"#120711");
+  ctx.fillStyle=g;ctx.fillRect(0,0,900,1260);
+  const top=ctx.createLinearGradient(0,0,900,0);top.addColorStop(0,"#ff2f92");top.addColorStop(1,"#7b104f");
+  ctx.fillStyle=top;ctx.fillRect(0,0,900,60);
+  ctx.fillStyle="#fff";ctx.font="900 27px sans-serif";ctx.textAlign="center";
+  ctx.fillText("GRADOL SEX BATTLE ♡ OFFICIAL DVD ― 裏ジャケット",450,40);
+  ctx.textAlign="left";ctx.font="1000 52px sans-serif";ctx.fillStyle="#ffd166";
+  ctx.fillText(`神田大志 vs ${c.name}`,40,140);
+  ctx.font="1000 44px sans-serif";ctx.fillStyle="#ff69b4";ctx.fillText(`「${subOf(c)}」`,40,198);
+  ctx.font="800 27px sans-serif";ctx.fillStyle="#ffb7d9";
+  ctx.fillText(`${bg.label}。打ち合わせからアフターバトルまで完全収録♡`,40,248);
+  ctx.font="1000 30px sans-serif";ctx.fillStyle="#ffd166";ctx.fillText("場面スチル",40,312);
+  const caps=[`Chapter2 ${c.move}攻め♡`,"Chapter3 種付けプレス決着♡","特典 お掃除フェラ♡"];
+  const stills=(window.JACKET_STILLS&&window.JACKET_STILLS[c.id])||[];
+  for(let i=0;i<3&&i<stills.length;i++){
+   const im=await load(stills[i]),x=40+i*280;
+   ctx.save();ctx.beginPath();ctx.rect(x,332,260,347);ctx.clip();
+   ctx.drawImage(im,x,332,260,347);
+   const cg=ctx.createLinearGradient(0,590,0,679);cg.addColorStop(0,"rgba(90,0,45,0)");cg.addColorStop(1,"rgba(90,0,45,.94)");
+   ctx.fillStyle=cg;ctx.fillRect(x,590,260,89);ctx.restore();
+   ctx.strokeStyle="rgba(255,105,180,.7)";ctx.lineWidth=2;ctx.strokeRect(x,332,260,347);
+   ctx.fillStyle="#fff";ctx.font="1000 25px sans-serif";ctx.textAlign="center";
+   let cap=caps[i];while(ctx.measureText(cap).width>244&&cap.length>4)cap=cap.slice(0,-1);
+   ctx.fillText(cap,x+130,660);ctx.textAlign="left";
+  }
+  ctx.font="1000 30px sans-serif";ctx.fillStyle="#ffd166";ctx.fillText("収録内容",40,752);
+  ctx.font="800 27px sans-serif";ctx.fillStyle="#fff";
+  ["Chapter1　打ち合わせ（PL会話）","Chapter2　前半戦〜挿入解禁","Chapter3　決着〜アフターバトル","特典映像　試合後インタビュー"].forEach((t,i)=>ctx.fillText(t,56,798+i*42));
+  ctx.font="1000 30px sans-serif";ctx.fillStyle="#ffd166";ctx.fillText("対戦データ（架空）",40,1000);
+  ctx.font="800 28px sans-serif";ctx.fillStyle="#fff";
+  ctx.fillText(`通算成績 ${c.record}　${c.climax}　${c.ejac}`,40,1052);
+  ctx.fillText(`${c.points}　得意技 ${c.move}`,40,1100);
+  ctx.font="700 22px sans-serif";ctx.fillStyle="#c9a9bd";
+  ctx.fillText("※本作品は架空の対戦記録です。",40,1152);
+  const band=ctx.createLinearGradient(0,0,900,0);band.addColorStop(0,"#c4003a");band.addColorStop(.5,"#ff2f92");band.addColorStop(1,"#c4003a");
+  ctx.fillStyle=band;ctx.fillRect(0,1186,900,54);
+  ctx.fillStyle="#fff";ctx.font="1000 27px sans-serif";ctx.textAlign="center";
+  ctx.fillText("完全搾り取り♡　HP0でも終わらないアフターバトル収録♡",450,1222);
+  const url=canvas.toDataURL("image/png");const w=window.open(url,"_blank");
+  if(!w){const a=document.createElement("a");a.download=`dvd-jacket-back-${c.id}.png`;a.href=url;a.click();}
+ }catch(_){alert("裏ジャケットの合成に失敗しました。表示中の裏ジャケットをスクリーンショットしてください。");}
+}
