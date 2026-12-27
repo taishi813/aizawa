@@ -16,7 +16,8 @@ CHARS.forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textCo
 function make(){
  const c=CHARS.find(x=>x.id===sel.value);
  const img=document.getElementById("womanImg");img.src=(window.WOMAN_CUTOUTS&&window.WOMAN_CUTOUTS[c.id])||c.img;img.onerror=()=>{img.onerror=null;img.src=`./${c.id}.png`;};
- document.getElementById("jacket").className="jacket bg-"+bgSel.value;
+ const jacket=document.getElementById("jacket");jacket.className="jacket bg-"+bgSel.value;
+ jacket.style.backgroundImage=(window.JACKET_BGS&&window.JACKET_BGS[bgSel.value])?`url(${window.JACKET_BGS[bgSel.value]})`:"";
  document.getElementById("matchTitle").textContent=`神田大志 vs ${c.name}`;
  document.getElementById("subTitle").textContent=title.value.trim()||c.sub;
  const d=new Date(Date.now()+14*864e5);
@@ -29,11 +30,14 @@ document.getElementById("downloadBtn").onclick=async()=>{
  const canvas=document.createElement("canvas");canvas.width=900;canvas.height=1260;
  const ctx=canvas.getContext("2d");
  const bgs={black:["#000","#000"],ring:["#a51c6b","#0d0410"],bath:["#14606e","#0a2e3d"],sauna:["#8a5524","#3a2110"]};
- const [c1,c2]=bgs[bgSel.value]||bgs.ring;
- const g=ctx.createRadialGradient(450,240,80,450,630,950);g.addColorStop(0,c1);g.addColorStop(1,c2);
- ctx.fillStyle=g;ctx.fillRect(0,0,900,1260);
  const load=src=>new Promise((res,rej)=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>res(i);i.onerror=rej;i.src=src;});
  try{
+  if(window.JACKET_BGS&&window.JACKET_BGS[bgSel.value]){
+   const bg=await load(window.JACKET_BGS[bgSel.value]);
+   const sc=Math.max(900/bg.width,1260/bg.height),bw=bg.width*sc,bh=bg.height*sc;
+   ctx.drawImage(bg,(900-bw)/2,(1260-bh)/2,bw,bh);
+   ctx.fillStyle="rgba(0,0,0,.38)";ctx.fillRect(0,0,900,1260);
+  }else{ctx.fillStyle="#000";ctx.fillRect(0,0,900,1260);}
   const woman=await load(window.WOMAN_CUTOUTS[c.id]);
   const wh=860,ww=wh*woman.width/woman.height;ctx.drawImage(woman,880-ww,1020-wh,ww,wh);
   const taishi=await load(window.TAISHI_IMG);

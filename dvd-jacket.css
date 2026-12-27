@@ -18,3 +18,7 @@ main{display:grid;place-items:center;padding:10px 16px 40px}
 .jacket.bg-bath{background:linear-gradient(180deg,#0d3b4c,#14606e 45%,#0a2e3d)}
 .jacket.bg-sauna{background:linear-gradient(180deg,#5a3418,#8a5524 50%,#3a2110)}
 .woman{right:2%;top:auto;bottom:11%;width:50%;height:70%;object-fit:contain;object-position:bottom center;z-index:2}
+
+.jacket{background-size:cover;background-position:center}
+.jacket::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.42) 78%);z-index:1}
+.woman,.taishi{z-index:2}
