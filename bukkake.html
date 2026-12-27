@@ -87,8 +87,46 @@ function drawStreak(st,age){
  ctx.stroke();
  ctx.restore();
 }
+
+// collage-material style: irregular flat splat core with radial tentacles
+function drawTentacle(tn){
+ const seg=7,pts=[];
+ for(let i=0;i<=seg;i++){const t=i/seg;
+  const bend=Math.sin(t*2.4+tn.phase)*tn.curve*t;
+  const px=Math.cos(tn.ang)*tn.len*t-Math.sin(tn.ang)*bend;
+  const py=Math.sin(tn.ang)*tn.len*t+Math.cos(tn.ang)*bend+tn.len*t*t*.16; // gravity sag
+  pts.push({x:px,y:py,w:tn.w*(1-t*.72)+.8});
+ }
+ ctx.beginPath();
+ ctx.moveTo(pts[0].x,pts[0].y-pts[0].w);
+ for(let i=1;i<=seg;i++)ctx.lineTo(pts[i].x,pts[i].y-pts[i].w);
+ const tip=pts[seg];
+ ctx.quadraticCurveTo(tip.x+tn.tip*1.2,tip.y,tip.x,tip.y+pts[seg].w);
+ for(let i=seg-1;i>=0;i--)ctx.lineTo(pts[i].x,pts[i].y+pts[i].w);
+ ctx.closePath();ctx.fillStyle='rgba(255,252,244,.36)';ctx.fill();
+ drawDrop(tip.x,tip.y,tn.tip,tn.tip*.92,.42);
+ ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=1.6;ctx.lineCap='round';
+ ctx.beginPath();for(let i=0;i<=seg;i++){const q=pts[i];i?ctx.lineTo(q.x,q.y-q.w*.4):ctx.moveTo(q.x,q.y-q.w*.4)}ctx.stroke();
+}
+function drawCore(c){
+ for(const pass of [0,1]){
+  const sc=pass?.62:1;
+  ctx.beginPath();
+  const pts=c.pts.map(q=>({x:Math.cos(q.a)*q.r*sc,y:Math.sin(q.a)*q.r*.78*sc}));
+  ctx.moveTo((pts[0].x+pts[pts.length-1].x)/2,(pts[0].y+pts[pts.length-1].y)/2);
+  for(let i=0;i<pts.length;i++){const q=pts[i],nx=pts[(i+1)%pts.length];
+   ctx.quadraticCurveTo(q.x,q.y,(q.x+nx.x)/2,(q.y+nx.y)/2)}
+  ctx.closePath();
+  ctx.fillStyle=pass?'rgba(255,255,250,.20)':'rgba(255,252,244,.36)';ctx.fill();
+ }
+ ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2.4;ctx.lineCap='round';
+ ctx.beginPath();ctx.arc(-c.r*.18,-c.r*.1,c.r*.42,Math.PI*1.05,Math.PI*1.55);ctx.stroke();
+ ctx.beginPath();ctx.arc(c.r*.3,c.r*.22,c.r*.3,Math.PI*1.1,Math.PI*1.5);ctx.stroke();
+}
 function drawSplat(s){
  ctx.save();ctx.translate(s.x,s.y);
+ for(const tn of s.tentacles)drawTentacle(tn);
+ drawCore(s.core);
  for(const st of s.streaks)drawStreak(st,s.age);
  for(const d of s.drops)drawDrop(d.x,d.y,d.r,d.r*.9,.42);
  ctx.restore();
@@ -112,12 +150,12 @@ function draw(){
 }
 function makeSplat(x,y){
  const streaks=[],drops=[];
- const n=3+Math.floor(Math.random()*2); // 3-4 streaks per shot, like the reference
+ const n=2+Math.floor(Math.random()*2); // 2-3 gravity drips; core+tentacles carry the splat shape
  for(let i=0;i<n;i++){
    streaks.push({
      dx:(i-(n-1)/2)*(26+Math.random()*30)+(Math.random()-.5)*22,
      w:6+Math.random()*7,
-     len:150+Math.random()*260,
+     len:130+Math.random()*230,
      speed:.10+Math.random()*.10, // reaches full length over ~5-10s
      phase:Math.random()*6.28,
      wob:4+Math.random()*7,
@@ -129,7 +167,20 @@ function makeSplat(x,y){
    const a=Math.random()*Math.PI*2,d=25+Math.random()*130;
    drops.push({x:Math.cos(a)*d,y:Math.sin(a)*d*.62+(Math.random()*40),r:2.5+Math.random()*6.5});
  }
- return{x,y,streaks,drops,age:0};
+ const cr=34+Math.random()*20;
+ const core={r:cr,pts:Array.from({length:14},(_,i)=>({a:i/14*Math.PI*2,r:cr*(.62+Math.random()*.62)}))};
+ const tentacles=[];
+ const nt=5+Math.floor(Math.random()*4);
+ for(let i=0;i<nt;i++){
+   const down=Math.random()<.4;
+   tentacles.push({
+     ang:down?Math.PI/2+(Math.random()-.5)*1.5:Math.random()*Math.PI*2,
+     len:down?70+Math.random()*80:38+Math.random()*72,
+     w:3+Math.random()*3.5,tip:3.5+Math.random()*4.5,
+     curve:(Math.random()-.5)*22,phase:Math.random()*6.28
+   });
+ }
+ return{x,y,streaks,drops,core,tentacles,age:0};
 }
 
 function shoot(tx,ty){
