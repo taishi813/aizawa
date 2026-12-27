@@ -473,6 +473,13 @@ html,body{height:100dvh}
 #characterSelect{height:48px;font-size:16px}
 textarea,input,select{font-size:16px!important}
 button{min-height:44px}
+
+/* keyboard-safe layout */
+#historyArea{display:none!important}
+.left-panel{position:fixed;top:var(--app-top,0px);left:0;right:0;height:var(--app-height,100dvh);display:flex;flex-direction:column}
+#chat{flex:1 1 0;min-height:0;overflow-y:auto}
+.input-area{position:relative;flex:0 0 auto;margin-top:auto;z-index:10}
+.character-select-area,.collapsible{flex:0 0 auto}
 </style>
 </head>
 <body>
