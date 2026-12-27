@@ -2,13 +2,47 @@
 <title>DVDジャケット生成｜グラドルセックスバトル♡</title><link rel="stylesheet" href="./dvd-jacket.css"></head>
 <body><header><h1>DVDジャケット風カード</h1>
 <nav><a href="./index.html">イメチャ</a><a href="./roster.html">選手名鑑</a><a href="./sex-battle.html">セックスバトル</a><a href="./twitter-timeline.html">公式X風タイムライン</a></nav>
-<div class="controls"><select id="charSelect"></select><input id="titleInput" placeholder="タイトル（例：爆乳新星バトル）"><select id="bgSelect"><option value="black">背景：黒一色</option><option value="ring" selected>背景：リング風</option><option value="bath">背景：混浴風</option><option value="sauna">背景：サウナ風</option></select><button id="makeBtn">ジャケットを生成</button><button id="downloadBtn">同じ空間で合成して保存</button></div></header>
-<main><article class="jacket" id="jacket">
+<div class="controls"><select id="charSelect"></select><input id="titleInput" placeholder="タイトル（例：爆乳新星バトル）"><select id="bgSelect"><option value="black">背景：黒一色</option><option value="ring" selected>背景：リング風</option><option value="bath">背景：混浴風</option><option value="sauna">背景：サウナ風</option></select><button id="makeBtn">ジャケットを生成</button><button id="aiBtn">タイトル・煽り文句を自動生成♡</button><button id="flipBtn">裏ジャケットを見る</button><button id="downloadBtn">同じ空間で合成して保存</button></div>
+<p class="note" id="aiNote"></p></header>
+<main>
+<article class="jacket" id="jacket">
+<div class="giant" id="giantText">わちみなみ</div>
+<div class="spot spot-l"></div><div class="spot spot-r"></div>
+<div class="audience" id="audience"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="flash f1"></div><div class="flash f2"></div><div class="flash f3"></div>
 <div class="top">GRADOL SEX BATTLE ♡ OFFICIAL DVD</div>
+<div class="badge badge-l">初回限定<br>打ち合わせログ<br>完全収録♡</div>
+<div class="badge badge-r">特典映像<br>試合後<br>インタビュー</div>
 <img class="woman" id="womanImg" alt="">
 <img class="taishi" id="taishiImg" alt="神田大志">
+<div class="floor-shadow"></div>
+<div class="bubble" id="bubbleText">先輩、今日こそ搾り取ります♡</div>
 <div class="vs">VS</div>
+<div class="chapters" id="chaptersText">Chapter1 打ち合わせ（PL会話）／ Chapter2 挿入解禁 ／ Chapter3 アフターバトル</div>
 <div class="title"><span id="matchTitle">神田大志 vs わちみなみ</span><strong id="subTitle">爆乳新星バトル</strong></div>
 <div class="catch" id="catchText">決着後も終わらない、アフターバトル完全収録！</div>
+<div class="band" id="bandText">完全搾り取り♡　HP0でも終わらないアフターバトル収録♡　観客・カメラあり完全版</div>
 <div class="meta"><span>本編＋特典映像</span><span>高画質ストリーミング対応</span><span id="releaseDate"></span></div>
-</article></main><script src="./taishi-data.js"></script><script src="./woman-data.js"></script><script src="./bg-data.js"></script><script src="./dvd-jacket.js"></script></body></html>
+</article>
+
+<article class="jacket back hidden" id="backJacket">
+<div class="top">GRADOL SEX BATTLE ♡ OFFICIAL DVD ― 裏ジャケット</div>
+<div class="back-body">
+<h2 id="backTitle">神田大志 vs わちみなみ</h2>
+<p class="back-catch" id="backCatch"></p>
+<h3>収録内容</h3>
+<ol class="back-chapters">
+<li><b>Chapter1　打ち合わせ（PL会話）</b><span>普通のテンションで、どエロい約束を事務的に決める。</span></li>
+<li><b>Chapter2　前半戦〜挿入解禁</b><span>HPを削り合い、条件を満たした瞬間に挿入解禁。</span></li>
+<li><b>Chapter3　決着〜アフターバトル</b><span>勝敗が決まっても終わらない。HPマイナスまで搾り取る延長戦。</span></li>
+<li><b>特典映像　試合後インタビュー</b><span>汗だくのまま、次戦の約束まで完全収録。</span></li>
+</ol>
+<h3>対戦データ</h3>
+<div class="stats" id="statsGrid"></div>
+<p class="back-note">※本作品は架空の対戦記録です。登場人物はファンの女性によるイメチャ設定です。</p>
+<div class="barcode"></div>
+<div class="meta"><span>本編＋特典映像</span><span id="backRelease"></span><span>GRADOL SEX BATTLE♡</span></div>
+</div>
+</article>
+</main>
+<script src="./taishi-data.js"></script><script src="./woman-data.js"></script><script src="./bg-data.js"></script><script src="./dvd-jacket.js"></script></body></html>
