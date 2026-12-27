@@ -16,7 +16,7 @@ black:{label:"黒一色・無観客",band:"完全搾り取り♡　HP0でも終�
 ring:{label:"格闘リング・観客カメラあり",band:"完全搾り取り♡　HP0でも終わらないアフターバトル収録♡　観客・カメラあり完全版",catch:"観客とカメラの前で、決着後も終わらない♡"},
 bath:{label:"無観客・混浴",band:"湯気の中で完全搾り取り♡　HP0でも終わらないアフターバトル収録♡　無観客・混浴版",catch:"湯気と水音だけの無観客混浴、素直に搾り取る♡"},
 sauna:{label:"無観客・サウナ",band:"汗だく完全搾り取り♡　HP0でも終わらないアフターバトル収録♡　無観客・サウナ版",catch:"熱気と汗で余裕が溶ける、無観客サウナ決戦♡"}};
-let aiTitle="",aiCatch="",aiBand="";
+let aiTitle="",aiCatch="",aiBand="",lineIdx=0;
 const sel=document.getElementById("charSelect"),title=document.getElementById("titleInput"),bgSel=document.getElementById("bgSelect");
 CHARS.forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textContent=c.name;sel.appendChild(o);});
 const cur=()=>CHARS.find(x=>x.id===sel.value);
@@ -28,7 +28,7 @@ function make(){
  jacket.style.backgroundImage=(window.JACKET_BGS&&window.JACKET_BGS[bgSel.value])?`url(${window.JACKET_BGS[bgSel.value]})`:"";
  document.getElementById("giantText").textContent=c.name;
  document.getElementById("jacket").style.setProperty("--wscale",c.scale||.78);
- document.getElementById("bubbleText").textContent=c.line;
+ lineIdx=0;document.getElementById("bubbleText").textContent=c.line;buildFx();
  document.getElementById("matchTitle").textContent=`神田大志 vs ${c.name}`;
  document.getElementById("subTitle").textContent=subOf(c);
  document.getElementById("catchText").textContent=aiCatch||bg.catch;
@@ -225,3 +225,57 @@ async function downloadBack(c,bg){
   if(!w){const a=document.createElement("a");a.download=`dvd-jacket-back-${c.id}.png`;a.href=url;a.click();}
  }catch(_){alert("裏ジャケットの合成に失敗しました。表示中の裏ジャケットをスクリーンショットしてください。");}
 }
+
+// --- どすけべ演出：背景連動エフェクト・喘ぎ文字・タップ挑発台詞 ---
+function linesOf(c){return[c.line,
+ `得意技は${c.move}、覚悟してください♡`,
+ "打ち合わせの約束、忘れてませんよね♡",
+ "HP0でも終わりませんよ♡",
+ "もっと近くで見てください♡",
+ "決着後も搾り取ります♡",
+ `${c.weak}のが弱点って、バレてます♡`,
+ "カメラ、回ってますよ♡"];}
+function buildFx(){
+ const layer=document.getElementById("fxLayer");if(!layer)return;layer.innerHTML="";
+ const bg=bgSel.value;
+ const conf={bath:{cls:"steam",n:16},sauna:{cls:"steam",n:12},ring:{cls:"spark",n:18},black:{cls:"spark",n:10}}[bg]||{cls:"spark",n:10};
+ for(let i=0;i<conf.n;i++){const el=document.createElement("i");el.className=conf.cls;
+  const size=conf.cls==="steam"?46+Math.random()*80:conf.cls==="drop"?5+Math.random()*7:9+Math.random()*16;
+  el.style.width=el.style.height=size+"px";
+  el.style.left=(Math.random()*94)+"%";
+  el.style.top=conf.cls==="steam"?(58+Math.random()*34)+"%":(8+Math.random()*70)+"%";
+  el.style.animationDuration=(conf.cls==="steam"?5+Math.random()*5:1.6+Math.random()*2.6)+"s";
+  el.style.animationDelay=(-Math.random()*6)+"s";
+  layer.appendChild(el);}
+ if(bg==="bath"||bg==="sauna"){ // 水滴・汗の光
+  for(let i=0;i<14;i++){const el=document.createElement("i");el.className="drop";
+   const size=4+Math.random()*7;el.style.width=el.style.height=size+"px";
+   el.style.left=(38+Math.random()*58)+"%";el.style.top=(16+Math.random()*30)+"%";
+   el.style.animationDuration=(2.4+Math.random()*3)+"s";el.style.animationDelay=(-Math.random()*5)+"s";
+   layer.appendChild(el);}}
+}
+const MOANS=["んっ♡","あっ…♡","はぁ…♡","どびゅるるるっ♡","んんっ♡","あん♡","搾り取ってます♡","HPマイナス♡"];
+function spawnMoan(){
+ const front=document.getElementById("jacket");
+ if(!front||front.classList.contains("hidden")||document.hidden)return;
+ const layer=document.getElementById("moanLayer");if(!layer||layer.children.length>4)return;
+ const el=document.createElement("span");
+ el.textContent=MOANS[Math.floor(Math.random()*MOANS.length)];
+ el.style.left=(6+Math.random()*68)+"%";
+ el.style.bottom=(30+Math.random()*34)+"%";
+ el.style.fontSize=(15+Math.random()*17)+"px";
+ layer.appendChild(el);
+ setTimeout(()=>el.remove(),3500);
+}
+setInterval(spawnMoan,2600);
+function cycleLine(){
+ const c=cur(),lines=linesOf(c);
+ lineIdx=(lineIdx+1)%lines.length;
+ const b=document.getElementById("bubbleText");
+ b.textContent=lines[lineIdx];
+ b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");
+ spawnMoan();
+}
+document.getElementById("bubbleText").addEventListener("click",cycleLine);
+document.getElementById("womanImg").addEventListener("click",cycleLine);
+buildFx();

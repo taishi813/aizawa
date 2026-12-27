@@ -13,6 +13,13 @@ nav a{color:#ffb7d9;margin:0 6px;font-size:.85rem}
 #stageWrap{position:relative;width:min(520px,96vw);margin:0 auto 18px}
 canvas#stage{width:100%;display:block;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 0 2px rgba(255,255,255,.25),0 0 44px rgba(255,47,146,.35);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;background:#000}
 .hint{color:#ffb7d9;font-size:.85rem;padding-bottom:20px}
+.stats2{display:flex;gap:10px;justify-content:center;align-items:center;padding:0 10px 10px;font-weight:900;font-size:.9rem}
+.limitbar{width:min(220px,40vw);height:14px;background:#2a1030;border-radius:999px;overflow:hidden;border:1px solid #ffd166}
+.limitfill{height:100%;width:0%;background:linear-gradient(90deg,#ffd166,#ff7a00,#e60023);transition:width .2s}
+.limitfill.max{animation:limitPulse .5s infinite alternate}
+@keyframes limitPulse{from{filter:brightness(1)}to{filter:brightness(1.7)}}
+#comboLabel{color:#ffd166;min-width:9.5em;text-align:left}
+#comboLabel.hot{color:#ff2f92;text-shadow:0 0 12px rgba(255,47,146,.9)}
 </style></head><body>
 <header><h1>ぶっかけジェネレーター♡</h1>
 <nav><a href="./index.html">イメチャ</a><a href="./dvd-jacket.html">DVDジャケット</a><a href="./sex-battle.html">セックスバトル</a><a href="./roster.html">選手名鑑</a></nav>
@@ -22,17 +29,44 @@ canvas#stage{width:100%;display:block;border-radius:18px;box-shadow:0 30px 80px 
 <button id="wipeBtn">拭き取る♡</button><button id="resetBtn">リセット</button><button id="saveBtn">合成して保存</button>
 </div>
 <div class="stats"><span id="countLabel">射精 0回</span><div class="hpbar"><div class="hpfill" id="hpFill"></div></div><span id="hpLabel">HP 100</span></div>
+<div class="stats2"><span id="comboLabel">コンボ 0</span><span>大志・射精ゲージ</span><div class="limitbar"><div class="limitfill" id="limitFill"></div></div><span id="limitLabel">0%</span></div>
 </header>
 <main><div id="stageWrap"><canvas id="stage" width="900" height="1260"></canvas></div>
-<p class="hint">キャラをタップするたびに、どびゅるるるるっ！♡　HP0で完全搾り取り判定♡</p></main>
+<p class="hint">タップで射精♡　長押しでチャージして濃く大量に♡　連続タップでコンボ倍率アップ♡　HP0で完全搾り取り判定♡</p></main>
 <script src="./bg-data.js"></script><script src="./bukkake-char-data.js"></script>
 <script>
 const cv=document.getElementById('stage'),ctx=cv.getContext('2d'),W=900,H=1260;
 const bgSel=document.getElementById('bgSelect'),charSel=document.getElementById('charSelect');
 let charImg=null,bgImg=null,count=0,hp=100,finished=false;
 let splats=[],particles=[],floaters=[],falls=[],curA=1;
+let combo=0,comboTimer=0,limitGauge=0,chargeStart=0,chargePos=null,charging=false;
 const SOUNDS=['どびゅるるるるっ！♡','どっびゅ！♡','ぶびゅるるる！♡','どぷどぷどぷっ！♡','びゅるるるるるっ！！♡'];
 const LINES=['んっ♡','あっ…♡','すごい量…♡','まだ出るの…？♡','顔にかかってます♡','搾り取られてます♡'];
+const LINES_EARLY=['んっ♡','あっ…♡','いきなり顔に…♡','まだ序の口ですよ♡','もっと来てください♡'];
+const LINES_MID=['はぁ…♡','すごい量…♡','顔も胸もべとべと♡','まだ出るの…？♡','搾り取られてます♡','熱いの、かかってます♡'];
+const LINES_LOW=['もう限界…♡','全身まみれです♡','垂れてきてます…♡','勝敗決まってるのに…♡','アフターバトル突入♡'];
+const LINES_DONE=['完全搾り取り…♡','もう出ないはずなのに♡','HPマイナスですよ♡','まだ続けるんですか…♡'];
+const LINES_THICK=['濃い…♡','どろっとしてます♡','重たいのが垂れてる♡'];
+const LINES_MASSIVE=['大量すぎます♡♡','すごい量…♡','一発でこんなに…♡','顔が真っ白です♡'];
+const LINES_COMBO=['連続で来てる…♡','止まらない♡','コンボ搾り取り♡','休む暇ないです♡'];
+const LINES_CHARGE=['溜めてた分、すごい…♡','チャージ解放♡','我慢してたの全部♡'];
+function pickLine(type,charge){
+ if(type==='massive'&&charge>.5)return LINES_CHARGE[Math.floor(Math.random()*LINES_CHARGE.length)];
+ if(type==='massive')return LINES_MASSIVE[Math.floor(Math.random()*LINES_MASSIVE.length)];
+ if(type==='thick')return LINES_THICK[Math.floor(Math.random()*LINES_THICK.length)];
+ if(combo>=5&&Math.random()<.6)return LINES_COMBO[Math.floor(Math.random()*LINES_COMBO.length)];
+ const pool=finished?LINES_DONE:hp<=30?LINES_LOW:hp<=65?LINES_MID:LINES_EARLY;
+ return pool[Math.floor(Math.random()*pool.length)];
+}
+function updateGauges(){
+ document.getElementById('limitFill').style.width=Math.min(100,limitGauge)+'%';
+ document.getElementById('limitFill').classList.toggle('max',limitGauge>=100);
+ document.getElementById('limitLabel').textContent=limitGauge>=100?'限界突破♡':Math.floor(limitGauge)+'%';
+ const cl=document.getElementById('comboLabel');
+ const mult=(1+Math.min(combo,20)*.1).toFixed(1);
+ cl.textContent=combo>1?('🔥'+combo+'コンボ ×'+mult):'コンボ 0';
+ cl.classList.toggle('hot',combo>=5);
+}
 function load(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
 async function setBg(){const v=bgSel.value;bgImg=null;if(v!=='black'&&window.JACKET_BGS&&JACKET_BGS[v]){try{bgImg=await load(JACKET_BGS[v])}catch(e){}}}
 function drawCover(img){const s=Math.max(W/img.width,H/img.height),w=img.width*s,h=img.height*s;ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h)}
@@ -147,11 +181,21 @@ function draw(){
  ctx.fillStyle='rgba(255,47,146,.92)';ctx.fillRect(0,0,W,64);
  ctx.fillStyle='#fff';ctx.font='900 34px sans-serif';ctx.textAlign='center';ctx.fillText('GRADOL SEX BATTLE ♡ BUKKAKE',450,44);
  for(const f of floaters){ctx.save();ctx.globalAlpha=Math.max(0,f.life);ctx.translate(f.x,f.y);ctx.rotate(f.rot);ctx.font='1000 '+f.size+'px sans-serif';ctx.lineWidth=8;ctx.strokeStyle='rgba(122,0,48,.9)';ctx.fillStyle='#fff';ctx.strokeText(f.text,0,0);ctx.fillText(f.text,0,0);ctx.restore()}
+ if(charging&&chargePos){const ch=Math.min(1,(performance.now()-chargeStart)/1600);
+  ctx.save();ctx.translate(chargePos.x,chargePos.y);
+  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=10;ctx.beginPath();ctx.arc(0,0,64,0,7);ctx.stroke();
+  ctx.strokeStyle=ch>=.85?'#e60023':ch>=.45?'#ff7a00':'#ffd166';ctx.lineCap='round';
+  ctx.beginPath();ctx.arc(0,0,64,-Math.PI/2,-Math.PI/2+ch*Math.PI*2);ctx.stroke();
+  ctx.fillStyle='rgba(255,252,244,'+(.25+ch*.55)+')';ctx.beginPath();ctx.arc(0,0,10+ch*26,0,7);ctx.fill();
+  ctx.font='1000 30px sans-serif';ctx.textAlign='center';ctx.lineWidth=6;ctx.strokeStyle='rgba(122,0,48,.9)';ctx.fillStyle='#fff';
+  const ct=ch>=.85?'限界♡':ch>=.45?'濃厚チャージ♡':'チャージ中…';
+  ctx.strokeText(ct,0,-88);ctx.fillText(ct,0,-88);ctx.restore();}
  if(finished){ctx.save();ctx.translate(450,1190);ctx.rotate(-.06);ctx.font='1000 64px sans-serif';ctx.lineWidth=16;ctx.strokeStyle='#7a0030';const t='完全搾り取り♡';ctx.strokeText(t,0,0);const tg=ctx.createLinearGradient(0,-80,0,20);tg.addColorStop(0,'#fff7ae');tg.addColorStop(.5,'#ffd166');tg.addColorStop(1,'#ff2f92');ctx.fillStyle=tg;ctx.fillText(t,0,0);ctx.font='900 40px sans-serif';ctx.fillStyle='#fff';ctx.lineWidth=8;const t2='フィニッシュ！射精 '+count+'回';ctx.strokeText(t2,0,70);ctx.fillText(t2,0,70);ctx.restore()}
 }
-function makeSplat(x,y,type){
+function makeSplat(x,y,type,mult){
+ mult=mult||1;
  const thick=type==='thick',massive=type==='massive';
- const scale=massive?1.55:1;
+ const scale=(massive?1.55:1)*mult;
  const streaks=[],drops=[];
  const n=massive?4+Math.floor(Math.random()*3):2+Math.floor(Math.random()*2); // gravity drips
  for(let i=0;i<n;i++){
@@ -186,39 +230,62 @@ function makeSplat(x,y,type){
  return{x,y,streaks,drops,core,tentacles,age:0,scale,alpha:thick?1.65:1,type};
 }
 
-function shoot(tx,ty){
- count++;const roll=Math.random();
- const type=roll<.08?'massive':roll<.20?'thick':'normal';
- const dmg=(type==='massive'?11:type==='thick'?8:5)+Math.floor(Math.random()*5);hp-=dmg;
+function shoot(tx,ty,charge){
+ charge=charge||0;
+ count++;
+ // combo: shots within 2.5s chain
+ combo=comboTimer>0?combo+1:1;comboTimer=2.5;
+ const comboMult=1+Math.min(combo,20)*.1;
+ const limitReady=limitGauge>=100;
+ let type;
+ if(limitReady||charge>=.85)type='massive';
+ else if(charge>=.45)type=Math.random()<.6?'massive':'thick';
+ else{const roll=Math.random();type=roll<.08?'massive':roll<.20?'thick':'normal';}
+ const power=(1+charge*.9)*comboMult;
+ const dmg=Math.round(((type==='massive'?11:type==='thick'?8:5)+Math.floor(Math.random()*5))*power);hp-=dmg;
  if(hp<=0&&!finished){finished=true}
+ // limit gauge: builds with shots and charge, spent on limit break
+ if(limitReady)limitGauge=0;else limitGauge=Math.min(100,limitGauge+9+charge*38+combo);
  document.getElementById('countLabel').textContent='射精 '+count+'回';
  document.getElementById('hpLabel').textContent='HP '+hp;
  document.getElementById('hpFill').style.width=Math.max(0,hp)+'%';
+ updateGauges();
  const sx=450,sy=H+40;
- const np=type==='massive'?26:type==='thick'?12:10;
- for(let i=0;i<np;i++){const gx=tx+(Math.random()-.5)*(type==='massive'?210:110),gy=ty+(Math.random()-.5)*84;
-  particles.push({x:sx+(Math.random()-.5)*60,y:sy,tx:gx,ty:gy,t:-Math.random()*.18,dur:.32+Math.random()*.22,r:(type==='thick'?3.4:2.2)+Math.random()*(type==='massive'?5:3.6),ang:Math.atan2(gy-sy,gx-sx),main:i===0,tx0:tx,ty0:ty,type})}
- floaters.push({text:SOUNDS[Math.floor(Math.random()*SOUNDS.length)],x:450+(Math.random()-.5)*160,y:ty-90,rot:(Math.random()-.5)*.16,size:type==='massive'?66:46,life:1});
- if(type!=='normal')floaters.push({text:type==='massive'?'大量射精♡♡':'濃厚♡',x:450,y:150,rot:-.05,size:64,life:1.25});
- if(type==='massive')floaters.push({text:'すごい量…♡',x:tx,y:ty+110,rot:0,size:40,life:1});
- else if(Math.random()<.6)floaters.push({text:LINES[Math.floor(Math.random()*LINES.length)],x:tx,y:ty+110,rot:(Math.random()-.5)*.12,size:38,life:1});
- if(navigator.vibrate)navigator.vibrate(35);
+ const np=Math.round((type==='massive'?26:type==='thick'?12:10)*(1+charge*.8));
+ for(let i=0;i<np;i++){const gx=tx+(Math.random()-.5)*(type==='massive'?210:110)*(1+charge*.5),gy=ty+(Math.random()-.5)*84;
+  particles.push({x:sx+(Math.random()-.5)*60,y:sy,tx:gx,ty:gy,t:-Math.random()*.18,dur:.32+Math.random()*.22,r:(type==='thick'?3.4:2.2)+Math.random()*(type==='massive'?5:3.6),ang:Math.atan2(gy-sy,gx-sx),main:i===0,tx0:tx,ty0:ty,type,mult:Math.min(1.9,(1+charge*.55)*Math.min(comboMult,1.5))})}
+ floaters.push({text:SOUNDS[Math.floor(Math.random()*SOUNDS.length)],x:450+(Math.random()-.5)*160,y:ty-90,rot:(Math.random()-.5)*.16,size:(type==='massive'?66:46)*(1+charge*.3),life:1});
+ if(limitReady)floaters.push({text:'限界突破♡♡',x:450,y:150,rot:-.05,size:72,life:1.4});
+ else if(charge>=.45)floaters.push({text:'チャージ解放♡',x:450,y:150,rot:-.05,size:60,life:1.25});
+ else if(type!=='normal')floaters.push({text:type==='massive'?'大量射精♡♡':'濃厚♡',x:450,y:150,rot:-.05,size:64,life:1.25});
+ if(combo>=3&&(combo%3===0||combo>=10))floaters.push({text:combo+'コンボ♡ ×'+comboMult.toFixed(1),x:450,y:225,rot:.04,size:44+Math.min(26,combo*2),life:1.1});
+ if(Math.random()<.75)floaters.push({text:pickLine(type,charge),x:tx,y:ty+110,rot:(Math.random()-.5)*.12,size:38,life:1});
+ if(navigator.vibrate)navigator.vibrate(charge>=.45?[40,30,70]:35);
 }
 let last=performance.now();
 function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(comboTimer>0){comboTimer-=dt;if(comboTimer<=0&&combo>0){combo=0;updateGauges();}}
  for(const s of splats){s.age+=dt;
   for(const st of s.streaks){if(s.age*st.speed>.75&&Math.random()<dt*.22)
     falls.push({x:s.x+st.dx*s.scale,y:s.y+(st.len*Math.min(1,s.age*st.speed)+st.w*2)*s.scale,vy:20,r:3+Math.random()*3.5})}}
  falls=falls.filter(f=>{f.vy+=900*dt;f.y+=f.vy*dt;return f.y<H-40});
  particles=particles.filter(p=>{p.t+=dt/p.dur;if(p.t<0)return true;const k=Math.min(1,p.t),e=1-Math.pow(1-k,2);
   p.x=p.x+(p.tx-p.x)*Math.min(1,dt*14);p.y=(H+40)+(p.ty-(H+40))*e-Math.sin(e*Math.PI)*60;
-  if(k>=1){if(p.main)splats.push(makeSplat(p.tx0,p.ty0,p.type));return false}return true});
+  if(k>=1){if(p.main)splats.push(makeSplat(p.tx0,p.ty0,p.type,p.mult));return false}return true});
  floaters=floaters.filter(f=>{f.y-=dt*55;f.life-=dt*.55;return f.life>0});
  draw();requestAnimationFrame(tick)}
-cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=cv.getBoundingClientRect();
- shoot((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H)});
+function canvasPos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
+ charging=true;chargeStart=performance.now();chargePos=canvasPos(e);});
+cv.addEventListener('pointermove',e=>{if(charging)chargePos=canvasPos(e);});
+function releaseCharge(e){if(!charging)return;charging=false;
+ const held=performance.now()-chargeStart;
+ const charge=held<200?0:Math.min(1,(held-200)/1400);
+ const pos=canvasPos(e);shoot(pos.x,pos.y,charge);chargePos=null;}
+cv.addEventListener('pointerup',releaseCharge);
+cv.addEventListener('pointercancel',()=>{charging=false;chargePos=null;});
 document.getElementById('wipeBtn').onclick=()=>{splats=[];particles=[];falls=[]};
-document.getElementById('resetBtn').onclick=()=>{splats=[];particles=[];floaters=[];falls=[];count=0;hp=100;finished=false;
+document.getElementById('resetBtn').onclick=()=>{splats=[];particles=[];floaters=[];falls=[];count=0;hp=100;finished=false;combo=0;comboTimer=0;limitGauge=0;updateGauges();
  document.getElementById('countLabel').textContent='射精 0回';document.getElementById('hpLabel').textContent='HP 100';document.getElementById('hpFill').style.width='100%'};
 document.getElementById('saveBtn').onclick=()=>{draw();const url=cv.toDataURL('image/png');const w=window.open(url,'_blank');
  if(!w){const a=document.createElement('a');a.download='bukkake.png';a.href=url;a.click()}};

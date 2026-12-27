@@ -62,3 +62,32 @@ main{display:grid;place-items:center;padding:10px 12px 44px}
 .still{margin:0}
 .stats{gap:6px}.stat{padding:6px 9px}.stat b{font-size:1rem}
 .back-catch{font-size:.84rem;margin:6px 0}
+
+/* どすけべ演出：微動・湯気/水滴・喘ぎ文字・動くスチル */
+.woman{transform-origin:50% 100%;animation:breathe 3.6s ease-in-out infinite;cursor:pointer}
+@keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1.2%) scale(1.012)}}
+.taishi{transform-origin:50% 100%;animation:breatheSlow 5.2s ease-in-out infinite}
+@keyframes breatheSlow{0%,100%{transform:translateY(0)}50%{transform:translateY(-.5%)}}
+.bubble{cursor:pointer}
+.bubble.pop{animation:bubblePop .35s ease}
+@keyframes bubblePop{0%{transform:translateX(-50%) rotate(2deg) scale(.82)}55%{transform:translateX(-50%) rotate(-1deg) scale(1.1)}100%{transform:translateX(-50%) rotate(2deg) scale(1)}}
+.fx{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.fx i{position:absolute;display:block;border-radius:50%;opacity:0}
+.fx .steam{background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 68%);filter:blur(6px);animation:steamRise linear infinite}
+@keyframes steamRise{0%{transform:translateY(30px) scale(.7);opacity:0}25%{opacity:.75}100%{transform:translateY(-46vh) translateX(18px) scale(1.7);opacity:0}}
+.fx .drop{background:radial-gradient(circle at 32% 28%,#fff,rgba(190,230,255,.75) 55%,rgba(120,190,255,.25));box-shadow:0 0 8px rgba(190,230,255,.8);animation:dropFall linear infinite}
+@keyframes dropFall{0%{transform:translateY(-4vh);opacity:0}18%{opacity:.95}100%{transform:translateY(52vh);opacity:0}}
+.fx .spark{background:radial-gradient(circle,#fff 0 22%,rgba(255,215,130,.85) 45%,transparent 70%);animation:sparkTwinkle ease-in-out infinite}
+@keyframes sparkTwinkle{0%,100%{transform:scale(.4);opacity:0}50%{transform:scale(1.25);opacity:1}}
+.moans{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.moans span{position:absolute;font-weight:1000;color:#fff;text-shadow:0 2px 0 #a30054,0 4px 16px rgba(0,0,0,.8);white-space:nowrap;animation:moanFloat 3.4s ease-out forwards}
+@keyframes moanFloat{0%{transform:translateY(16px) rotate(-3deg) scale(.8);opacity:0}18%{opacity:1}70%{opacity:.95}100%{transform:translateY(-74px) rotate(3deg) scale(1.08);opacity:0}}
+.still img{animation:stillMove 9s ease-in-out infinite alternate;will-change:transform}
+.stills .still:nth-child(2) img{animation-delay:-3s;animation-duration:11s}
+.stills .still:nth-child(3) img{animation-delay:-6s;animation-duration:10s}
+@keyframes stillMove{0%{transform:scale(1.08) translate(1.5%,1%)}50%{transform:scale(1.2) translate(-2%,-2.5%)}100%{transform:scale(1.13) translate(2%,-1%)}}
+.still{animation:stillSway 5.5s ease-in-out infinite}
+.stills .still:nth-child(2){animation-delay:-1.8s}
+.stills .still:nth-child(3){animation-delay:-3.6s}
+@keyframes stillSway{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(.6deg)}}
+@media (prefers-reduced-motion:reduce){.woman,.taishi,.still,.still img,.fx i,.moans span{animation:none!important}}
