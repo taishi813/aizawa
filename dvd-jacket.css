@@ -39,7 +39,7 @@ main{display:grid;place-items:center;padding:10px 12px 44px}
 /* 裏ジャケット */
 .back{background:linear-gradient(180deg,#2a0a1e,#120711 70%)}
 .back::before{background:none}
-.back-body{position:absolute;inset:0;z-index:2;padding:52px 18px 40px;overflow:hidden}
+.back-body{position:absolute;inset:0;z-index:2;padding:52px 18px 40px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
 .back h2{margin:0;font-size:clamp(1.3rem,6.5vw,1.9rem);font-weight:1000;background:linear-gradient(180deg,#fff7ae,#ffd166 45%,#ff2f92);-webkit-background-clip:text;background-clip:text;color:transparent}
 .back-catch{color:#ffb7d9;font-weight:800;line-height:1.55;font-size:.92rem}
 .back h3{margin:10px 0 6px;color:#ffd166;letter-spacing:.12em;font-size:.95rem}
