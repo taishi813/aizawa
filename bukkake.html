@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>ぶっかけジェネレーター♡｜グラドルセックスバトル♡</title>
+<title>ぶっかけバトル♡｜グラドルセックスバトル♡</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#120711;color:#fff;text-align:center}
 header{padding:14px 10px 4px}h1{margin:0;font-size:1.35rem;background:linear-gradient(180deg,#fff7ae,#ffd166 40%,#ff2f92);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -20,25 +20,32 @@ canvas#stage{width:100%;display:block;border-radius:18px;box-shadow:0 30px 80px 
 @keyframes limitPulse{from{filter:brightness(1)}to{filter:brightness(1.7)}}
 #comboLabel{color:#ffd166;min-width:9.5em;text-align:left}
 #comboLabel.hot{color:#ff2f92;text-shadow:0 0 12px rgba(255,47,146,.9)}
+#modeBtn.rapid{background:#e60023}
+#coolLabel.ready{color:#7ad7ff;text-shadow:0 0 10px rgba(122,215,255,.9)}
 </style></head><body>
-<header><h1>ぶっかけジェネレーター♡</h1>
+<header><h1>ぶっかけバトル♡</h1>
 <nav><a href="./index.html">イメチャ</a><a href="./dvd-jacket.html">DVDジャケット</a><a href="./sex-battle.html">セックスバトル</a><a href="./roster.html">選手名鑑</a></nav>
 <div class="controls">
 <select id="charSelect"><option value="0">キャラ：アバター♡</option><option value="1">キャラ：オレンジ水着・海♡</option><option value="2">キャラ：大志と赤ランジェリー♡</option><option value="3">キャラ：大志と黒ワンピース水着♡</option><option value="4">キャラ：大志とピンクランジェリー♡</option></select>
-<select id="bgSelect"><option value="black">背景：黒一色</option><option value="ring" selected>背景：リング風</option><option value="bath">背景：混浴風</option><option value="sauna">背景：サウナ風</option></select>
-<button id="wipeBtn">拭き取る♡</button><button id="resetBtn">リセット</button><button id="saveBtn">合成して保存</button>
+<select id="bgSelect"><option value="black">背景：黒一色</option><option value="ring" selected>背景：リング風</option><option value="bath">背景：混浴風</option><option value="sauna">背景：サウナ風</option><option value="shower">背景：シャワー室</option></select>
+<button id="modeBtn">通常モード（10秒）</button><button id="wipeBtn">拭き取る♡</button><button id="resetBtn">バトル開始♡</button><button id="saveBtn">合成して保存</button>
 </div>
 <div class="stats"><span id="countLabel">射精 0回</span><div class="hpbar"><div class="hpfill" id="hpFill"></div></div><span id="hpLabel">HP 100</span></div>
 <div class="stats2"><span id="comboLabel">コンボ 0</span><span>大志・射精ゲージ</span><div class="limitbar"><div class="limitfill" id="limitFill"></div></div><span id="limitLabel">0%</span></div>
+<div class="stats2"><span id="timerLabel">残り 180秒</span><span id="missionLabel">ミッション：HP0／残量30%以上／顔面3回</span></div>
+<div class="stats2"><span>次弾まで</span><div class="limitbar" style="border-color:#7ad7ff"><div class="limitfill" id="coolFill" style="width:100%;background:linear-gradient(90deg,#7ad7ff,#fff)"></div></div><span id="coolLabel">発射可能♡</span></div>
+<div class="stats2"><span>相手・挑発</span><div class="limitbar" style="border-color:#ff69b4"><div class="limitfill" id="provFill" style="width:0%;background:linear-gradient(90deg,#ff69b4,#e60023)"></div></div><span id="provLabel">0%</span></div>
 <div class="stats2"><span>大志・残量</span><div class="limitbar" style="border-color:#f5eedd"><div class="limitfill" id="reserveFill" style="width:100%;background:linear-gradient(90deg,#e8e2d2,#fdf8ec)"></div></div><span id="reserveLabel">100%</span></div>
 </header>
 <main><div id="stageWrap"><canvas id="stage" width="900" height="1260"></canvas></div>
-<p class="hint">タップで射精♡　長押しでチャージして濃く大量に♡　連続タップでコンボ倍率アップ♡　HP0で完全搾り取り判定♡　撃つほど残量が減って薄くなります♡</p></main>
+<div id="resultBox" style="display:none;max-width:520px;margin:0 auto 12px;padding:14px;border:2px solid #ffd166;border-radius:16px;background:rgba(58,10,38,.9);font-weight:900;line-height:1.7"></div>
+<p class="hint">通常は約10秒に1発、連発モードは約3秒間隔（威力低め・残量効率悪め）♡　待ち時間に狙って長押しチャージ、75〜90%で離すとジャストクリティカル♡　溜めすぎると挑発ゲージが満タンで反撃されます。同じ部位ばかり狙うと読まれて回避。残量が尽きる前にHP0にすれば勝ち、アフターバトルでは主導権を奪われてオートで射精させられます（連打で抵抗♡）</p></main>
 <script src="./bg-data.js"></script><script src="./bukkake-char-data.js"></script>
 <script>
+
 const cv=document.getElementById('stage'),ctx=cv.getContext('2d'),W=900,H=1260;
 const bgSel=document.getElementById('bgSelect'),charSel=document.getElementById('charSelect');
-let charImg=null,bgImg=null,count=0,hp=100,finished=false;
+let charImg=null,bgImg=null,count=0,hp=100,hpMax=100,finished=false;
 let splats=[],particles=[],floaters=[],falls=[],curA=1;
 let combo=0,comboTimer=0,limitGauge=0,chargeStart=0,chargePos=null,charging=false,reserve=100;
 let curRGB=[250,244,230];
@@ -75,7 +82,7 @@ function updateGauges(){
  cl.classList.toggle('hot',combo>=5);
 }
 function load(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
-async function setBg(){const v=bgSel.value;bgImg=null;if(v!=='black'&&window.JACKET_BGS&&JACKET_BGS[v]){try{bgImg=await load(JACKET_BGS[v])}catch(e){}}}
+async function setBg(){const v=bgSel.value;bgImg=null;const key=v==='shower'?'bath':v;if(key!=='black'&&window.JACKET_BGS&&JACKET_BGS[key]){try{bgImg=await load(JACKET_BGS[key])}catch(e){}}}
 function drawCover(img){const s=Math.max(W/img.width,H/img.height),w=img.width*s,h=img.height*s;ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h)}
 function drawDrop(x,y,rx,ry,alpha){
  ctx.save();ctx.translate(x,y);
@@ -179,30 +186,161 @@ function drawSplat(s){
  curA=1;curRGB=[250,244,230];ctx.restore();
 }
 
-function draw(){
- ctx.clearRect(0,0,W,H);
- if(bgImg)drawCover(bgImg);else{ctx.fillStyle='#050208';ctx.fillRect(0,0,W,H)}
- ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(0,0,W,H);
- // spotlight
- const g=ctx.createRadialGradient(450,520,80,450,620,720);g.addColorStop(0,'rgba(255,220,240,.20)');g.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- if(charImg){let h=1080,w=h*charImg.width/charImg.height;if(w>860){w=860;h=w*charImg.height/charImg.width}ctx.save();ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=30;ctx.shadowOffsetY=14;ctx.drawImage(charImg,(W-w)/2,H-h-30,w,h);ctx.restore()}
- for(const s of splats)drawSplat(s);
- for(const f of falls){curRGB=f.rgb||[250,244,230];drawDrop(f.x,f.y,f.r*.8,f.r*1.25,f.alpha||.45)}curRGB=[250,244,230];
- for(const p of particles){if(p.t<0)continue;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ang);ctx.fillStyle='rgba('+p.rgb[0]+','+p.rgb[1]+','+p.rgb[2]+','+p.alpha+')';ctx.beginPath();ctx.ellipse(0,0,p.r*2.1,p.r*.8,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,252,'+(p.alpha*.9)+')';ctx.beginPath();ctx.ellipse(-p.r*.7,-p.r*.3,p.r*.6,p.r*.2,-.4,0,7);ctx.fill();ctx.restore()}
- // top banner
- ctx.fillStyle='rgba(255,47,146,.92)';ctx.fillRect(0,0,W,64);
- ctx.fillStyle='#fff';ctx.font='900 34px sans-serif';ctx.textAlign='center';ctx.fillText('GRADOL SEX BATTLE ♡ BUKKAKE',450,44);
- for(const f of floaters){ctx.save();ctx.globalAlpha=Math.max(0,f.life);ctx.translate(f.x,f.y);ctx.rotate(f.rot);ctx.font='1000 '+f.size+'px sans-serif';ctx.lineWidth=8;ctx.strokeStyle='rgba(122,0,48,.9)';ctx.fillStyle='#fff';ctx.strokeText(f.text,0,0);ctx.fillText(f.text,0,0);ctx.restore()}
- if(charging&&chargePos){const ch=Math.min(1,(performance.now()-chargeStart)/1600);
-  ctx.save();ctx.translate(chargePos.x,chargePos.y);
-  ctx.strokeStyle='rgba(255,253,231,.35)';ctx.lineWidth=10;ctx.beginPath();ctx.arc(0,0,64,0,7);ctx.stroke();
-  ctx.strokeStyle=ch>=.85?'#e60023':ch>=.45?'#ff7a00':'#ffd166';ctx.lineCap='round';
-  ctx.beginPath();ctx.arc(0,0,64,-Math.PI/2,-Math.PI/2+ch*Math.PI*2);ctx.stroke();
-  ctx.fillStyle='rgba(250,244,230,'+(.25+ch*.55)+')';ctx.beginPath();ctx.arc(0,0,10+ch*10,0,7);ctx.fill();
-  ctx.font='1000 30px sans-serif';ctx.textAlign='center';ctx.lineWidth=6;ctx.strokeStyle='rgba(122,0,48,.9)';ctx.fillStyle='#fff';
-  const ct=ch>=.85?'限界♡':ch>=.45?'濃厚チャージ♡':'チャージ中…';
-  ctx.strokeText(ct,0,-88);ctx.fillText(ct,0,-88);ctx.restore();}
- if(finished){ctx.save();ctx.translate(450,1190);ctx.rotate(-.06);ctx.font='1000 64px sans-serif';ctx.lineWidth=16;ctx.strokeStyle='#7a0030';const t='完全搾り取り♡';ctx.strokeText(t,0,0);const tg=ctx.createLinearGradient(0,-80,0,20);tg.addColorStop(0,'#fff7ae');tg.addColorStop(.5,'#ffd166');tg.addColorStop(1,'#ff2f92');ctx.fillStyle=tg;ctx.fillText(t,0,0);ctx.font='900 40px sans-serif';ctx.fillStyle='#fff';ctx.lineWidth=8;const t2='フィニッシュ！射精 '+count+'回';ctx.strokeText(t2,0,70);ctx.fillText(t2,0,70);ctx.restore()}
+
+// ===== ゲーム状態 =====
+const CHARS=[
+ {hp:100,evade:.05,weak:'face', tech:['パイズリ！','高速手コキ！','バキュームフェラ！']},
+ {hp:115,evade:.12,weak:'chest',tech:['爆乳パイズリ！','素股！','ディープキス！']},
+ {hp:135,evade:.08,weak:'chest',tech:['顔面パイズリ！','喉奥フェラ！','密着ホールド！']},
+ {hp:125,evade:.16,weak:'belly',tech:['高速手コキ！','騎乗位グラインド！','耳元で煽る！']},
+ {hp:150,evade:.10,weak:'face', tech:['圧殺パイズリ！','爆乳ホールド！','最終搾り取り！']},
+];
+const PARTS={face:{name:'顔面',mult:1.3},chest:{name:'胸',mult:1.2},belly:{name:'お腹',mult:1.0},lower:{name:'下半身',mult:.8}};
+let phase='battle'; // battle | after | over
+let rapid=false,lastShotAt=-99999,charge=0,storedCharge=0,aimPos=null;
+let provocation=0,timer=180,score=0,faceHits=0,crits=0,lastPart=null,samePart=0;
+let swayT=0,shake=0,tauntTimer=4,washTimer=25,afterTimer=0,autoTimer=3,autoCount=0,resist=0,idleTime=0,resultShown=false;
+const nowS=()=>performance.now()/1000;
+const coolDur=()=>rapid?3:10;
+const coolRemain=()=>Math.max(0,coolDur()-(nowS()-lastShotAt));
+const ready=()=>phase==='battle'&&coolRemain()<=0;
+function charBox(){if(!charImg)return{x:170,y:150,w:560,h:1080};let h=1080,w=h*charImg.width/charImg.height;if(w>860){w=860;h=w*charImg.height/charImg.width}return{x:(W-w)/2,y:H-h-30,w,h}}
+function partAt(x,y){const b=charBox();const sway=Math.sin(swayT*1.4)*14;
+ if(x<b.x+sway-30||x>b.x+b.w+sway+30||y<b.y-20||y>b.y+b.h)return null;
+ const t=(y-b.y)/b.h;return t<.26?'face':t<.52?'chest':t<.78?'belly':'lower'}
+function floater(text,x,y,size,life){floaters.push({text,x,y,rot:(Math.random()-.5)*.12,size:size||40,life:life||1.1})}
+function updateGauges(){
+ document.getElementById('limitFill').style.width=Math.min(100,limitGauge)+'%';
+ document.getElementById('limitFill').classList.toggle('max',limitGauge>=100);
+ document.getElementById('limitLabel').textContent=limitGauge>=100?'限界♡':Math.floor(limitGauge)+'%';
+ document.getElementById('reserveFill').style.width=Math.max(0,reserve)+'%';
+ document.getElementById('reserveLabel').textContent=phase==='after'?'搾り取り中♡':reserve<=0?'空っぽ…♡':Math.ceil(reserve)+'%';
+ const cl=document.getElementById('comboLabel');
+ const mult=(1+Math.min(combo,20)*.1).toFixed(1);
+ cl.textContent=combo>1?('🔥'+combo+'コンボ ×'+mult):'コンボ 0';
+ cl.classList.toggle('hot',combo>=5);
+ const rem=coolRemain(),dur=coolDur();
+ document.getElementById('coolFill').style.width=(phase==='battle'?(100-rem/dur*100):100)+'%';
+ const clab=document.getElementById('coolLabel');
+ clab.textContent=phase==='after'?'オート搾り取り♡':phase==='over'?'決着♡':rem<=0?'発射可能♡':'あと '+rem.toFixed(1)+'秒';
+ clab.classList.toggle('ready',rem<=0&&phase==='battle');
+ document.getElementById('provFill').style.width=Math.min(100,provocation)+'%';
+ document.getElementById('provLabel').textContent=Math.floor(Math.min(100,provocation))+'%';
+ document.getElementById('timerLabel').textContent=phase==='after'?'アフターバトル♡ 連打で抵抗！':'残り '+Math.max(0,Math.ceil(timer))+'秒';
+ document.getElementById('hpFill').style.width=Math.max(0,hp/hpMax*100)+'%';
+ document.getElementById('hpLabel').textContent='HP '+Math.ceil(hp)+' / '+hpMax;
+ document.getElementById('countLabel').textContent='射精 '+count+'回';
+}
+function stageMult(){const v=bgSel.value;return v==='bath'?.8:v==='sauna'?1.15:1}
+function spawnShot(tx,ty,type,vol,strength){
+ const sx=450,sy=H+40;
+ const clarity=Math.min(.92,Math.max(0,1-strength));
+ const prgb=[Math.round(250-38*clarity),Math.round(244-14*clarity),Math.round(230+12*clarity)];
+ const np=strength<.15?3:Math.max(3,Math.min(42,Math.round(10*vol)));
+ for(let i=0;i<np;i++){const gx=tx+((Math.random()+Math.random()-1)*58),gy=ty-24+Math.pow(Math.random(),1.4)*(55+Math.max(0,vol-1)*75);
+  particles.push({x:sx+(Math.random()-.5)*60,y:sy,tx:gx,ty:gy,t:-Math.random()*.18,dur:.32+Math.random()*.22,r:(1.6+Math.random()*3.6)*(0.5+0.5*strength),ang:Math.atan2(gy-sy,gx-sx),main:i===0,tx0:tx,ty0:ty,type,vol,strength,rgb:prgb,alpha:.55*(1-clarity*.65)})}
+ floater(SOUNDS[Math.floor(Math.random()*SOUNDS.length)],450+(Math.random()-.5)*160,Math.max(120,ty-90),(type==='massive'?62:44)*(0.45+0.55*strength),1);
+ if(navigator.vibrate)navigator.vibrate(type==='massive'?[40,30,70]:35);
+}
+function shoot(tx,ty,ch,auto){
+ if(phase!=='battle')return;
+ ch=ch||0;count++;lastShotAt=nowS();idleTime=0;
+ const strength=Math.max(.1,0.22+0.78*(reserve/100));
+ const part=partAt(tx,ty);
+ samePart=(part&&part===lastPart)?samePart+1:1;lastPart=part;
+ const cs=CHARS[+charSel.value]||CHARS[0];
+ let evaded=false;
+ if(part&&samePart>=3&&Math.random()<.55)evaded=true;
+ else if(part&&Math.random()<cs.evade*(rapid?.6:1))evaded=true;
+ const just=ch>=.72&&ch<=.90;
+ let type='normal';
+ if(ch>=.85||(just&&Math.random()<.5))type='massive';else if(ch>=.45)type=Math.random()<.6?'massive':'thick';
+ else{const r=Math.random();type=r<.08?'massive':r<.20?'thick':'normal'}
+ combo=comboTimer>0?combo+1:1;comboTimer=rapid?4.5:12;
+ let comboMult=1+Math.min(combo,20)*.07;if(bgSel.value==='ring')comboMult=1+(comboMult-1)*1.2;
+ let dmg=0;
+ if(part&&!evaded){
+   dmg=(rapid?3.5+Math.random()*2:7+Math.random()*3.5)*(type==='massive'?1.7:type==='thick'?1.35:1)
+      *(1+ch*.6)*comboMult*PARTS[part].mult*(part===cs.weak?1.35:1)*stageMult()*(just?1.6:1)*(0.45+0.55*strength);
+   hp-=dmg;score+=Math.round(dmg*10);
+   if(part==='face'){faceHits++;score+=120}
+   if(just){crits++;score+=200;floater('ジャストクリティカル♡♡',450,190,58,1.3)}
+   if(part===cs.weak)floater('弱点・'+PARTS[part].name+'直撃♡',450,255,44,1.1);
+   floater(PARTS[part].name+'命中 -'+Math.round(dmg),tx,Math.max(110,ty-150),40,1);
+ }else if(evaded){
+   dmg=1;hp-=dmg;combo=0;tx+=(Math.random()<.5?-1:1)*130;
+   floater(samePart>=3?'読まれてます♡ 同じ部位ばかり…':'回避された…♡',450,220,46,1.2);
+ }else{combo=0;floater('外れた…♡',tx,Math.max(110,ty-120),44,1)}
+ reserve=Math.max(0,reserve-((rapid?5:7.5)+ch*10+(type==='massive'?4:type==='thick'?2:0)+Math.random()*1.5));
+ provocation=Math.min(130,provocation+(rapid?7:11)+ch*16+(part===cs.weak?6:0));
+ limitGauge=Math.min(100,limitGauge+(rapid?7:4)+ch*10);
+ const vol=Math.max(.12,Math.min(4.2,(type==='massive'?2.1:type==='thick'?1.45:1)+ch*1.6+Math.min(combo,10)*.04))*strength;
+ spawnShot(tx,ty,type,vol,strength);
+ if(type!=='normal'&&strength>.35)floater(type==='massive'?'大量射精♡♡':'濃厚♡',450,150,60,1.2);
+ if(reserve<32&&reserve>0&&Math.random()<.8)floater(LINES_LOWRES[Math.floor(Math.random()*LINES_LOWRES.length)],tx,ty+110,38,1);
+ else if(Math.random()<.75)floater(pickLine(type,ch),tx,ty+110,38,1);
+ updateGauges();
+ if(hp<=0){hp=0;startAfter();return}
+ if(reserve<=0){endGame(false,'残量が尽きて、完全に搾り取られました…♡');return}
+ if(provocation>=100)counterAttack();
+ else if(limitGauge>=100)forcedShot();
+}
+function counterAttack(){
+ const cs=CHARS[+charSel.value]||CHARS[0];
+ provocation=25;shake=1;
+ floater('反撃！『'+cs.tech[Math.floor(Math.random()*cs.tech.length)]+'』',450,300,62,1.5);
+ floater('主導権を奪われてる…♡',450,375,40,1.2);
+ limitGauge=Math.min(100,limitGauge+38);
+ if(navigator.vibrate)navigator.vibrate([60,40,60]);
+ updateGauges();
+ if(limitGauge>=100)setTimeout(()=>{if(phase==='battle')forcedShot()},700);
+}
+function forcedShot(){
+ if(phase!=='battle')return;
+ limitGauge=0;combo=0;count++;lastShotAt=nowS();
+ const b=charBox(),tx=b.x+b.w*(.3+Math.random()*.4),ty=b.y+b.h*(.2+Math.random()*.5);
+ const strength=Math.max(.1,0.22+0.78*(reserve/100));
+ reserve=Math.max(0,reserve-16);
+ floater('強制射精させられた…♡♡',450,230,60,1.5);
+ floater('無駄撃ち、もったいないですね♡',450,300,40,1.2);
+ spawnShot(tx,ty,'massive',2.2*strength,strength);
+ hp-=3;updateGauges();
+ if(hp<=0){hp=0;startAfter();return}
+ if(reserve<=0)endGame(false,'強制射精で空っぽに搾り取られました…♡');
+}
+function startAfter(){
+ phase='after';finished=true;afterTimer=0;autoTimer=2.2;autoCount=0;resist=0;provocation=0;
+ floater('完全搾り取り♡ アフターバトル突入',450,240,56,1.8);
+ floater('勝敗は決まってますが、まだ搾りますね♡',450,315,40,1.6);
+ score+=1000+Math.round(reserve*15)+Math.max(0,Math.round(timer*5));
+ updateGauges();
+}
+function autoShoot(){
+ autoCount++;count++;
+ const b=charBox(),tx=b.x+b.w*(.35+Math.random()*.3),ty=b.y+b.h*(.15+Math.random()*.45);
+ const strength=Math.max(.05,0.1+0.5*(reserve/100));
+ reserve=Math.max(0,reserve-(7+Math.random()*5));
+ floater('オートで射精させられてる…♡',450,230,50,1.3);
+ floater(reserve<=8?LINES_EMPTY[Math.floor(Math.random()*LINES_EMPTY.length)]:LINES_DONE[Math.floor(Math.random()*LINES_DONE.length)],tx,ty+110,38,1.1);
+ spawnShot(tx,ty,'normal',Math.max(.15,.8*strength),strength);
+ if(navigator.vibrate)navigator.vibrate([30,40,30]);
+ updateGauges();
+ if(reserve<=0||autoCount>=7)endGame(true,'アフターバトル終了♡ 透明な数滴まで搾り取られました♡');
+}
+function endGame(win,msg){
+ if(phase==='over')return;phase='over';finished=win;
+ const missions=[
+  ['HP0で勝利',win],['残量30%以上残して勝利',win&&reserve>=30],
+  ['顔面3回命中',faceHits>=3],['ジャストクリティカル2回',crits>=2],
+  ['150秒以内に決着',win&&timer>=30]];
+ const done=missions.filter(m=>m[1]).length;
+ const rank=!win?'敗北…♡':done>=5?'S・伝説の完全搾り取り♡♡':done>=4?'A・完全搾り取り♡':done>=3?'B・搾り取り成功♡':'C・辛勝♡';
+ const box=document.getElementById('resultBox');box.style.display='block';
+ box.innerHTML='🏆 '+rank+'<br>'+msg+'<br>スコア '+score+' ／ 射精 '+count+'回 ／ 顔面命中 '+faceHits+'回 ／ クリティカル '+crits+'回 ／ 残量 '+Math.ceil(reserve)+'%<br>'
+  +missions.map(m=>(m[1]?'✅ ':'⬜ ')+m[0]).join('<br>')
+  +'<br><span style="color:#ffb7d9">「バトル開始♡」でもう一度。合成して保存で記念画像も作れます♡</span>';
+ floater(win?'完全搾り取り♡':'搾り取られた…♡',450,300,72,2);
+ updateGauges();
 }
 function makeSplat(x,y,type,vol,strength){
  vol=Math.max(.12,Math.min(4.2,vol||1));
@@ -268,51 +406,66 @@ function makeSplat(x,y,type,vol,strength){
  return{x,y,streaks,drops,core,tentacles,age:0,scale,alpha,rgb,strength,type};
 }
 
-function shoot(tx,ty,charge){
- charge=charge||0;
- const wasFinished=finished;
- // reserve drains shot by shot; once squeezed dry only a few clear drops come out
- const strength=wasFinished?0.07:Math.max(.1,0.22+0.78*(reserve/100));
- count++;
- // combo: shots within 2.5s chain
- combo=comboTimer>0?combo+1:1;comboTimer=2.5;
- const comboMult=1+Math.min(combo,20)*.1;
- const limitReady=limitGauge>=100;
- let type;
- if(limitReady||charge>=.85)type='massive';
- else if(charge>=.45)type=Math.random()<.6?'massive':'thick';
- else{const roll=Math.random();type=roll<.08?'massive':roll<.20?'thick':'normal';}
- const power=(1+charge*.9)*comboMult*(0.25+0.75*strength);
- const dmg=Math.round(((type==='massive'?11:type==='thick'?8:5)+Math.floor(Math.random()*5))*power);hp-=dmg;
- if(hp<=0&&!finished){finished=true}
- reserve=Math.max(0,reserve-(5.5+charge*11+(type==='massive'?5:type==='thick'?2.5:0)+Math.random()*2));
- // limit gauge: builds with shots and charge, spent on limit break
- if(limitReady)limitGauge=0;else limitGauge=Math.min(100,limitGauge+9+charge*38+combo);
- document.getElementById('countLabel').textContent='射精 '+count+'回';
- document.getElementById('hpLabel').textContent='HP '+hp;
- document.getElementById('hpFill').style.width=Math.max(0,hp)+'%';
- updateGauges();
- const sx=450,sy=H+40;
- // volume: charge/combo/limit add amount, expressed as more downward flow, not bigger balls
- const vol=Math.max(.12,Math.min(4.2,(type==='massive'?2.1:type==='thick'?1.45:1)+charge*1.7+Math.min(combo,10)*.04+(limitReady?.7:0))*strength);
- const clarity=Math.min(.92,Math.max(0,1-strength));
- const prgb=[Math.round(250-38*clarity),Math.round(244-14*clarity),Math.round(230+12*clarity)];
- const np=wasFinished?3:Math.max(3,Math.min(42,Math.round(10*vol)));
- for(let i=0;i<np;i++){const gx=tx+((Math.random()+Math.random()-1)*58),gy=ty-24+Math.pow(Math.random(),1.4)*(55+Math.max(0,vol-1)*75);
-  particles.push({x:sx+(Math.random()-.5)*60,y:sy,tx:gx,ty:gy,t:-Math.random()*.18,dur:.32+Math.random()*.22,r:(1.6+Math.random()*3.6)*(0.5+0.5*strength),ang:Math.atan2(gy-sy,gx-sx),main:i===0,tx0:tx,ty0:ty,type,vol,strength,rgb:prgb,alpha:.55*(1-clarity*.65)})}
- floaters.push({text:SOUNDS[Math.floor(Math.random()*SOUNDS.length)],x:450+(Math.random()-.5)*160,y:ty-90,rot:(Math.random()-.5)*.16,size:(type==='massive'?66:46)*(1+charge*.3)*(0.45+0.55*strength),life:1});
- if(limitReady)floaters.push({text:'限界突破♡♡',x:450,y:150,rot:-.05,size:72,life:1.4});
- else if(charge>=.45)floaters.push({text:'チャージ解放♡',x:450,y:150,rot:-.05,size:60,life:1.25});
- else if(type!=='normal'&&strength>.35)floaters.push({text:type==='massive'?'大量射精♡♡':'濃厚♡',x:450,y:150,rot:-.05,size:64,life:1.25});
- if(combo>=3&&(combo%3===0||combo>=10))floaters.push({text:combo+'コンボ♡ ×'+comboMult.toFixed(1),x:450,y:225,rot:.04,size:44+Math.min(26,combo*2),life:1.1});
- if(wasFinished||reserve<=0)floaters.push({text:LINES_EMPTY[Math.floor(Math.random()*LINES_EMPTY.length)],x:tx,y:ty+110,rot:(Math.random()-.5)*.12,size:38,life:1});
- else if(reserve<32&&Math.random()<.8)floaters.push({text:LINES_LOWRES[Math.floor(Math.random()*LINES_LOWRES.length)],x:tx,y:ty+110,rot:(Math.random()-.5)*.12,size:38,life:1});
- else if(Math.random()<.75)floaters.push({text:pickLine(type,charge),x:tx,y:ty+110,rot:(Math.random()-.5)*.12,size:38,life:1});
- if(navigator.vibrate)navigator.vibrate(charge>=.45?[40,30,70]:35);
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ if(bgImg)drawCover(bgImg);else{ctx.fillStyle='#050208';ctx.fillRect(0,0,W,H)}
+ ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(0,0,W,H);
+ const g=ctx.createRadialGradient(450,520,80,450,620,720);g.addColorStop(0,'rgba(255,220,240,.20)');g.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ const sway=Math.sin(swayT*1.4)*14+(shake>0?(Math.random()-.5)*22*shake:0);
+ const bob=Math.sin(swayT*2.1)*5;
+ if(charImg){const b=charBox();ctx.save();ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=30;ctx.shadowOffsetY=14;ctx.drawImage(charImg,b.x+sway,b.y+bob,b.w,b.h);ctx.restore()}
+ for(const s of splats)drawSplat(s);
+ for(const f of falls){curRGB=f.rgb||[250,244,230];drawDrop(f.x,f.y,f.r*.8,f.r*1.25,f.alpha||.45)}curRGB=[250,244,230];
+ for(const p of particles){if(p.t<0)continue;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ang);ctx.fillStyle='rgba('+p.rgb[0]+','+p.rgb[1]+','+p.rgb[2]+','+p.alpha+')';ctx.beginPath();ctx.ellipse(0,0,p.r*2.1,p.r*.8,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,252,'+(p.alpha*.9)+')';ctx.beginPath();ctx.ellipse(-p.r*.7,-p.r*.3,p.r*.6,p.r*.2,-.4,0,7);ctx.fill();ctx.restore()}
+ ctx.fillStyle='rgba(255,47,146,.92)';ctx.fillRect(0,0,W,64);
+ ctx.fillStyle='#fff';ctx.font='900 34px sans-serif';ctx.textAlign='center';ctx.fillText('GRADOL SEX BATTLE ♡ BUKKAKE',450,44);
+ // aim crosshair + cooldown ring
+ if(aimPos&&phase==='battle'){const rem=coolRemain(),dur=coolDur();
+  ctx.save();ctx.translate(aimPos.x,aimPos.y);
+  ctx.strokeStyle=rem<=0?'rgba(122,215,255,.95)':'rgba(255,255,255,.45)';ctx.lineWidth=4;
+  ctx.beginPath();ctx.arc(0,0,46,0,7);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-62,0);ctx.lineTo(-20,0);ctx.moveTo(20,0);ctx.lineTo(62,0);ctx.moveTo(0,-62);ctx.lineTo(0,-20);ctx.moveTo(0,20);ctx.lineTo(0,62);ctx.stroke();
+  if(rem>0){ctx.strokeStyle='#7ad7ff';ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.arc(0,0,58,-Math.PI/2,-Math.PI/2+(1-rem/dur)*Math.PI*2);ctx.stroke();
+   ctx.font='1000 30px sans-serif';ctx.lineWidth=6;ctx.strokeStyle='rgba(10,20,40,.9)';ctx.fillStyle='#fff';
+   const t='次弾まで '+rem.toFixed(1)+'秒';ctx.strokeText(t,0,-84);ctx.fillText(t,0,-84);}
+  ctx.restore();}
+ if(charging&&chargePos){const ch=charge;
+  ctx.save();ctx.translate(chargePos.x,chargePos.y);
+  ctx.strokeStyle='rgba(255,253,231,.35)';ctx.lineWidth=10;ctx.beginPath();ctx.arc(0,0,74,0,7);ctx.stroke();
+  // just zone 72-90%
+  ctx.strokeStyle='rgba(122,255,170,.85)';ctx.lineWidth=12;ctx.beginPath();ctx.arc(0,0,74,-Math.PI/2+.72*Math.PI*2,-Math.PI/2+.90*Math.PI*2);ctx.stroke();
+  ctx.strokeStyle=ch>=.9?'#e60023':ch>=.72?'#3dff8e':ch>=.45?'#ff7a00':'#ffd166';ctx.lineCap='round';
+  ctx.beginPath();ctx.arc(0,0,74,-Math.PI/2,-Math.PI/2+ch*Math.PI*2);ctx.stroke();
+  ctx.fillStyle='rgba(250,244,230,'+(.25+ch*.55)+')';ctx.beginPath();ctx.arc(0,0,10+ch*10,0,7);ctx.fill();
+  ctx.font='1000 30px sans-serif';ctx.textAlign='center';ctx.lineWidth=6;ctx.strokeStyle='rgba(122,0,48,.9)';ctx.fillStyle='#fff';
+  const ct=ch>=.97?'溜めすぎ…！':ch>=.72&&ch<=.90?'今！ジャスト♡':ch>=.45?'濃厚チャージ♡':'チャージ中…';
+  ctx.strokeText(ct,0,-100);ctx.fillText(ct,0,-100);ctx.restore();}
+ if(phase==='after'){ctx.save();ctx.translate(450,1190);ctx.rotate(-.06);ctx.font='1000 58px sans-serif';ctx.lineWidth=16;ctx.strokeStyle='#7a0030';const t='アフターバトル♡';ctx.strokeText(t,0,0);const tg=ctx.createLinearGradient(0,-80,0,20);tg.addColorStop(0,'#fff7ae');tg.addColorStop(.5,'#ffd166');tg.addColorStop(1,'#ff2f92');ctx.fillStyle=tg;ctx.fillText(t,0,0);
+  ctx.font='900 36px sans-serif';ctx.fillStyle='#fff';ctx.lineWidth=8;const t2='オート搾り取り中… 連打で抵抗！ '+Math.floor(resist)+'%';ctx.strokeText(t2,0,64);ctx.fillText(t2,0,64);ctx.restore()}
+ for(const f of floaters){ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,f.life));ctx.translate(f.x,f.y);ctx.rotate(f.rot);ctx.font='1000 '+f.size+'px sans-serif';ctx.lineWidth=8;ctx.strokeStyle='rgba(122,0,48,.9)';ctx.fillStyle='#fff';ctx.strokeText(f.text,0,0);ctx.fillText(f.text,0,0);ctx.restore()}
 }
 let last=performance.now();
-function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;
- if(comboTimer>0){comboTimer-=dt;if(comboTimer<=0&&combo>0){combo=0;updateGauges();}}
+function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;swayT+=dt;if(shake>0)shake=Math.max(0,shake-dt*1.6);
+ if(comboTimer>0){comboTimer-=dt;if(comboTimer<=0&&combo>0){combo=0}}
+ if(phase==='battle'){
+   timer-=dt;if(timer<=0){timer=0;endGame(false,'時間切れ…♡ 搾り取り切れませんでした')}
+   if(charging){charge=Math.min(1,charge+dt/1.6);provocation=Math.min(130,provocation+dt*(5+charge*13)*(bgSel.value==='sauna'?1.45:1));
+     if(provocation>=100&&charge>.3){charging=false;charge=0;storedCharge=0;counterAttack()}}
+   else if(storedCharge>0)storedCharge=Math.max(0,storedCharge-dt*.06);
+   if(ready()){idleTime+=dt;
+     if(idleTime>5){reserve=Math.min(100,reserve+dt*(bgSel.value==='bath'?1.1:.5));hp=Math.min(hpMax,hp+dt*.35);limitGauge=Math.max(0,limitGauge-dt*2.5)}}
+   else idleTime=0;
+   // waiting-time taunts so the 10s interval stays lively
+   tauntTimer-=dt;
+   if(tauntTimer<=0){tauntTimer=3.5+Math.random()*3;
+     const pool=coolRemain()>0?['次、どこにかけますか…？♡','狙ってますね♡','まだ回復中ですね、大志さん♡','弱点、わかりますか…？♡','溜めるなら今ですよ♡']:['来てください♡','撃てるようになりましたね♡'];
+     floater(pool[Math.floor(Math.random()*pool.length)],450+(Math.random()-.5)*240,180+Math.random()*120,36,1.2)}
+   if(bgSel.value==='shower'){washTimer-=dt;if(washTimer<=0){washTimer=25;splats=[];hp=Math.min(hpMax,hp+4);floater('シャワーで洗い流された…♡ HP回復',450,220,44,1.4)}}
+ }else if(phase==='after'){
+   afterTimer+=dt;autoTimer-=dt;resist=Math.max(0,resist-dt*9);
+   if(autoTimer<=0){autoTimer=4.2+Math.random()*1.2;if(phase==='after')autoShoot()}
+   if(afterTimer>40&&phase==='after')endGame(true,'アフターバトル終了♡');
+ }
  for(const s of splats){s.age+=dt;
   for(const st of s.streaks){if(s.age*st.speed>.75&&Math.random()<dt*.22)
     falls.push({x:s.x+(st.dx+st.drift)*s.scale,y:s.y+((st.sy||0)+st.len*Math.min(1,s.age*st.speed)+st.w*2)*s.scale,vy:20,r:2.4+Math.random()*3.2,rgb:s.rgb,alpha:.45*s.alpha})}}
@@ -321,24 +474,43 @@ function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   p.x=p.x+(p.tx-p.x)*Math.min(1,dt*14);p.y=(H+40)+(p.ty-(H+40))*e-Math.sin(e*Math.PI)*60;
   if(k>=1){if(p.main)splats.push(makeSplat(p.tx0,p.ty0,p.type,p.vol,p.strength));return false}return true});
  floaters=floaters.filter(f=>{f.y-=dt*55;f.life-=dt*.55;return f.life>0});
+ updateGauges();
  draw();requestAnimationFrame(tick)}
 function canvasPos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
- charging=true;chargeStart=performance.now();chargePos=canvasPos(e);});
-cv.addEventListener('pointermove',e=>{if(charging)chargePos=canvasPos(e);});
-function releaseCharge(e){if(!charging)return;charging=false;
- const held=performance.now()-chargeStart;
- const charge=held<200?0:Math.min(1,(held-200)/1400);
- const pos=canvasPos(e);shoot(pos.x,pos.y,charge);chargePos=null;}
+ const pos=canvasPos(e);aimPos=pos;
+ if(phase==='after'){resist=Math.min(100,resist+13);autoTimer+=.35;
+   if(resist>=100){resist=0;autoTimer=Math.max(autoTimer,3.5);count++;score+=150;
+     const strength=Math.max(.05,0.1+0.5*(reserve/100));
+     floater('抵抗成功！反撃の一発♡',450,260,52,1.3);spawnShot(pos.x,pos.y,'normal',.9*strength,strength);
+     reserve=Math.max(0,reserve-4);updateGauges();
+     if(reserve<=0)endGame(true,'アフターバトル終了♡ 透明な数滴まで搾り取られました♡');}
+   return}
+ if(phase!=='battle')return;
+ charging=true;charge=storedCharge;chargePos=pos;});
+cv.addEventListener('pointermove',e=>{aimPos=canvasPos(e);if(charging)chargePos=aimPos;});
+function releaseCharge(e){if(!charging)return;charging=false;const pos=canvasPos(e);aimPos=pos;
+ if(phase!=='battle'){chargePos=null;return}
+ if(!ready()){storedCharge=charge;floater('まだ次弾が…♡ チャージ保持',450,200,40,1);charge=0;chargePos=null;return}
+ const ch=charge;charge=0;storedCharge=0;chargePos=null;shoot(pos.x,pos.y,ch);}
 cv.addEventListener('pointerup',releaseCharge);
-cv.addEventListener('pointercancel',()=>{charging=false;chargePos=null;});
+cv.addEventListener('pointercancel',()=>{charging=false;chargePos=null;charge=0;});
+document.getElementById('modeBtn').onclick=function(){rapid=!rapid;this.textContent=rapid?'連発モード（3秒）':'通常モード（10秒）';this.classList.toggle('rapid',rapid);
+ floater(rapid?'連発モード♡ 3秒間隔で撃てます':'通常モード♡ 10秒に1発、威力重視',450,200,40,1.2);updateGauges()};
 document.getElementById('wipeBtn').onclick=()=>{splats=[];particles=[];falls=[]};
-document.getElementById('resetBtn').onclick=()=>{splats=[];particles=[];floaters=[];falls=[];count=0;hp=100;finished=false;combo=0;comboTimer=0;limitGauge=0;reserve=100;updateGauges();
- document.getElementById('countLabel').textContent='射精 0回';document.getElementById('hpLabel').textContent='HP 100';document.getElementById('hpFill').style.width='100%'};
+function resetGame(){splats=[];particles=[];floaters=[];falls=[];count=0;finished=false;combo=0;comboTimer=0;limitGauge=0;reserve=100;
+ const cs=CHARS[+charSel.value]||CHARS[0];hpMax=cs.hp;hp=hpMax;phase='battle';lastShotAt=-99999;charge=0;storedCharge=0;provocation=0;
+ timer=180;score=0;faceHits=0;crits=0;lastPart=null;samePart=0;tauntTimer=4;washTimer=25;resist=0;idleTime=0;
+ document.getElementById('resultBox').style.display='none';
+ floater('バトル開始♡ 残量が尽きる前にHP0へ',450,240,48,1.6);
+ floater('弱点は'+PARTS[cs.weak].name+'…かも♡',450,310,38,1.4);
+ updateGauges();}
+document.getElementById('resetBtn').onclick=resetGame;
 document.getElementById('saveBtn').onclick=()=>{draw();const url=cv.toDataURL('image/png');const w=window.open(url,'_blank');
  if(!w){const a=document.createElement('a');a.download='bukkake.png';a.href=url;a.click()}};
-bgSel.onchange=setBg;
-async function setChar(){const c=(window.BUKKAKE_CHARS||[])[+charSel.value];if(!c)return;splats=[];particles=[];falls=[];floaters=[];try{charImg=await load(c.src)}catch(e){}}
+bgSel.onchange=async()=>{await setBg();floater({ring:'リング：コンボ倍率アップ♡',bath:'混浴：水で流れて威力ダウン、回復しやすい♡',sauna:'サウナ：汗で垂れて威力アップ、挑発も早い♡',shower:'シャワー室：定期的に洗い流されます♡',black:'黒一色：集中して狙えます♡'}[bgSel.value]||'',450,200,38,1.3)};
+async function setChar(){const c=(window.BUKKAKE_CHARS||[])[+charSel.value];if(!c)return;try{charImg=await load(c.src)}catch(e){}resetGame()}
 charSel.onchange=setChar;
 (async()=>{await setChar();await setBg();requestAnimationFrame(tick)})();
+
 </script></body></html>
