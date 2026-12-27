@@ -22,3 +22,28 @@ function make(){
  document.getElementById("releaseDate").textContent=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} 発売予定`;
 }
 document.getElementById("makeBtn").onclick=make;sel.onchange=make;make();
+
+document.getElementById("downloadBtn").onclick=async()=>{
+ const c=CHARS.find(x=>x.id===sel.value);
+ const canvas=document.createElement("canvas");canvas.width=900;canvas.height=1260;
+ const ctx=canvas.getContext("2d");
+ const g=ctx.createRadialGradient(650,260,80,450,630,900);g.addColorStop(0,"#8f145f");g.addColorStop(1,"#1a0714");
+ ctx.fillStyle=g;ctx.fillRect(0,0,900,1260);
+ const load=src=>new Promise((res,rej)=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>res(i);i.onerror=rej;i.src=src;});
+ try{
+  const woman=await load(c.img).catch(()=>load(`./${c.id}.png`));
+  ctx.drawImage(woman,360,90,620,820);
+  const taishi=await load(window.TAISHI_IMG);
+  ctx.shadowColor="rgba(0,0,0,.65)";ctx.shadowBlur=36;ctx.shadowOffsetX=22;
+  ctx.drawImage(taishi,-30,300,520,820);
+  ctx.shadowBlur=0;ctx.shadowOffsetX=0;
+  ctx.fillStyle="#ff2f92";ctx.fillRect(0,0,900,64);
+  ctx.fillStyle="#fff";ctx.font="900 30px sans-serif";ctx.textAlign="center";
+  ctx.fillText("GRADOL SEX BATTLE ♡ OFFICIAL DVD",450,42);
+  ctx.textAlign="left";ctx.font="900 44px sans-serif";
+  ctx.fillText(`神田大志 vs ${c.name}`,36,1080);
+  ctx.fillStyle="#ffd166";ctx.font="1000 72px sans-serif";
+  ctx.fillText(title.value.trim()||c.sub,36,1160);
+  const a=document.createElement("a");a.download=`dvd-jacket-${c.id}.png`;a.href=canvas.toDataURL("image/png");a.click();
+ }catch(_){alert("画像の合成に失敗しました。表示中のジャケットをスクリーンショットしてください。");}
+};
