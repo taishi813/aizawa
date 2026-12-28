@@ -12,7 +12,7 @@ button{background:#ff5c8a;color:#fff;font-weight:700}button.ghost{background:#ff
 form{display:flex;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#00000033;flex:none}input{flex:1;font-size:16px;border:0;border-radius:999px;padding:12px 14px;min-width:0}
 @media (max-height:500px){header.sub{display:none}h1{font-size:16px}#startBtn{padding:10px;font-size:15px}.controls{padding-bottom:4px}}
 </style></head><body>
-<header><h1>声のイメチャ</h1><div class="sub">【PL会話】の打ち合わせから試合・アフターバトルまで、台詞を声で読み上げます。声が出ない場合はSafariで開いてください（アプリ内ブラウザでは読み上げが使えないことがあります）。</div><div id="voiceStatus">音声を確認中…</div></header>
+<header><h1>声のイメチャ</h1><div class="sub">【PL会話】の打ち合わせから試合・アフターバトルまで、台詞を自然な女性ボイスで読み上げます。</div><div id="voiceStatus">🔊 自然な声（ななみ）で読み上げます</div></header>
 <div class="controls">
 <select id="who" aria-label="相手"></select>
 <select id="stage" aria-label="ステージ">
@@ -46,31 +46,100 @@ let voiceOn=true,started=false,phase="meeting",history=[],lastLine="",styleCache
 const charId=()=>who.value,charName=()=>NAMES[charId()];
 function add(txt,cls){const d=document.createElement("div");d.className="msg "+cls;d.textContent=txt;log.appendChild(d);log.scrollTop=log.scrollHeight;return d;}
 function sys(txt){add(txt,"sys");}
-/* ---- voice ---- */
+/* ---- voice: Edge neural TTS via /api/tts, speechSynthesis fallback ---- */
 const synth=("speechSynthesis" in window)?window.speechSynthesis:null;
 let jaVoice=null;
 function pickVoice(){
-if(!synth){$("voiceStatus").textContent="⚠ このブラウザでは音声読み上げが使えません。Safariで開いてください。台詞は文字で表示されます。";return;}
+if(!synth)return;
 const vs=synth.getVoices()||[];
 const ja=vs.filter(v=>(v.lang||"").toLowerCase().startsWith("ja"));
 const femaleHint=/kyoko|o-ren|female|woman|女性|haruka|nanami|ayumi|sayaka|mizuki/i;
 jaVoice=ja.find(v=>femaleHint.test(v.name))||ja[0]||null;
-$("voiceStatus").textContent=ja.length?("🔊 音声OK：日本語ボイス「"+(jaVoice?jaVoice.name:"")+"」で読み上げます。")
-:"⚠ 日本語ボイスが見つかりません。既定の声で試します。出ない場合はSafariで開いてください。";
 }
 if(synth){pickVoice();synth.onvoiceschanged=pickVoice;}
-function speak(txt){
-lastLine=txt;
-if(!voiceOn||!synth)return;
+const player=new Audio();
+player.preload="auto";
+let speakGen=0;
+const audioCache=new Map();
+function unlockAudio(){
+/* play a silent clip inside the tap so iOS lets this element play later */
+try{
+player.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+const pr=player.play();if(pr&&pr.catch)pr.catch(()=>{});
+}catch(_){}
+}
+function spokenText(txt){
+return txt.replace(/【PL会話】/g,"").replace(/[【】『』]/g,"").replace(/♡/g,"").replace(/\s+/g," ").trim();
+}
+function splitChunks(txt){
+const parts=txt.match(/[^。！？!?…]+[。！？!?…]*/g)||[txt];
+const chunks=[];let cur="";
+for(const part of parts){
+if((cur+part).length>110&&cur){chunks.push(cur);cur=part;}
+else cur+=part;
+}
+if(cur)chunks.push(cur);
+return chunks.filter(c=>c.trim());
+}
+async function fetchAudio(chunk){
+if(audioCache.has(chunk))return audioCache.get(chunk);
+const r=await fetch("/api/tts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:chunk,voice:"ja-JP-NanamiNeural"})});
+if(!r.ok)throw new Error("tts "+r.status);
+const blob=await r.blob();
+if(!blob.size)throw new Error("tts empty");
+const url=URL.createObjectURL(blob);
+audioCache.set(chunk,url);
+return url;
+}
+function playUrl(url){
+return new Promise((resolve,reject)=>{
+player.onended=()=>resolve();
+player.onerror=()=>reject(new Error("audio play failed"));
+player.src=url;
+const pr=player.play();
+if(pr&&pr.catch)pr.catch(reject);
+});
+}
+function speakFallback(txt){
+if(!synth){$("voiceStatus").textContent="⚠ 声の合成に失敗しました。台詞は文字で表示されます。";return;}
+$("voiceStatus").textContent="⚠ 自然な声の合成に失敗したので、端末の読み上げで代用しています。";
 synth.cancel();
-const spoken=txt.replace(/【PL会話】/g,"").replace(/[『』]/g,"").replace(/♡/g,"");
-const u=new SpeechSynthesisUtterance(spoken);
+const u=new SpeechSynthesisUtterance(txt);
 u.lang="ja-JP";u.rate=1.02;u.pitch=1.15;
 if(jaVoice)u.voice=jaVoice;
-u.onerror=()=>{$("voiceStatus").textContent="⚠ 読み上げが止められました。Safariで開くか、「もう一度聞く」を押してください。";};
 synth.speak(u);
-/* iOS Safari sometimes pauses long utterances; nudge resume */
-const iv=setInterval(()=>{if(!synth.speaking){clearInterval(iv);return;}synth.resume();},4000);
+}
+async function speak(txt){
+lastLine=txt;
+const gen=++speakGen;
+try{player.pause();}catch(_){}
+if(synth)synth.cancel();
+if(!voiceOn)return;
+const spoken=spokenText(txt);
+if(!spoken)return;
+const chunks=splitChunks(spoken);
+try{
+$("voiceStatus").textContent="🔊 声を合成しています…";
+let nextUrl=fetchAudio(chunks[0]);
+for(let i=0;i<chunks.length;i++){
+const url=await nextUrl;
+if(gen!==speakGen||!voiceOn)return;
+nextUrl=(i+1<chunks.length)?fetchAudio(chunks[i+1]):null;
+if(nextUrl)nextUrl.catch(()=>{});
+$("voiceStatus").textContent="🔊 自然な声（ななみ）で読み上げ中";
+await playUrl(url);
+if(gen!==speakGen||!voiceOn)return;
+}
+$("voiceStatus").textContent="🔊 自然な声（ななみ）で読み上げます";
+}catch(e){
+if(gen!==speakGen||!voiceOn)return;
+speakFallback(spoken);
+}
+}
+function stopVoice(){
+speakGen++;
+try{player.pause();}catch(_){}
+if(synth)synth.cancel();
 }
 function her(txt){add(txt,"her");history.push({who:charName(),text:txt});speak(txt);}
 /* ---- style reference ---- */
@@ -133,12 +202,12 @@ if(speakGreet)her(greetText());else{add(greetText(),"her");history.push({who:cha
 $("startBtn").onclick=()=>{
 started=true;
 const b=$("startBtn");b.classList.add("started");b.textContent="🔊 声ONで進行中（もう一度押すと挨拶を再生）";
-pickVoice();
-reset(true); /* speak inside tap handler to unlock iOS speech */
+unlockAudio();
+reset(true);
 };
 $("voiceBtn").onclick=e=>{
 voiceOn=!voiceOn;e.target.textContent=voiceOn?"🔊 声ON":"🔇 声OFF";
-if(!voiceOn&&synth)synth.cancel();
+if(!voiceOn)stopVoice();
 else if(voiceOn&&lastLine)speak(lastLine);
 };
 $("replayBtn").onclick=()=>{if(lastLine)speak(lastLine);};
