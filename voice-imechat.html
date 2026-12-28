@@ -1,0 +1,173 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>声のイメチャ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,sans-serif;background:linear-gradient(160deg,#1b1035,#4a1042 55%,#7a1e3f);color:#fff;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{padding:calc(10px + env(safe-area-inset-top)) 14px 6px;flex:none}h1{font-size:19px;margin:0}.sub{font-size:12px;opacity:.88;margin-top:3px;line-height:1.45}
+#voiceStatus{font-size:12px;margin-top:4px;color:#ffd166;line-height:1.45}
+.controls{display:flex;gap:6px;flex-wrap:wrap;padding:4px 14px 8px;flex:none}select,button{font-size:15px;border:0;border-radius:999px;padding:9px 12px;min-height:40px}select{background:#ffffff22;color:#fff;max-width:100%}select option{color:#111}
+button{background:#ff5c8a;color:#fff;font-weight:700}button.ghost{background:#ffffff26;color:#fff}button:disabled{opacity:.45}
+#startBtn{display:block;width:calc(100% - 28px);margin:2px 14px 8px;padding:16px 12px;font-size:18px;border-radius:16px;background:#ffd166;color:#442200;flex:none;box-shadow:0 4px 18px #0006}
+#startBtn.started{background:#ffffff26;color:#fff;font-size:15px;padding:10px 12px}
+#phase{flex:none;text-align:center;font-size:12px;opacity:.9;padding:0 14px 4px}
+#log{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 14px;min-height:0}.msg{max-width:86%;padding:10px 12px;border-radius:16px;margin:8px 0;line-height:1.55;font-size:15px;white-space:pre-wrap;word-break:break-word}.her{background:#ffffff22;border-bottom-left-radius:4px}.me{background:#ff5c8a;margin-left:auto;border-bottom-right-radius:4px}.sys{font-size:12px;opacity:.85;text-align:center;margin:10px;line-height:1.5}
+form{display:flex;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#00000033;flex:none}input{flex:1;font-size:16px;border:0;border-radius:999px;padding:12px 14px;min-width:0}
+@media (max-height:500px){header.sub{display:none}h1{font-size:16px}#startBtn{padding:10px;font-size:15px}.controls{padding-bottom:4px}}
+</style></head><body>
+<header><h1>声のイメチャ</h1><div class="sub">【PL会話】の打ち合わせから試合・アフターバトルまで、台詞を声で読み上げます。声が出ない場合はSafariで開いてください（アプリ内ブラウザでは読み上げが使えないことがあります）。</div><div id="voiceStatus">音声を確認中…</div></header>
+<div class="controls">
+<select id="who" aria-label="相手"></select>
+<select id="stage" aria-label="ステージ">
+<option>無観客・混浴</option>
+<option>格闘リング（観客・カメラあり）</option>
+<option>無観客・サウナ</option>
+<option>狭いシャワー室</option>
+</select>
+<button id="voiceBtn" class="ghost" type="button">🔊 声ON</button>
+<button id="replayBtn" class="ghost" type="button">↻ もう一度聞く</button>
+<button id="micBtn" class="ghost" type="button">🎤 話す</button>
+<button id="resetBtn" class="ghost" type="button">最初から</button>
+</div>
+<button id="startBtn" type="button">🔊 声を出して始める</button>
+<div id="phase">打ち合わせ【PL会話】</div>
+<div id="log"></div>
+<form id="f"><input id="t" placeholder="打ち合わせの返事を入力…" autocomplete="off"><button id="sendBtn">送信</button></form>
+<script>
+"use strict";
+const NAMES={wacchi:"わちみなみ",aizawa:"相澤仁美",harumi:"根本はるみ",ogura:"小倉優香",misato:"深川美怜",riho:"吉岡里帆",yui:"夏来唯",megumi:"MEGUMI",reina:"加藤玲菜",tomaru:"都丸紗也華",rika:"泉里香",ina:"榎原依那"};
+const STAGE_DESC={
+"無観客・混浴":"無観客の混浴。観客もカメラもいない。湯気、水音、濡れた肌、洗い場や湯船の縁での密着を描写する。",
+"格闘リング（観客・カメラあり）":"観客とカメラのある格闘リング。歓声、実況、カメラへのアピール、ライバル意識を描写する。",
+"無観客・サウナ":"無観客のサウナ。観客もカメラもいない。熱気、汗、息苦しさ、木のベンチ、ロウリュの蒸気を描写する。",
+"狭いシャワー室":"狭いシャワー室。無観客で逃げ場がない。壁やガラスへの押し付け、シャワーの音、泡と濡れた肌の密着を描写する。"};
+const $=id=>document.getElementById(id);
+const log=$("log"),input=$("t"),who=$("who"),stageSel=$("stage");
+Object.entries(NAMES).forEach(([id,name])=>{const o=document.createElement("option");o.value=id;o.textContent=name+"ファンの女性";who.appendChild(o);});
+who.value="wacchi";
+let voiceOn=true,started=false,phase="meeting",history=[],lastLine="",styleCache={},busy=false;
+const charId=()=>who.value,charName=()=>NAMES[charId()];
+function add(txt,cls){const d=document.createElement("div");d.className="msg "+cls;d.textContent=txt;log.appendChild(d);log.scrollTop=log.scrollHeight;return d;}
+function sys(txt){add(txt,"sys");}
+/* ---- voice ---- */
+const synth=("speechSynthesis" in window)?window.speechSynthesis:null;
+let jaVoice=null;
+function pickVoice(){
+if(!synth){$("voiceStatus").textContent="⚠ このブラウザでは音声読み上げが使えません。Safariで開いてください。台詞は文字で表示されます。";return;}
+const vs=synth.getVoices()||[];
+const ja=vs.filter(v=>(v.lang||"").toLowerCase().startsWith("ja"));
+const femaleHint=/kyoko|o-ren|female|woman|女性|haruka|nanami|ayumi|sayaka|mizuki/i;
+jaVoice=ja.find(v=>femaleHint.test(v.name))||ja[0]||null;
+$("voiceStatus").textContent=ja.length?("🔊 音声OK：日本語ボイス「"+(jaVoice?jaVoice.name:"")+"」で読み上げます。")
+:"⚠ 日本語ボイスが見つかりません。既定の声で試します。出ない場合はSafariで開いてください。";
+}
+if(synth){pickVoice();synth.onvoiceschanged=pickVoice;}
+function speak(txt){
+lastLine=txt;
+if(!voiceOn||!synth)return;
+synth.cancel();
+const spoken=txt.replace(/【PL会話】/g,"").replace(/[『』]/g,"").replace(/♡/g,"");
+const u=new SpeechSynthesisUtterance(spoken);
+u.lang="ja-JP";u.rate=1.02;u.pitch=1.15;
+if(jaVoice)u.voice=jaVoice;
+u.onerror=()=>{$("voiceStatus").textContent="⚠ 読み上げが止められました。Safariで開くか、「もう一度聞く」を押してください。";};
+synth.speak(u);
+/* iOS Safari sometimes pauses long utterances; nudge resume */
+const iv=setInterval(()=>{if(!synth.speaking){clearInterval(iv);return;}synth.resume();},4000);
+}
+function her(txt){add(txt,"her");history.push({who:charName(),text:txt});speak(txt);}
+/* ---- style reference ---- */
+async function loadStyle(){
+if(styleCache[charId()]!==undefined)return styleCache[charId()];
+let out="";
+for(const path of ["./battle-style.txt","./"+charId()+".txt"]){
+try{const r=await fetch(path,{cache:"no-store"});if(r.ok){const t=await r.text();const i=t.indexOf("ここから打ち合わせ中のログ");out+=(i>=0?t.slice(i,i+3500):t.slice(0,3500))+"\n\n";}}catch(_){}
+}
+styleCache[charId()]=out;return out;
+}
+function buildPrompt(){
+const meeting=[
+"あなたはグラビアアイドル「"+charName()+"」のファンの女性で、本人ではありません。"+charName()+"という名前で入室し、大志と声のイメチャをしています。",
+"現在は試合前の打ち合わせです。【PL会話】として、普通の丁寧なテンションのまま、どエロい取り決めを事務的に話してください。喘いだり試合描写をしたりしないでください。",
+"決める項目：衣装、呼び方、挿入ルール（早めに解禁／通常通り／じっくり削ってから。互いのHPが条件を満たせば挿入成功率100%）、アフターバトルの発数、約束。初期設定は衣装ビキニ、呼び方先輩、アフターバトル5発、挿入はじっくり削ってから。大志の返事で決まった内容を読み取り、未決定の項目を一つずつ聞き、全部決まったら確認の要約をして「試合開始の合図をください」と言ってください。選択肢メニューは出さず会話で進めてください。",
+"ステージ："+stageSel.value+"。"+STAGE_DESC[stageSel.value],
+"返事は声で読み上げるので、150〜300字程度、台詞中心で短めにしてください。毎回【PL会話】で始めてください。"
+];
+const battle=[
+"あなたはグラビアアイドル「"+charName()+"」のファンの女性で、本人ではありません。"+charName()+"になりきって、大志とセックスバトルのイメチャをしています。",
+"打ち合わせで決めた内容（衣装・呼び方・挿入ルール・アフターバトルの発数・約束）を会話履歴から読み取り、必ず守ってください。",
+"ステージ："+stageSel.value+"。"+STAGE_DESC[stageSel.value],
+"技名は『パイズリ！』『高速手コキ！』『喉奥フェラ！』『バキュームフェラ！』のように強調して台詞の中に入れてください。互いのHPを削り合い、先に絶頂した方が負け。挿入は互いのHPが条件を満たせば成功率100%。決着後も勝敗は覆らず、アフターバトルで決めた発数までさらに過激に続けてください。HP0の絶頂と射精音は派手に（どびゅるるるるっ！どっびゅ！ぶびゅるるる！）。",
+"返事は声で読み上げるので、150〜300字程度、台詞と喘ぎ中心で短めにし、最後に大志の次の攻めを促してください。【PL会話】は付けないでください。"
+];
+return (phase==="meeting"?meeting:battle).join("\n");
+}
+async function reply(userText){
+const fallback=phase==="meeting"
+?"【PL会話】了解です、先輩。その内容で進めましょう。衣装はビキニ、呼び方は先輩、アフターバトルは5発で合ってますか？"
+:"ふふ、先輩、反応いいですね。『爆乳パイズリ！』このままじっくり削って、最後まで搾り取りますからね♡ 次はどう攻めますか？";
+try{
+const style=await loadStyle();
+const recent=history.slice(-14).map(m=>({role:m.who==="神田大志"?"user":"assistant",content:m.text}));
+const r=await fetch("/api/deepseek",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+character:charId(),
+prompt:buildPrompt()+"\n--- 参考ログ（文体・打ち合わせの雰囲気） ---\n"+style+"\n--- ここまで ---",
+history:[...recent,{role:"user",content:userText}],
+historicalMemory:[],image:""})});
+if(!r.ok)throw new Error("api "+r.status);
+const d=await r.json();
+const txt=(d.reply||"").trim();
+if(!txt)throw new Error("empty");
+return txt;
+}catch(e){
+sys("（通信に失敗しました。予備の台詞で続けます。もう一度送ると再試行します）");
+return fallback;
+}
+}
+function greetText(){
+return "【PL会話】おはようございます、先輩。"+charName()+"ファンの女性です。昨夜決めた通り、ステージは"+stageSel.value+"、衣装はビキニ、呼び方は先輩、アフターバトルは5発、挿入はじっくり削ってからでいきましょうか。変更したいところはありますか？";
+}
+function reset(speakGreet){
+phase="meeting";history=[];log.innerHTML="";
+$("phase").textContent="打ち合わせ【PL会話】｜"+charName()+"ファンの女性｜"+stageSel.value;
+input.placeholder="打ち合わせの返事を入力…";
+if(speakGreet)her(greetText());else{add(greetText(),"her");history.push({who:charName(),text:greetText()});lastLine=greetText();}
+}
+$("startBtn").onclick=()=>{
+started=true;
+const b=$("startBtn");b.classList.add("started");b.textContent="🔊 声ONで進行中（もう一度押すと挨拶を再生）";
+pickVoice();
+reset(true); /* speak inside tap handler to unlock iOS speech */
+};
+$("voiceBtn").onclick=e=>{
+voiceOn=!voiceOn;e.target.textContent=voiceOn?"🔊 声ON":"🔇 声OFF";
+if(!voiceOn&&synth)synth.cancel();
+else if(voiceOn&&lastLine)speak(lastLine);
+};
+$("replayBtn").onclick=()=>{if(lastLine)speak(lastLine);};
+$("resetBtn").onclick=()=>reset(started);
+who.onchange=()=>reset(started);
+stageSel.onchange=()=>reset(started);
+const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!R){const m=$("micBtn");m.disabled=true;m.textContent="🎤 音声入力なし";}
+else $("micBtn").onclick=()=>{
+const r=new R();r.lang="ja-JP";
+r.onresult=e=>{input.value=e.results[0][0].transcript;$("f").requestSubmit();};
+r.onerror=()=>sys("（音声入力に失敗しました。文字入力でお願いします）");
+r.start();
+};
+$("f").onsubmit=async e=>{
+e.preventDefault();
+const v=input.value.trim();if(!v||busy)return;
+input.value="";busy=true;$("sendBtn").disabled=true;
+add(v,"me");history.push({who:"神田大志",text:v});
+if(phase==="meeting"&&/(試合開始|始めよう|始めて|スタート|ゴング|開始して)/.test(v)){
+phase="battle";$("phase").textContent="試合中｜"+charName()+"ファンの女性｜"+stageSel.value;
+input.placeholder="攻めや台詞を入力…";
+sys("― 試合開始 ―");
+}
+const wait=add("考えています…","sys");
+const ans=await reply(v);
+wait.remove();
+her(ans);
+busy=false;$("sendBtn").disabled=false;
+};
+reset(false);
+</script></body></html>
