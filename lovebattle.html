@@ -174,7 +174,10 @@ const CHARS=[
   {id:"reina",name:"加藤玲菜",hp:50,call:"大志さん"},
   {id:"tomaru",name:"都丸紗也華",hp:52,call:"大志さん"},
   {id:"rika",name:"泉里香",hp:52,call:"大志さん"},
-  {id:"ina",name:"榎原依那",hp:52,call:"大志さん"}
+  {id:"ina",name:"榎原依那",hp:52,call:"大志さん"},
+  {id:"shinozaki",name:"篠崎愛",hp:58,call:"大志さん",
+   desc:"丁寧で上品なのに残酷な先輩タイプ。油断させる笑顔のまま主導権を握り、確率実況で煽る",
+   traits:"性格・口調は学園性闘の丁寧で上品な先輩キャラ型：ベビーフェイスの可愛さで油断させ、気づいた時には主導権を握っている。丁寧語のまま「大志さんのくせに」とプライドを突き、体の反応を実況して恥ずかしがらせ、観客・カメラの前であることを意識させる。余裕がある時は♪、追い詰められると♡が増える。打ち合わせやHP・ダイスの確率確認は【 】のPL会話で事務的に行う（例：【次のダイスで1以外は決着ですね♪】）。弱点を見つけたら集中攻撃する。得意技は『柔乳パイズリ！』『密着素股グラインド！』『耳元囁き手コキ！』『バキュームフェラ！』『騎乗位杭打ち！』。決着後のアフターバトルでさらに貪欲になり、負けたら悔しがって再戦を約束する。"}
 ];
 const TAISHI_MAX=50;
 const $=id=>document.getElementById(id);
@@ -195,7 +198,7 @@ let styleCache={};
 CHARS.forEach((c,i)=>{
   const tr=document.createElement("tr");
   if(i===0)tr.className="selected";
-  tr.innerHTML="<td>"+c.name+"</td><td class='hp-cell'>HP "+c.hp+"</td>";
+  tr.innerHTML="<td>"+c.name+(c.desc?"<div style='font-size:11.5px;color:#999;font-weight:400;'>"+c.desc+"</div>":"")+"</td><td class='hp-cell'>HP "+c.hp+"</td>";
   tr.onclick=()=>{sel=c;[...el.charRows.children].forEach(r=>r.classList.remove("selected"));tr.classList.add("selected");};
   el.charRows.appendChild(tr);
 });
@@ -219,6 +222,7 @@ function greeting(){
   if(sel.id==="wacchi")return "こんばんは、先輩。今日もよろしくお願いしますね。衣装とか、決めちゃいますか？それとも、もう始めちゃいます？";
   if(sel.id==="aizawa")return "こんばんは、大志さん。また私とやるんですね。今日こそ、きっちり搾り取ってあげますから。打ち合わせ、しますか？";
   if(sel.id==="harumi")return "こんばんは、大志さん。逃げ場はありませんよ。今日はどう攻めてくるつもりですか？打ち合わせからどうぞ。";
+  if(sel.id==="shinozaki")return "こんばんは、大志さん。篠崎愛です♪　【設定投下します。今日は白ビキニでいきますね】打ち合わせからどうぞ。ゴング前からそんなに緊張して、勝つ気ありますか？";
   return "こんばんは、大志さん。"+sel.name+"です。今日はどんなバトルにしましょうか。打ち合わせからどうぞ。";
 }
 
@@ -296,15 +300,26 @@ const FALLBACK_AFTER=[
   "まだ終わりませんよ…♡　決着がついても、搾り取るまで離しませんから♡",
   "んぁっ…♡　もう出ないはずなのに、まだ反応してますね、大志さん♡"
 ];
+const FALLBACK_SHINOZAKI={
+  meeting:["【了解です。衣装は白ビキニ、場所はリングでいいですか？】大志さん、準備できたら「試合開始」って言ってくださいね♪",
+           "ふふ、大志さんの弱いところは研究済みですから。【決着後のアフターバトルも、しっかりやりますね】"],
+  battle:["『柔乳パイズリ！』ほらほら、大志さん…♡　ピクピクさせながら強がっても、バレてますよ？♪",
+          "『耳元囁き手コキ！』んっ…♡　観客の皆さん、見てますよ。大志さんのくせに、もう限界ですか？♡",
+          "『密着素股グラインド！』くぅん…♡　私も感じてますけど、先輩の威厳は守りますからね♡"],
+  after:["まだ終わりませんよ、大志さん…♡　決着がついても、後輩の教育は続きますから♡",
+         "んぁっ…♡　もう出ないはずなのに、まだ反応してますね。【次のダイスで1以外は、私の勝ちですよ♪】"]
+};
 let fbIdx=0;
 async function gravureReply(kind,context){
-  const fallback=kind==="meeting"?FALLBACK_MEETING[fbIdx++%FALLBACK_MEETING.length]
+  const fb=sel.id==="shinozaki"?FALLBACK_SHINOZAKI[kind]:null;
+  const fallback=fb?fb[fbIdx++%fb.length]
+    :kind==="meeting"?FALLBACK_MEETING[fbIdx++%FALLBACK_MEETING.length]
     :kind==="after"?FALLBACK_AFTER[fbIdx++%FALLBACK_AFTER.length]
     :FALLBACK_BATTLE[fbIdx++%FALLBACK_BATTLE.length];
   try{
     const style=await loadStyle();
     const recent=logLines.slice(-14).map(m=>({role:m.who==="神田大志"?"user":"assistant",content:m.who+"> "+m.text}));
-    const base="あなたはグラビアアイドル「"+sel.name+"」のファンの女性で、本人ではありません。"+sel.name+"という名前で2ショットチャットに入室し、神田大志とイかせあいセックスバトルをしています。大志のことは「"+sel.call+"」と呼びます。返事はチャットの投稿1件分だけ、名前や「>」は付けず本文のみ、1〜3行で書いてください。";
+    const base="あなたはグラビアアイドル「"+sel.name+"」のファンの女性で、本人ではありません。"+sel.name+"という名前で2ショットチャットに入室し、神田大志とイかせあいセックスバトルをしています。大志のことは「"+sel.call+"」と呼びます。返事はチャットの投稿1件分だけ、名前や「>」は付けず本文のみ、1〜3行で書いてください。"+(sel.traits?"\n【キャラクター特性】"+sel.traits:"");
     let instruction="";
     if(kind==="meeting")instruction="今は試合前の打ち合わせ【PL会話】です。普通の丁寧なテンションで、衣装・場所・ルール・決着後の続きなどを事務的かつエロく話し、質問を返してください。喘いだりHP表記を付けたりしないでください。";
     else if(kind==="after")instruction="決着後のアフターバトル中です。勝者は"+(winner==="taishi"?"大志":"あなた")+"で確定しています。勝者はさらに貪欲に攻め、敗者は抵抗しながら感じてください。技名は『パイズリ！』のように強調し、喘ぎと擬音を入れてください。現在のHPは大志"+hpT+"、あなた"+hpO+"（マイナスはオーバーキル）です。";
