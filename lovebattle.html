@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>2ショットチャット♡ グラドルセックスバトル</title>
+<style>
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,sans-serif;
+  background:#ffeef5;color:#222;font-size:14px;
+}
+#app{
+  max-width:640px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;
+  background:#fff;border-left:1px solid #e8b7cb;border-right:1px solid #e8b7cb;
+}
+/* ---- ヘッダー（昔のチャットルーム風） ---- */
+.room-head{
+  flex:0 0 auto;background:linear-gradient(180deg,#ff8fbf,#ff5da2);color:#fff;
+  padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;
+  display:flex;align-items:center;gap:8px;
+}
+.room-head .room-name{font-weight:800;font-size:16px;text-shadow:0 1px 2px rgba(0,0,0,.25);}
+.room-head .room-sub{font-size:11px;opacity:.95;}
+.room-head .spacer{flex:1;}
+.room-head a{color:#fff;font-size:12px;text-decoration:none;border:1px solid rgba(255,255,255,.7);border-radius:4px;padding:3px 8px;}
+/* ---- 入室者リスト ---- */
+.members{
+  flex:0 0 auto;background:#fff5f9;border-bottom:1px solid #f3c3d8;
+  padding:6px 12px;font-size:13px;line-height:1.7;
+}
+.members .label{color:#c2185b;font-weight:700;font-size:11px;letter-spacing:.1em;}
+.member{display:flex;align-items:center;gap:8px;}
+.member .dot{color:#2eaf4f;font-size:10px;}
+.member .mname{font-weight:700;}
+.member .hp{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700;}
+.hpbar{flex:0 0 90px;height:8px;background:#f0d7e2;border:1px solid #d9a7bd;border-radius:4px;overflow:hidden;}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#ff5da2,#ff2e88);transition:width .5s;}
+.hpbar.taishi i{background:linear-gradient(90deg,#4da3ff,#0066dd);}
+.turnbar{
+  flex:0 0 auto;background:#fff8d6;border-bottom:1px solid #ecd98a;color:#7a5b00;
+  padding:5px 12px;font-size:12.5px;font-weight:700;text-align:center;
+}
+/* ---- ログ ---- */
+#log{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px;line-height:1.75;word-break:break-word;}
+.line{margin:0 0 2px;}
+.line .who{font-weight:700;}
+.line.taishi .who{color:#0000cc;}
+.line.gravure .who{color:#d81b72;}
+.line .time{color:#aaa;font-size:10.5px;margin-left:6px;}
+.line.system{color:#2e7d32;font-size:13px;}
+.line.system::before{content:"◆ ";}
+.line.dice{
+  background:#f3e8ff;border:1px solid #c9a7eb;border-radius:6px;
+  padding:4px 10px;margin:6px 0;color:#5b21b6;font-weight:700;
+}
+.line.dice.crit{background:#ffe3ec;border-color:#ff8fbf;color:#c2185b;}
+.line.gong{
+  background:#222;color:#ffd54f;text-align:center;font-weight:800;
+  padding:8px;border-radius:6px;margin:10px 0;letter-spacing:.15em;
+}
+.line.result{
+  background:#fff0f6;border:2px solid #ff5da2;border-radius:8px;
+  padding:10px;margin:10px 0;text-align:center;font-weight:800;color:#c2185b;
+}
+/* ---- 入力欄 ---- */
+.input-area{
+  flex:0 0 auto;border-top:1px solid #f3c3d8;background:#fff5f9;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+}
+.input-row{display:flex;gap:6px;}
+#msg{
+  flex:1 1 auto;min-width:0;font-size:16px;padding:10px;border:1px solid #d9a7bd;
+  border-radius:6px;background:#fff;color:#222;
+}
+.btn{
+  flex:0 0 auto;font-size:15px;font-weight:700;border-radius:6px;cursor:pointer;
+  padding:10px 14px;border:1px solid #d81b72;background:#ff5da2;color:#fff;min-height:44px;
+}
+.btn:active{transform:translateY(1px);}
+.btn.dice-btn{background:#7c3aed;border-color:#5b21b6;}
+.btn.sub{background:#fff;color:#d81b72;}
+.btn:disabled{opacity:.45;cursor:default;}
+.quick-row{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;}
+.quick-row .btn{font-size:13px;padding:7px 12px;min-height:38px;}
+/* ---- 入室画面 ---- */
+#entry{flex:1 1 auto;overflow-y:auto;padding:16px 14px;}
+#entry h1{font-size:19px;color:#c2185b;margin:4px 0 2px;}
+#entry .lead{font-size:13px;color:#666;line-height:1.7;margin:0 0 14px;}
+.entry-table{width:100%;border-collapse:collapse;font-size:14px;}
+.entry-table th{background:#ffe3ef;color:#c2185b;text-align:left;padding:7px 10px;border:1px solid #f3c3d8;font-size:12px;}
+.entry-table td{padding:8px 10px;border:1px solid #f3c3d8;}
+.entry-table tr{cursor:pointer;}
+.entry-table tr.selected td{background:#fff0f6;font-weight:700;}
+.entry-table .hp-cell{text-align:right;font-variant-numeric:tabular-nums;color:#888;font-size:12.5px;}
+.your-name{margin:14px 0 6px;font-size:13px;color:#555;}
+.your-name b{color:#0000cc;font-size:15px;}
+#enterBtn{width:100%;font-size:17px;padding:14px;margin-top:8px;}
+.entry-note{font-size:12px;color:#999;line-height:1.7;margin-top:12px;}
+.hidden{display:none !important;}
+@media (max-height:520px){
+  .members{padding:3px 12px;line-height:1.45;}
+  .room-head{padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:4px;}
+  .turnbar{padding:3px 12px;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="room-head">
+    <div>
+      <div class="room-name">♡ 2ショットチャット ♡</div>
+      <div class="room-sub">部屋名：グラドルセックスバトル♡</div>
+    </div>
+    <div class="spacer"></div>
+    <a href="./games.html">一覧へ</a>
+  </div>
+
+  <!-- 入室画面 -->
+  <div id="entry">
+    <h1>入室する</h1>
+    <p class="lead">対戦相手のグラドルを選んで入室してください。入室後はまず打ち合わせ（普通の会話）から。「試合開始」と送るか開始ボタンでゴングが鳴ります。試合中は、行動・セリフを送ってから「1d6」と入力してサイコロを振ってください。出目がそのまま相手へのダメージになります。</p>
+    <table class="entry-table">
+      <tr><th>対戦相手</th><th style="text-align:right;">HP</th></tr>
+      <tbody id="charRows"></tbody>
+    </table>
+    <div class="your-name">あなたの名前：<b>神田大志</b>（HP 50）</div>
+    <button id="enterBtn" class="btn" type="button">入室する</button>
+    <p class="entry-note">※相手はグラドル本人のファンの女性という設定です。サイコロは 1d6 のほか 2d6 / 1d10 なども振れます（試合中は1d6推奨）。</p>
+  </div>
+
+  <!-- チャットルーム -->
+  <div id="room" class="hidden" style="display:flex;flex-direction:column;flex:1 1 auto;min-height:0;">
+    <div class="members">
+      <span class="label">入室者（2人）</span>
+      <div class="member"><span class="dot">●</span><span class="mname" style="color:#0000cc;">神田大志</span>
+        <span class="hpbar taishi"><i id="hpBarTaishi" style="width:100%"></i></span>
+        <span class="hp" id="hpTaishi">HP 50/50</span></div>
+      <div class="member"><span class="dot">●</span><span class="mname" style="color:#d81b72;" id="oppName">-</span>
+        <span class="hpbar"><i id="hpBarOpp" style="width:100%"></i></span>
+        <span class="hp" id="hpOpp">HP -/-</span></div>
+    </div>
+    <div class="turnbar" id="turnbar">打ち合わせ中</div>
+    <div id="log"></div>
+    <div class="input-area">
+      <div class="input-row">
+        <input id="msg" type="text" placeholder="メッセージを入力" autocomplete="off" enterkeyhint="send">
+        <button id="diceBtn" class="btn dice-btn" type="button">🎲 1d6</button>
+        <button id="sendBtn" class="btn" type="button">送信</button>
+      </div>
+      <div class="quick-row">
+        <button id="startBtn" class="btn sub" type="button">🔔 試合開始</button>
+        <button id="afterBtn" class="btn sub hidden" type="button">♡ アフターバトル続行</button>
+        <button id="rematchBtn" class="btn sub hidden" type="button">再戦する</button>
+        <button id="leaveBtn" class="btn sub" type="button">退室する</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const CHARS=[
+  {id:"wacchi",name:"わちみなみ",hp:50,call:"先輩"},
+  {id:"aizawa",name:"相澤仁美",hp:60,call:"大志さん"},
+  {id:"harumi",name:"根本はるみ",hp:70,call:"大志さん"},
+  {id:"ogura",name:"小倉優香",hp:50,call:"大志さん"},
+  {id:"misato",name:"深川美怜",hp:50,call:"大志さん"},
+  {id:"riho",name:"吉岡里帆",hp:50,call:"大志さん"},
+  {id:"yui",name:"夏来唯",hp:52,call:"大志さん"},
+  {id:"megumi",name:"MEGUMI",hp:55,call:"大志さん"},
+  {id:"reina",name:"加藤玲菜",hp:50,call:"大志さん"},
+  {id:"tomaru",name:"都丸紗也華",hp:52,call:"大志さん"},
+  {id:"rika",name:"泉里香",hp:52,call:"大志さん"},
+  {id:"ina",name:"榎原依那",hp:52,call:"大志さん"}
+];
+const TAISHI_MAX=50;
+const $=id=>document.getElementById(id);
+const el={entry:$("entry"),room:$("room"),charRows:$("charRows"),enterBtn:$("enterBtn"),
+  log:$("log"),msg:$("msg"),sendBtn:$("sendBtn"),diceBtn:$("diceBtn"),startBtn:$("startBtn"),
+  afterBtn:$("afterBtn"),rematchBtn:$("rematchBtn"),leaveBtn:$("leaveBtn"),
+  turnbar:$("turnbar"),oppName:$("oppName"),hpTaishi:$("hpTaishi"),hpOpp:$("hpOpp"),
+  hpBarTaishi:$("hpBarTaishi"),hpBarOpp:$("hpBarOpp")};
+
+let sel=CHARS[0];
+let phase="entry";        // entry / meeting / battle / finished / after / ended
+let turn="action";        // action（大志の行動待ち）/ dice（大志のダイス待ち）/ gravure（相手の番）
+let hpT=TAISHI_MAX, hpO=50, winner=null, afterRounds=0, busy=false;
+let logLines=[];          // {who,text} DeepSeek履歴用
+let styleCache={};
+
+/* ---------- 入室画面 ---------- */
+CHARS.forEach((c,i)=>{
+  const tr=document.createElement("tr");
+  if(i===0)tr.className="selected";
+  tr.innerHTML="<td>"+c.name+"</td><td class='hp-cell'>HP "+c.hp+"</td>";
+  tr.onclick=()=>{sel=c;[...el.charRows.children].forEach(r=>r.classList.remove("selected"));tr.classList.add("selected");};
+  el.charRows.appendChild(tr);
+});
+el.enterBtn.onclick=enterRoom;
+
+function enterRoom(){
+  phase="meeting";turn="action";winner=null;afterRounds=0;
+  hpT=TAISHI_MAX;hpO=sel.hp;logLines=[];
+  el.entry.classList.add("hidden");el.room.classList.remove("hidden");
+  el.log.innerHTML="";el.oppName.textContent=sel.name;
+  el.startBtn.classList.remove("hidden");
+  el.afterBtn.classList.add("hidden");el.rematchBtn.classList.add("hidden");
+  updateHp();setTurnbar();
+  sys("神田大志さんが入室しました");
+  sys(sel.name+"さんが入室しました");
+  sys("現在、入室者は2人です。まずは打ち合わせをどうぞ。「試合開始」でゴングが鳴ります。");
+  setTimeout(()=>say("gravure",greeting()),500);
+  el.msg.focus();
+}
+function greeting(){
+  if(sel.id==="wacchi")return "こんばんは、先輩。今日もよろしくお願いしますね。衣装とか、決めちゃいますか？それとも、もう始めちゃいます？";
+  if(sel.id==="aizawa")return "こんばんは、大志さん。また私とやるんですね。今日こそ、きっちり搾り取ってあげますから。打ち合わせ、しますか？";
+  if(sel.id==="harumi")return "こんばんは、大志さん。逃げ場はありませんよ。今日はどう攻めてくるつもりですか？打ち合わせからどうぞ。";
+  return "こんばんは、大志さん。"+sel.name+"です。今日はどんなバトルにしましょうか。打ち合わせからどうぞ。";
+}
+
+/* ---------- ログ表示 ---------- */
+function now(){const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
+function addLine(cls,html){
+  const div=document.createElement("div");div.className="line "+cls;div.innerHTML=html;
+  el.log.appendChild(div);el.log.scrollTop=el.log.scrollHeight;return div;
+}
+function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function say(who,text){
+  const name=who==="taishi"?"神田大志":sel.name;
+  addLine(who,"<span class='who'>"+esc(name)+"</span> &gt; "+esc(text).replace(/\n/g,"<br>")+"<span class='time'>"+now()+"</span>");
+  logLines.push({who:name,text});
+}
+function sys(text){addLine("system",esc(text));logLines.push({who:"システム",text});}
+function diceLine(name,notation,rolls,total,crit){
+  addLine("dice"+(crit?" crit":""),"🎲 "+esc(name)+"さんのダイス："+notation+" = "+rolls.join(" + ")+(rolls.length>1?" = "+total:"")+(crit?"　クリティカル！！":""));
+  logLines.push({who:"ダイス",text:name+" "+notation+"="+total+(crit?"(クリティカル)":"")});
+}
+function updateHp(){
+  el.hpTaishi.textContent="HP "+hpT+"/"+TAISHI_MAX;
+  el.hpOpp.textContent="HP "+hpO+"/"+sel.hp;
+  el.hpBarTaishi.style.width=Math.max(0,Math.min(100,hpT/TAISHI_MAX*100))+"%";
+  el.hpBarOpp.style.width=Math.max(0,Math.min(100,hpO/sel.hp*100))+"%";
+}
+function setTurnbar(){
+  let t="";
+  if(phase==="meeting")t="【打ち合わせ中】自由に会話できます。「試合開始」でゴング";
+  else if(phase==="battle"||phase==="after"){
+    const pre=phase==="after"?"【アフターバトル】":"";
+    if(turn==="action")t=pre+"大志さんの番：行動・セリフを入力してください";
+    else if(turn==="dice")t=pre+"大志さんの番：「1d6」と入力してサイコロを振ってください";
+    else t=pre+sel.name+"さんの番…";
+  }
+  else if(phase==="finished")t="試合終了。「アフターバトル続行」か「再戦する」を選んでください";
+  else if(phase==="ended")t="アフターバトル終了。「再戦する」か「退室する」を選んでください";
+  el.turnbar.textContent=t;
+}
+
+/* ---------- ダイス ---------- */
+function parseDice(text){
+  const t=text.normalize("NFKC").trim().toLowerCase();
+  const m=t.match(/^(\d{1,2})d(\d{1,3})$/);
+  if(!m)return null;
+  const n=Math.min(10,parseInt(m[1],10)),sides=Math.min(100,parseInt(m[2],10));
+  if(n<1||sides<2)return null;
+  const rolls=Array.from({length:n},()=>1+Math.floor(Math.random()*sides));
+  return {notation:n+"d"+sides,rolls,total:rolls.reduce((a,b)=>a+b,0),
+          crit:n===1&&rolls[0]===sides&&sides>=6};
+}
+
+/* ---------- DeepSeek ---------- */
+async function loadStyle(){
+  if(styleCache[sel.id]!==undefined)return styleCache[sel.id];
+  let out="";
+  for(const path of ["./battle-style.txt","./"+sel.id+".txt"]){
+    try{const r=await fetch(path,{cache:"no-store"});
+      if(r.ok){const t=await r.text();out+=t.slice(0,3500)+"\n\n";}}catch(_){}
+  }
+  styleCache[sel.id]=out;return out;
+}
+const FALLBACK_MEETING=[
+  "なるほど、そういう感じですね。衣装はどうしますか？それとも、もう始めちゃいますか？",
+  "ふふ、大志さんの好みは研究済みですから。場所はリングでいいですか？",
+  "了解です。決着後のアフターバトルも、しっかりやりますね。準備できたら「試合開始」って言ってください。"
+];
+const FALLBACK_BATTLE=[
+  "『爆乳パイズリ！』ほらほら、大志さん…♡　まだまだ耐えられますよね？♡",
+  "『高速手コキ！』んっ…♡　大志さんの弱いところ、全部知ってますから♡",
+  "『バキュームフェラ！』じゅるるっ…♡　もう限界近いんじゃないですか？♡",
+  "『素股グラインド！』くぅん…♡　私も感じちゃってますけど、負けませんからね♡"
+];
+const FALLBACK_AFTER=[
+  "まだ終わりませんよ…♡　決着がついても、搾り取るまで離しませんから♡",
+  "んぁっ…♡　もう出ないはずなのに、まだ反応してますね、大志さん♡"
+];
+let fbIdx=0;
+async function gravureReply(kind,context){
+  const fallback=kind==="meeting"?FALLBACK_MEETING[fbIdx++%FALLBACK_MEETING.length]
+    :kind==="after"?FALLBACK_AFTER[fbIdx++%FALLBACK_AFTER.length]
+    :FALLBACK_BATTLE[fbIdx++%FALLBACK_BATTLE.length];
+  try{
+    const style=await loadStyle();
+    const recent=logLines.slice(-14).map(m=>({role:m.who==="神田大志"?"user":"assistant",content:m.who+"> "+m.text}));
+    const base="あなたはグラビアアイドル「"+sel.name+"」のファンの女性で、本人ではありません。"+sel.name+"という名前で2ショットチャットに入室し、神田大志とイかせあいセックスバトルをしています。大志のことは「"+sel.call+"」と呼びます。返事はチャットの投稿1件分だけ、名前や「>」は付けず本文のみ、1〜3行で書いてください。";
+    let instruction="";
+    if(kind==="meeting")instruction="今は試合前の打ち合わせ【PL会話】です。普通の丁寧なテンションで、衣装・場所・ルール・決着後の続きなどを事務的かつエロく話し、質問を返してください。喘いだりHP表記を付けたりしないでください。";
+    else if(kind==="after")instruction="決着後のアフターバトル中です。勝者は"+(winner==="taishi"?"大志":"あなた")+"で確定しています。勝者はさらに貪欲に攻め、敗者は抵抗しながら感じてください。技名は『パイズリ！』のように強調し、喘ぎと擬音を入れてください。現在のHPは大志"+hpT+"、あなた"+hpO+"（マイナスはオーバーキル）です。";
+    else instruction="試合中です。大志の直前の行動とダイス結果を受けて、反撃の行動・セリフを書いてください。技名は『パイズリ！』『高速手コキ！』『喉奥フェラ！』『バキュームフェラ！』のように強調し、大志のプライドを煽り、弱点を突いてください。喘ぎと擬音を入れ、HPが低いほど余裕をなくしてください。現在のHPは大志"+hpT+"/"+TAISHI_MAX+"、あなた"+hpO+"/"+sel.hp+"です。"+(context||"");
+    const r=await fetch("/api/deepseek",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({character:sel.id,
+        prompt:[base,instruction,"--- 参考ログ・文体 ---",style,"--- ここまで ---"].join("\n"),
+        history:recent,historicalMemory:[],image:""})});
+    if(!r.ok)throw new Error("api "+r.status);
+    const d=await r.json();
+    const txt=(d.reply||"").trim().replace(new RegExp("^"+sel.name+"\\s*>\\s*"),"");
+    return txt||fallback;
+  }catch(_){return fallback;}
+}
+
+/* ---------- 試合の流れ ---------- */
+function startBattle(){
+  phase="battle";turn="action";winner=null;afterRounds=0;
+  hpT=TAISHI_MAX;hpO=sel.hp;updateHp();
+  el.startBtn.classList.add("hidden");
+  el.afterBtn.classList.add("hidden");el.rematchBtn.classList.add("hidden");
+  addLine("gong","🔔 カーン！ 試合開始！ 神田大志（HP"+hpT+"） vs "+sel.name+"（HP"+hpO+"） 🔔");
+  sys("ルール：行動・セリフのあと「1d6」でダイス。出目が相手へのダメージ。出目6はクリティカルで+3。先にHP0になった方が負けです。");
+  setTurnbar();
+}
+function applyDamage(target,dice){
+  const dmg=dice.total+(dice.crit?3:0);
+  if(target==="opp"){hpO-=dmg;sys(sel.name+"に"+dmg+"ダメージ！（残りHP "+hpO+"）");}
+  else{hpT-=dmg;sys("神田大志に"+dmg+"ダメージ！（残りHP "+hpT+"）");}
+  updateHp();return dmg;
+}
+function checkKo(){
+  if(phase==="after")return false;
+  if(hpO<=0||hpT<=0){
+    winner=hpT<=0&&hpO>0?"gravure":(hpO<=0&&hpT>0?"taishi":(hpT<hpO?"gravure":"taishi"));
+    phase="finished";
+    if(winner==="gravure"){
+      addLine("result","💦 神田大志、絶頂！ どびゅるるるるっ！♡どっびゅ！♡ぶびゅるるる！♡<br>勝者："+sel.name+"！");
+    }else{
+      addLine("result","💗 "+sel.name+"、絶頂して崩れ落ちた！♡<br>勝者：神田大志！");
+    }
+    sys("決着がつきました。このままアフターバトルを続けますか？");
+    el.afterBtn.classList.remove("hidden");el.rematchBtn.classList.remove("hidden");
+    setTurnbar();return true;
+  }
+  return false;
+}
+async function gravureTurn(context){
+  turn="gravure";setTurnbar();busy=true;
+  const kind=phase==="after"?"after":"battle";
+  const text=await gravureReply(kind,context);
+  say("gravure",text);
+  await new Promise(r=>setTimeout(r,700));
+  const dice=parseDice("1d6");
+  diceLine(sel.name,dice.notation,dice.rolls,dice.total,dice.crit);
+  applyDamage("taishi",dice);
+  busy=false;
+  if(checkKo())return;
+  if(phase==="after"){
+    afterRounds++;
+    if(afterRounds>=6){endAfter();return;}
+  }
+  turn="action";setTurnbar();el.msg.focus();
+}
+function endAfter(){
+  phase="ended";
+  addLine("result","♡ アフターバトル終了 ♡<br>最終HP　神田大志 "+hpT+" ／ "+sel.name+" "+hpO+"<br>勝者："+(winner==="taishi"?"神田大志":sel.name)+"（確定）");
+  el.afterBtn.classList.add("hidden");el.rematchBtn.classList.remove("hidden");
+  setTurnbar();
+}
+
+async function handleSend(raw){
+  const text=(raw!==undefined?raw:el.msg.value).trim();
+  if(!text||busy)return;
+  el.msg.value="";
+  const dice=parseDice(text);
+
+  if(phase==="meeting"){
+    if(dice){diceLine("神田大志",dice.notation,dice.rolls,dice.total,dice.crit);return;}
+    say("taishi",text);
+    if(text.includes("試合開始")){startBattle();return;}
+    busy=true;
+    const reply=await gravureReply("meeting","");
+    busy=false;say("gravure",reply);return;
+  }
+
+  if(phase==="battle"||phase==="after"){
+    if(turn==="gravure")return;
+    if(dice){
+      diceLine("神田大志",dice.notation,dice.rolls,dice.total,dice.crit);
+      applyDamage("opp",dice);
+      if(checkKo())return;
+      await gravureTurn("大志のダイスは"+dice.total+(dice.crit?"（クリティカル）":"")+"でした。");
+      return;
+    }
+    say("taishi",text);
+    if(turn==="action"){turn="dice";setTurnbar();}
+    else sys("次はダイスです。「1d6」と入力するか、🎲ボタンを押してください。");
+    return;
+  }
+
+  if(phase==="finished"||phase==="ended"){
+    if(dice){diceLine("神田大志",dice.notation,dice.rolls,dice.total,dice.crit);return;}
+    say("taishi",text);
+    sys("「アフターバトル続行」か「再戦する」ボタンを押してください。");
+  }
+}
+el.sendBtn.onclick=()=>handleSend();
+el.diceBtn.onclick=()=>handleSend("1d6");
+el.msg.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)handleSend();});
+el.startBtn.onclick=()=>{if(phase==="meeting"){say("taishi","試合開始");startBattle();}};
+el.afterBtn.onclick=()=>{
+  if(phase!=="finished")return;
+  phase="after";turn="action";afterRounds=0;
+  el.afterBtn.classList.add("hidden");
+  addLine("gong","♡ アフターバトル開始！ 勝者は確定、HPはマイナスまで削れます（6ターン） ♡");
+  setTurnbar();el.msg.focus();
+};
+el.rematchBtn.onclick=()=>{
+  sys("再戦します。HPを回復しました。");
+  startBattle();el.msg.focus();
+};
+el.leaveBtn.onclick=()=>{
+  sys("神田大志さんが退室しました");
+  sys(sel.name+"さんが退室しました");
+  phase="entry";
+  setTimeout(()=>{el.room.classList.add("hidden");el.entry.classList.remove("hidden");},600);
+};
+</script>
+</body>
+</html>
