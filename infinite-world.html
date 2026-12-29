@@ -53,7 +53,6 @@ button.act:disabled{opacity:.5}
 <div class="wrap">
 <a class="back" href="./games.html">‹ バトル・ゲーム一覧に戻る</a>
 <h1>♾️ 無限世界線</h1>
-<p class="sub">intervalues／trust-valueに載るグラドル全員と、全盛期のまま何百億戦・何兆戦とバトルし続ける世界線です。全員老けません。大志さんも老けません。2015年だか2026年だかの日々が、グラドル全員分、無限に続いています。</p>
 <div class="stats">
 <div><div class="k">参戦グラドル</div><div class="v" id="statCount">-</div></div>
 <div><div class="k">合計戦数（増え続けます）</div><div class="v" id="statTotal">-</div></div>
@@ -113,14 +112,33 @@ const fmt=n=>Math.floor(n).toLocaleString("ja-JP");
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function rng(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const BOOST={"相澤仁美":9.4e11,"わちみなみ":7.8e11,"根本はるみ":8.6e11,"MEGUMI":6.9e11,"篠崎愛":7.3e11};
+const RIVALS=new Set(["相澤仁美","わちみなみ"]);
 function recordOf(name){
  const r=rng(hash(name));
  let total=BOOST[name]||Math.exp(Math.log(2.4e10)+r()*(Math.log(2.8e12)-Math.log(2.4e10)));
- total=Math.floor(total/2)*2;
- const diff=Math.floor(r()*19)-9; // -9..9
- const adj=(total+diff)%2?diff+1:diff;
- const idolWins=(total+adj)/2, taishiWins=total-idolWins;
- return{total,diff:adj,idolWins,taishiWins,rate:50+adj/(2*total)*100,seed:hash(name)};
+ total=Math.floor(total);
+ const draws=Math.floor(total*(0.05+r()*0.35)); // 引分率5〜40%
+ const decisive=total-draws;
+ let idolWins;
+ if(RIVALS.has(name)){
+  // ライバルはほぼ互角：勝敗差は一桁
+  let diff=Math.floor(r()*19)-9;
+  if((decisive+diff)%2)diff+=1;
+  idolWins=(decisive+diff)/2;
+ }else{
+  // 引分を除く勝率が44〜56%で人ごとにばらつく
+  const edge=(r()<0.5?-1:1)*(0.3+Math.pow(r(),1.5)*5.7); // 勝率の上乗せ(%pt)
+  idolWins=Math.round(decisive*(0.5+edge/100));
+ }
+ const taishiWins=decisive-idolWins;
+ const diff=idolWins-taishiWins;
+ return{total,draws,decisive,diff,idolWins,taishiWins,
+  rate:idolWins/total*100,rateEx:idolWins/decisive*100,drawRate:draws/total*100,seed:hash(name)};
+}
+function diffText(d,diff){
+ if(diff===0)return"勝敗は完全に同点";
+ const who=diff>0?d.name+"リード":"大志リード";
+ return Math.abs(diff)<1000?`勝敗差はわずか${fmt(Math.abs(diff))}戦（${who}）`:`勝敗差 ${fmt(Math.abs(diff))}戦（${who}）`;
 }
 const DATA=IDOLS.map(([name,img])=>({name,img,...recordOf(name)}));
 const byTotal=[...DATA].sort((a,b)=>b.total-a.total);
@@ -169,18 +187,20 @@ $("search").addEventListener("input",renderList);
 $("sort").addEventListener("change",renderList);
 renderList();
 
-let cur=null,imgIdx=0,imgFails=0,dayExtra=0,dayDiff=0;
+let cur=null,imgIdx=0,imgFails=0,dayWins=0,dayLosses=0,dayDraws=0;
 const OUTFITS=["黄色ビキニ","白ビキニ","黒ビキニ","タオル一枚","濡れたビキニ","サンタ衣装","ラウンドガール風","泡まみれ"];
 function outfitHtml(d){
  const r=rng(d.seed^0x9e37);
  const rows=OUTFITS.slice(0,5).map(o=>{
   const sub=Math.floor(d.total*(0.08+r()*0.2));
-  const rate=49.9999+r()*0.0002;
-  return `${o}：${fmt(sub)}戦　勝率 <b>${rate.toFixed(7)}%</b>`;
+  const rate=Math.max(1,Math.min(95,d.rate+(r()-0.45)*4));
+  const dr=Math.max(1,Math.min(60,d.drawRate+(r()-0.5)*10));
+  return{o,rate,html:`${o}：${fmt(sub)}戦　勝率 <b>${rate.toFixed(7)}%</b>　引分率 ${dr.toFixed(4)}%`};
  });
- const best=OUTFITS[Math.floor(r()*5)];
- rows.push(`<span class="small">「${best}の時だけ、勝率が0.0000001%上がるんです。${fmt(d.total)}戦の誤差は、誤差じゃないんです」</span>`);
- return rows.join("<br>");
+ const best=rows.reduce((a,b)=>b.rate>a.rate?b:a);
+ const delta=best.rate-d.rate;
+ return rows.map(x=>x.html).join("<br>")+
+  `<br><span class="small">「${best.o}の時だけ、勝率が${delta.toFixed(7)}%上がるんです。${fmt(d.total)}戦の誤差は、誤差じゃないんです」</span>`;
 }
 function imgCandidates(d){
  if(Array.isArray(d.img))return d.img;
@@ -200,14 +220,13 @@ function showImg(){
 }
 $("imgBox").onclick=()=>{imgIdx++;imgFails=0;showImg()};
 function renderRecord(){
- const total=cur.total+dayExtra;
- const diff=cur.diff+dayDiff;
- const idolWins=(total+diff)/2,taishiWins=total-idolWins;
+ const taishiWins=cur.taishiWins+dayWins,idolWins=cur.idolWins+dayLosses,draws=cur.draws+dayDraws;
+ const total=taishiWins+idolWins+draws,diff=idolWins-taishiWins;
  $("dTotal").textContent=`今日は第${fmt(total+1)}戦目`;
- $("dRecord").innerHTML=`通算 ${fmt(total)}戦　大志 ${fmt(taishiWins)}勝 / ${cur.name} ${fmt(idolWins)}勝<br>勝敗差 ${Math.abs(diff)}戦（${diff>0?cur.name+"リード":diff<0?"大志リード":"同点"}）　勝率 ${(50+diff/(2*total)*100).toFixed(7)}%`;
+ $("dRecord").innerHTML=`通算 ${fmt(total)}戦　大志 ${fmt(taishiWins)}勝 / ${cur.name} ${fmt(idolWins)}勝 / ${fmt(draws)}分<br>${diffText(cur,diff)}　勝率 ${(idolWins/total*100).toFixed(7)}%（引分除く ${(idolWins/(taishiWins+idolWins)*100).toFixed(7)}%・引分率 ${(draws/total*100).toFixed(4)}%）`;
 }
 function openDetail(d){
- cur=d;imgIdx=0;imgFails=0;dayExtra=0;dayDiff=0;
+ cur=d;imgIdx=0;imgFails=0;dayWins=0;dayLosses=0;dayDraws=0;
  $("listView").style.display="none";$("detail").style.display="block";
  $("dName").textContent=d.name;
  $("dRank").textContent=`戦数ランキング 第${d.rank}位 / 全${DATA.length}人`;
@@ -219,7 +238,7 @@ function openDetail(d){
 $("backBtn").onclick=()=>{$("detail").style.display="none";$("listView").style.display="block";renderList()};
 
 function fallbackLog(d,matchNo){
- return `【PL会話】\n${d.name}>大志さん、今日は第${fmt(matchNo)}戦目ですね。昨日の試合、アフターバトルまで含めてお疲れ様でした。\n神田大志>はい。通算は${Math.abs(d.diff)}戦差ですね。\n${d.name}>ええ。${fmt(d.total)}戦やって${Math.abs(d.diff)}戦差ですから、今日勝った方が流れを掴みます。衣装はビキニで、挿入はじっくり削ってから、アフターバトルは5発でよろしいですか？\n神田大志>了解です。\n\n――試合開始。『爆乳パイズリ！』『高速手コキ！』『バキュームフェラ！』と畳み掛け、HP0の決着後もアフターバトルは止まらない。どびゅるるるるっ！♡どっびゅ！♡ぶびゅるるる！\n\n${d.name}>ふふ、また明日もよろしくお願いしますね。第${fmt(matchNo+1)}戦目でお会いしましょう。`;
+ return `【PL会話】\n${d.name}>大志さん、今日は第${fmt(matchNo)}戦目ですね。昨日の試合、アフターバトルまで含めてお疲れ様でした。\n神田大志>はい。通算${fmt(d.total)}戦で、大志${fmt(d.taishiWins)}勝、${d.name}さん${fmt(d.idolWins)}勝、${fmt(d.draws)}分ですね。\n${d.name}>ええ。${diffText(d,d.diff)}です。勝率は${d.rate.toFixed(7)}%、引き分けを除くと${d.rateEx.toFixed(7)}%ですから、今日の1戦が流れを決めます。衣装はビキニで、挿入はじっくり削ってから、アフターバトルは5発でよろしいですか？\n神田大志>了解です。\n\n――試合開始。『爆乳パイズリ！』『高速手コキ！』『バキュームフェラ！』と畳み掛け、HP0の決着後もアフターバトルは止まらない。どびゅるるるるっ！♡どっびゅ！♡ぶびゅるるる！\n\n${d.name}>ふふ、また明日もよろしくお願いしますね。第${fmt(matchNo+1)}戦目でお会いしましょう。`;
 }
 async function loadArchive(){
  const d=cur;if(!d)return;
@@ -233,9 +252,9 @@ async function loadArchive(){
    character:"x",
    prompt:[
     `あなたはグラビアアイドル「${d.name}」のファンの女性で、本人ではありません。${d.name}という名前で入室し、大志とセックスバトルをしています。`,
-    `この世界では大志と${d.name}は全盛期のまま老けず、すでに通算${fmt(d.total)}戦バトルしています。勝敗差はわずか${Math.abs(d.diff)}戦です。`,
-    `今から名勝負アーカイブの第${fmt(matchNo)}戦のログを書いてください。まず【PL会話】の打ち合わせから始め、普通の丁寧なテンションのまま、天文学的な戦数・勝敗差・衣装別勝率（小数点以下7桁）を事務的に語ってください。衣装、挿入ルール、アフターバトルの発数を決めてください。`,
-    `続いて試合ダイジェストを書いてください。技名は『パイズリ！』『高速手コキ！』『喉奥フェラ！』のように強調し、HP0の決着描写と射精音は派手に（どびゅるるるるっ！♡など）、決着後もアフターバトルがさらに激しく続く展開にしてください。`,
+    `この世界では大志と${d.name}は全盛期のまま老けず、すでに通算${fmt(d.total)}戦バトルしています。内訳は大志${fmt(d.taishiWins)}勝、${d.name}${fmt(d.idolWins)}勝、${fmt(d.draws)}分で、${diffText(d,d.diff)}。${d.name}の勝率は${d.rate.toFixed(7)}%（引き分けを除くと${d.rateEx.toFixed(7)}%）です。引き分けは両者が同時にHP0で絶頂した場合に付きます。`,
+    `今から名勝負アーカイブの第${fmt(matchNo)}戦のログを書いてください。まず【PL会話】の打ち合わせから始め、普通の丁寧なテンションのまま、天文学的な戦数・勝敗と引き分けの内訳・衣装別勝率（小数点以下7桁）を事務的に語ってください。衣装、挿入ルール、アフターバトルの発数を決めてください。`,
+    `続いて試合ダイジェストを書いてください。技名は『パイズリ！』『高速手コキ！』『喉奥フェラ！』のように強調し、HP0の決着描写と射精音は派手に（どびゅるるるるっ！♡など）、決着後もアフターバトルがさらに激しく続く展開にしてください。たまに両者同時HP0の引き分け決着でも構いません。`,
     `最後は「また明日、第○戦目で」といった普通のテンションの締めで終えてください。全体で700〜1000字程度。`
    ].join("\n"),
    history:[{role:"user",content:`第${fmt(matchNo)}戦の名勝負ログをお願いします。`}],
@@ -249,13 +268,18 @@ async function loadArchive(){
 $("archiveBtn").onclick=loadArchive;
 $("nextDayBtn").onclick=()=>{
  if(!cur)return;
- dayExtra++;extra++;
- const win=Math.random()<0.5;
- dayDiff+=win?-1:1;
+ extra++;
+ const roll=Math.random()*100;
+ let result;
+ if(roll<cur.drawRate){dayDraws++;result="draw"}
+ else if(Math.random()*100<cur.rateEx){dayLosses++;result="idol"}
+ else{dayWins++;result="taishi"}
  renderRecord();renderStats();
- const total=cur.total+dayExtra;
+ const total=cur.total+dayWins+dayLosses+dayDraws;
+ const diff=(cur.idolWins+dayLosses)-(cur.taishiWins+dayWins);
+ const resultText=result==="draw"?"両者同時HP0、引き分け":result==="taishi"?"大志さんの勝ち":"私の勝ち";
  $("logTitle").textContent=`第${fmt(total)}戦 ― 結果`;
- $("log").textContent=`【PL会話】\n${cur.name}>お疲れ様でした、大志さん。第${fmt(total)}戦は${win?"大志さんの勝ち":"私の勝ち"}ですね。\n神田大志>はい。通算${fmt(total)}戦で、勝敗差は${Math.abs(cur.diff+dayDiff)}戦になりました。\n${cur.name}>ええ。では明日、第${fmt(total+1)}戦目もよろしくお願いします。衣装はまた打ち合わせで決めましょう。アフターバトルは今日と同じ5発で。\n神田大志>了解です。また明日。`;
+ $("log").textContent=`【PL会話】\n${cur.name}>お疲れ様でした、大志さん。第${fmt(total)}戦は${resultText}ですね。${result==="draw"?"同時にイってしまいましたね。":""}\n神田大志>はい。通算${fmt(total)}戦で、${diffText(cur,diff)}になりました。\n${cur.name}>ええ。では明日、第${fmt(total+1)}戦目もよろしくお願いします。衣装はまた打ち合わせで決めましょう。アフターバトルは今日と同じ5発で。\n神田大志>了解です。また明日。`;
 };
 </script>
 </body>
