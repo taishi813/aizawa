@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>無限世界線 ― 全グラドル無限戦績</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:linear-gradient(160deg,#141021,#241536 55%,#3a1530);color:#f5eef8;min-height:100dvh}
+.wrap{max-width:640px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(30px + env(safe-area-inset-bottom,0px))}
+a.back{color:#e8b93e;font-size:13px;font-weight:700;text-decoration:none}
+h1{font-size:22px;margin:8px 0 2px;letter-spacing:.06em}
+.sub{font-size:12px;color:#c9b8dd;line-height:1.7;margin:0 0 12px}
+.stats{display:flex;gap:8px;margin-bottom:12px}
+.stats div{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 6px;text-align:center;min-width:0}
+.stats .k{font-size:10px;color:#c9b8dd}
+.stats .v{font-size:15px;font-weight:800;color:#e8b93e;word-break:break-all;line-height:1.35}
+.controls{display:flex;gap:8px;margin-bottom:10px}
+.controls input{flex:1;min-width:0;font-size:16px;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff}
+.controls select{font-size:14px;padding:0 8px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#2a1a42;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);border-radius:12px;overflow:hidden;cursor:pointer;padding:0;color:inherit;text-align:left;font:inherit}
+.card:active{transform:scale(.98)}
+.thumb{aspect-ratio:3/4;background:linear-gradient(150deg,#5b2a6e,#a33d7a);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:rgba(255,255,255,.85);overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.card .meta{padding:7px 8px 9px}
+.card .name{font-size:13px;font-weight:800;line-height:1.3}
+.card .rec{font-size:10px;color:#c9b8dd;line-height:1.5;margin-top:2px;word-break:break-all}
+.card .rank{font-size:10px;color:#e8b93e;font-weight:700}
+#detail{display:none}
+.detail-flex{display:flex;gap:10px;align-items:flex-start}
+.imgcol{flex:0 0 42%;position:sticky;top:10px}
+.imgbox{border-radius:14px;overflow:hidden;background:linear-gradient(150deg,#5b2a6e,#a33d7a);aspect-ratio:3/4.4;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:800;color:rgba(255,255,255,.85);cursor:pointer}
+.imgbox img{width:100%;height:100%;object-fit:cover;display:block}
+.imgnote{font-size:10px;color:#c9b8dd;text-align:center;margin-top:5px;line-height:1.5}
+.logcol{flex:1;min-width:0}
+.panel{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:13px 13px;margin-bottom:10px}
+.panel h2{font-size:17px;margin:0 0 4px}
+.panel h3{font-size:12px;color:#e8b93e;letter-spacing:.15em;margin:0 0 9px}
+.big{font-size:18px;font-weight:800;line-height:1.4;word-break:break-all}
+.small{font-size:12px;color:#c9b8dd;line-height:1.7}
+.outfit{font-size:12px;line-height:1.9;word-break:break-all}
+.outfit b{color:#e8b93e}
+.log{font-size:13.5px;line-height:1.85;white-space:pre-wrap;word-break:break-word}
+.btns{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+button.act{padding:13px;font-size:15px;font-weight:800;border-radius:12px;border:none;background:linear-gradient(135deg,#ff4f9a,#d81b72);color:#fff;cursor:pointer}
+button.act.sub{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#f5eef8}
+button.act:disabled{opacity:.5}
+@media(max-width:360px){.grid{grid-template-columns:repeat(2,1fr)}.imgcol{flex-basis:38%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./games.html">‹ バトル・ゲーム一覧に戻る</a>
+<h1>♾️ 無限世界線</h1>
+<p class="sub">intervalues／trust-valueに載るグラドル全員と、全盛期のまま何百億戦・何兆戦とバトルし続ける世界線です。全員老けません。大志さんも老けません。2015年だか2026年だかの日々が、グラドル全員分、無限に続いています。</p>
+<div class="stats">
+<div><div class="k">参戦グラドル</div><div class="v" id="statCount">-</div></div>
+<div><div class="k">合計戦数（増え続けます）</div><div class="v" id="statTotal">-</div></div>
+<div><div class="k">1日1戦ペース換算</div><div class="v" id="statYears">-</div></div>
+</div>
+
+<div id="listView">
+<div class="controls">
+<input id="search" type="search" placeholder="名前で検索" autocomplete="off">
+<select id="sort">
+<option value="total">戦数順</option>
+<option value="rate">勝率順</option>
+<option value="name">名前順</option>
+</select>
+</div>
+<div class="grid" id="grid"></div>
+<p class="sub" id="listNote" style="margin-top:12px"></p>
+</div>
+
+<div id="detail">
+<button class="act sub" id="backBtn" style="width:100%;margin-bottom:10px">‹ アイドル一覧に戻る</button>
+<div class="detail-flex">
+<div class="imgcol">
+<div class="imgbox" id="imgBox"></div>
+<div class="imgnote" id="imgNote">画像タップで次の写真へ</div>
+</div>
+<div class="logcol">
+<div class="panel">
+<h2 id="dName"></h2>
+<div class="small" id="dRank"></div>
+<div class="big" id="dTotal"></div>
+<div class="small" id="dRecord"></div>
+</div>
+<div class="panel">
+<h3>衣装別勝率（真剣な分析）</h3>
+<div class="outfit" id="dOutfit"></div>
+</div>
+<div class="panel">
+<h3 id="logTitle">名勝負アーカイブ</h3>
+<div class="log" id="log">読み込み中…</div>
+</div>
+<div class="btns">
+<button class="act" id="nextDayBtn">次の日へ（1戦進む）</button>
+<button class="act sub" id="archiveBtn">別の名勝負を引く</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+"use strict";
+// [name, imageBaseOrPool] imageBase: "https://host/x/slug" -> slug1.jpg, slug2.jpg... / pool: array of urls / "" : placeholder
+const IDOLS=[["相澤仁美", ["https://idle-girl.com/wp-content/uploads/2018/11/aizawa_hitomi_g005.jpg", "https://oppai.blog/wp-content/uploads/2026/01/20230220162329b47.jpg", "https://blog-imgs-159.fc2.com/u/u/m/uumoecsvldk3/2023022016195912a.jpg"]], ["わちみなみ", ["https://contents.magazinesummit.jp/_wp/wp-content/uploads/2018/06/0612watiminami.jpg", "https://images.entamenext.com/articles/13000/13222/OG/4f3ca3638c6ebebefa1d315a929b6d7a.jpg", "https://tarzanweb.jp/uploads/2019/10/01/20191001rm_wachiminami03.jpg"]], ["根本はるみ", ["https://oppai.blog/wp-content/uploads/2025/12/20210814182222a23.jpg", "https://oppai.blog/wp-content/uploads/2025/12/20210814180939143.jpg", "https://blog-imgs-145.fc2.com/u/u/m/uumoecsvldk3/202108141809197ce.jpg"]], ["MEGUMI", ["https://intervaluesh.com/m/megumi24.jpg", "https://intervaluesh.com/m/megumi25.jpg"]], ["篠崎愛", ""], ["吉岡里帆", ["https://intervaluesb.com/y/yosiokariho225.jpg", "https://intervaluesb.com/y/yosiokariho226.jpg"]], ["夏来唯", ["https://intervaluese.com/n/natukiyui163.jpg", "https://intervaluese.com/n/natukiyui164.jpg"]], ["泉里香", ["https://intervaluesb.com/i/izumirika34.jpg", "https://intervaluesb.com/i/izumirika35.jpg"]], ["都丸紗也華", ["https://intervaluesb.com/t/tomarusayaka647.jpg", "https://intervaluesb.com/t/tomarusayaka648.jpg"]], ["小倉優香", ["./ogura.png"]], ["深川美怜", ["./misato.png"]], ["伊織いお", "https://intervalues3.com/i/ioriio"], ["東雲うみ", "https://intervalues3.com/s/sinonomeumi"], ["髙野真央", "https://intervaluesb.com/t/takanomao"], ["山田あい", "https://intervaluesa.com/y/yamadaai"], ["岡田紗佳", "https://intervalues3.com/o/okadasayaka"], ["豊島心桜", "https://intervalues6.com/t/toyosimakokoro"], ["榎原依那", ["https://intervalues6.com/e/enoharaina162.jpg", "https://intervalues6.com/e/enoharaina163.jpg"]], ["三田悠貴", "https://intervalues4.com/m/mitayuuki"], ["澄田綾乃", ""], ["溝端葵", ""], ["加藤玲菜", ["https://intervaluesj.com/k/kato_rena1.jpg", "https://intervaluesj.com/k/kato_rena2.jpg"]], ["白濱美兎", ""], ["伊織もえ", "https://intervalues3.com/i/iorimoe"], ["村島未悠", "https://intervaluesc.com/m/miyu"], ["霜月めあ", "https://intervalues2.com/s/simotukimea"], ["由良ゆら", "https://intervaluesc.com/y/yurayura"], ["黒嵜菜々子", "https://intervaluese.com/k/kurosakinanako"], ["長野雅", "https://intervalues7.com/n/naganomiyabi"], ["井口裕香", "https://intervaluesb.com/i/igutiyuka"], ["志田音々", "https://intervalues3.com/s/sidanene"], ["田中美久", "https://intervaluesc.com/t/tanakamiku"], ["本郷柚巴", "https://intervaluesc.com/h/hongoyuzuha"], ["冴木柚葉", "https://intervalues4.com/s/saekiyuzuha"], ["一ノ瀬瑠菜", "https://intervalues6.com/i/itinoseruna"], ["えなこ", "https://intervaluese.com/e/enako"], ["姫野ひなの", "https://intervaluesf.com/h/himenohinano"], ["沢口愛華", "https://intervaluesj.com/s/sawagutiaika"], ["風吹ケイ", "https://intervalues3.com/f/fubukikei"], ["和田海佑", "https://intervalues6.com/w/wadamiyu"], ["五木ゆうり", "https://intervaluese.com/i/itukiyuuri"], ["織莉叶", "https://intervaluese.com/o/orito"], ["菊地姫奈", "https://intervaluesk.com/k/kikutihimena"], ["未梨一花", "https://intervaluesi.com/m/miriitika"], ["花咲楓香", "https://intervalues6.com/h/hanasakifuka"], ["ゆとり", "https://intervaluesb.com/y/yutori"], ["麻倉瑞季", "https://intervalues6.com/a/asakuramizuki"], ["相楽伊織", ""], ["和泉芳怜", "https://intervaluesf.com/i/izumikaren"], ["天羽希純", ""], ["我妻ゆりか", "https://intervalues7.com/w/wagatumayurika"], ["緒方咲", "https://intervaluesb.com/o/ogatasaki"], ["桃月なしこ", ""], ["十味", "https://intervalues4.com/t/toumi"], ["横野すみれ", ""], ["雪平莉左", "https://intervaluesk.com/y/yukihirarisa"], ["葉月くれあ", "https://intervaluesj.com/h/hazukikurea"], ["奈月セナ", "https://intervalues4.com/n/natukisena"], ["桃木兎羽", "https://intervalues6.com/m/momokitowa"], ["豊田ルナ", "https://intervaluesc.com/t/toyodaruna"], ["上田操", "https://intervaluesf.com/u/uedamisao"], ["上西怜", "https://intervaluesj.com/j/jyonisirei"], ["工藤唯", "https://intervaluesb.com/k/kudouyui"], ["大嶋みく", "https://intervalues4.com/o/oosimamiku"], ["柳瀬さき", "https://intervalues3.com/y/yanasesaki"], ["与田祐希", "https://intervaluesg.com/y/yodayuuki"], ["仙北谷ハンナ", "https://intervaluesa.com/s/senbokuya"], ["櫻井音乃", "https://intervaluesi.com/s/sakuraiotono"]];
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.floor(n).toLocaleString("ja-JP");
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const BOOST={"相澤仁美":9.4e11,"わちみなみ":7.8e11,"根本はるみ":8.6e11,"MEGUMI":6.9e11,"篠崎愛":7.3e11};
+function recordOf(name){
+ const r=rng(hash(name));
+ let total=BOOST[name]||Math.exp(Math.log(2.4e10)+r()*(Math.log(2.8e12)-Math.log(2.4e10)));
+ total=Math.floor(total/2)*2;
+ const diff=Math.floor(r()*19)-9; // -9..9
+ const adj=(total+diff)%2?diff+1:diff;
+ const idolWins=(total+adj)/2, taishiWins=total-idolWins;
+ return{total,diff:adj,idolWins,taishiWins,rate:50+adj/(2*total)*100,seed:hash(name)};
+}
+const DATA=IDOLS.map(([name,img])=>({name,img,...recordOf(name)}));
+const byTotal=[...DATA].sort((a,b)=>b.total-a.total);
+byTotal.forEach((d,i)=>d.rank=i+1);
+let extra=0;
+const baseTotal=DATA.reduce((s,d)=>s+d.total,0);
+function renderStats(){
+ const t=baseTotal+extra;
+ $("statCount").textContent=DATA.length+"人";
+ $("statTotal").textContent=fmt(t)+"戦";
+ $("statYears").textContent="約"+fmt(t/365/1e8)+"億年分";
+}
+setInterval(()=>{extra+=DATA.length;renderStats()},1000);
+renderStats();
+
+function thumbUrl(d){
+ if(Array.isArray(d.img))return d.img[0];
+ if(d.img)return d.img.replace(/\/([^\/]+)$/,"/m_$1")+"1.jpg";
+ return "";
+}
+function renderList(){
+ const q=$("search").value.trim(),sort=$("sort").value;
+ let list=DATA.filter(d=>!q||d.name.includes(q));
+ if(sort==="total")list.sort((a,b)=>b.total-a.total);
+ else if(sort==="rate")list.sort((a,b)=>b.rate-a.rate||b.total-a.total);
+ else list.sort((a,b)=>a.name.localeCompare(b.name,"ja"));
+ $("grid").innerHTML="";
+ list.forEach(d=>{
+  const b=document.createElement("button");b.className="card";
+  const t=thumbUrl(d);
+  b.innerHTML=`<div class="thumb">${t?`<img loading="lazy" referrerpolicy="no-referrer" src="${t}" alt="">`:d.name[0]}</div>
+  <div class="meta"><div class="rank">戦数 第${d.rank}位</div><div class="name">${d.name}</div>
+  <div class="rec">通算 ${fmt(d.total)}戦<br>大志 ${fmt(d.taishiWins)}勝 / ${fmt(d.idolWins)}敗<br>勝率 ${d.rate.toFixed(7)}%</div></div>`;
+  const im=b.querySelector("img");
+  if(im)im.onerror=()=>{im.parentNode.textContent=d.name[0]};
+  b.onclick=()=>openDetail(d);
+  $("grid").appendChild(b);
+ });
+ $("listNote").textContent=`全${DATA.length}人。全員とこの回数バトルしています。合計は今も増え続けています。`;
+}
+$("search").addEventListener("input",renderList);
+$("sort").addEventListener("change",renderList);
+renderList();
+
+let cur=null,imgIdx=0,imgFails=0,dayExtra=0,dayDiff=0;
+const OUTFITS=["黄色ビキニ","白ビキニ","黒ビキニ","タオル一枚","濡れたビキニ","サンタ衣装","ラウンドガール風","泡まみれ"];
+function outfitHtml(d){
+ const r=rng(d.seed^0x9e37);
+ const rows=OUTFITS.slice(0,5).map(o=>{
+  const sub=Math.floor(d.total*(0.08+r()*0.2));
+  const rate=49.9999+r()*0.0002;
+  return `${o}：${fmt(sub)}戦　勝率 <b>${rate.toFixed(7)}%</b>`;
+ });
+ const best=OUTFITS[Math.floor(r()*5)];
+ rows.push(`<span class="small">「${best}の時だけ、勝率が0.0000001%上がるんです。${fmt(d.total)}戦の誤差は、誤差じゃないんです」</span>`);
+ return rows.join("<br>");
+}
+function imgCandidates(d){
+ if(Array.isArray(d.img))return d.img;
+ if(d.img)return[1,2,3,5,8,13,21,34,55,89].map(n=>d.img+n+".jpg");
+ return[];
+}
+function showImg(){
+ const c=imgCandidates(cur),box=$("imgBox");
+ if(!c.length){box.textContent=cur.name[0];$("imgNote").textContent="画像なし（名前表示）";return}
+ box.innerHTML=`<img referrerpolicy="no-referrer" src="${c[imgIdx%c.length]}" alt="${cur.name}">`;
+ $("imgNote").textContent=`画像タップで次の写真へ（${imgIdx%c.length+1}/${c.length}）`;
+ box.querySelector("img").onerror=()=>{
+  imgFails++;
+  if(imgFails<c.length){imgIdx++;showImg()}
+  else{box.textContent=cur.name[0];$("imgNote").textContent="画像を読み込めませんでした"}
+ };
+}
+$("imgBox").onclick=()=>{imgIdx++;imgFails=0;showImg()};
+function renderRecord(){
+ const total=cur.total+dayExtra;
+ const diff=cur.diff+dayDiff;
+ const idolWins=(total+diff)/2,taishiWins=total-idolWins;
+ $("dTotal").textContent=`今日は第${fmt(total+1)}戦目`;
+ $("dRecord").innerHTML=`通算 ${fmt(total)}戦　大志 ${fmt(taishiWins)}勝 / ${cur.name} ${fmt(idolWins)}勝<br>勝敗差 ${Math.abs(diff)}戦（${diff>0?cur.name+"リード":diff<0?"大志リード":"同点"}）　勝率 ${(50+diff/(2*total)*100).toFixed(7)}%`;
+}
+function openDetail(d){
+ cur=d;imgIdx=0;imgFails=0;dayExtra=0;dayDiff=0;
+ $("listView").style.display="none";$("detail").style.display="block";
+ $("dName").textContent=d.name;
+ $("dRank").textContent=`戦数ランキング 第${d.rank}位 / 全${DATA.length}人`;
+ $("dOutfit").innerHTML=outfitHtml(d);
+ renderRecord();showImg();
+ window.scrollTo(0,0);
+ loadArchive();
+}
+$("backBtn").onclick=()=>{$("detail").style.display="none";$("listView").style.display="block";renderList()};
+
+function fallbackLog(d,matchNo){
+ return `【PL会話】\n${d.name}>大志さん、今日は第${fmt(matchNo)}戦目ですね。昨日の試合、アフターバトルまで含めてお疲れ様でした。\n神田大志>はい。通算は${Math.abs(d.diff)}戦差ですね。\n${d.name}>ええ。${fmt(d.total)}戦やって${Math.abs(d.diff)}戦差ですから、今日勝った方が流れを掴みます。衣装はビキニで、挿入はじっくり削ってから、アフターバトルは5発でよろしいですか？\n神田大志>了解です。\n\n――試合開始。『爆乳パイズリ！』『高速手コキ！』『バキュームフェラ！』と畳み掛け、HP0の決着後もアフターバトルは止まらない。どびゅるるるるっ！♡どっびゅ！♡ぶびゅるるる！\n\n${d.name}>ふふ、また明日もよろしくお願いしますね。第${fmt(matchNo+1)}戦目でお会いしましょう。`;
+}
+async function loadArchive(){
+ const d=cur;if(!d)return;
+ const matchNo=1+Math.floor(Math.random()*d.total);
+ $("logTitle").textContent=`名勝負アーカイブ ― 第${fmt(matchNo)}戦`;
+ $("log").textContent="アーカイブから引き出しています…";
+ $("archiveBtn").disabled=true;
+ let text="";
+ try{
+  const r=await fetch("/api/deepseek",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+   character:"x",
+   prompt:[
+    `あなたはグラビアアイドル「${d.name}」のファンの女性で、本人ではありません。${d.name}という名前で入室し、大志とセックスバトルをしています。`,
+    `この世界では大志と${d.name}は全盛期のまま老けず、すでに通算${fmt(d.total)}戦バトルしています。勝敗差はわずか${Math.abs(d.diff)}戦です。`,
+    `今から名勝負アーカイブの第${fmt(matchNo)}戦のログを書いてください。まず【PL会話】の打ち合わせから始め、普通の丁寧なテンションのまま、天文学的な戦数・勝敗差・衣装別勝率（小数点以下7桁）を事務的に語ってください。衣装、挿入ルール、アフターバトルの発数を決めてください。`,
+    `続いて試合ダイジェストを書いてください。技名は『パイズリ！』『高速手コキ！』『喉奥フェラ！』のように強調し、HP0の決着描写と射精音は派手に（どびゅるるるるっ！♡など）、決着後もアフターバトルがさらに激しく続く展開にしてください。`,
+    `最後は「また明日、第○戦目で」といった普通のテンションの締めで終えてください。全体で700〜1000字程度。`
+   ].join("\n"),
+   history:[{role:"user",content:`第${fmt(matchNo)}戦の名勝負ログをお願いします。`}],
+   historicalMemory:[],image:""})});
+  if(r.ok){const j=await r.json();text=(j.reply||"").trim()}
+ }catch(_){}
+ if(cur!==d)return;
+ $("log").textContent=text||fallbackLog(d,matchNo);
+ $("archiveBtn").disabled=false;
+}
+$("archiveBtn").onclick=loadArchive;
+$("nextDayBtn").onclick=()=>{
+ if(!cur)return;
+ dayExtra++;extra++;
+ const win=Math.random()<0.5;
+ dayDiff+=win?-1:1;
+ renderRecord();renderStats();
+ const total=cur.total+dayExtra;
+ $("logTitle").textContent=`第${fmt(total)}戦 ― 結果`;
+ $("log").textContent=`【PL会話】\n${cur.name}>お疲れ様でした、大志さん。第${fmt(total)}戦は${win?"大志さんの勝ち":"私の勝ち"}ですね。\n神田大志>はい。通算${fmt(total)}戦で、勝敗差は${Math.abs(cur.diff+dayDiff)}戦になりました。\n${cur.name}>ええ。では明日、第${fmt(total+1)}戦目もよろしくお願いします。衣装はまた打ち合わせで決めましょう。アフターバトルは今日と同じ5発で。\n神田大志>了解です。また明日。`;
+};
+</script>
+</body>
+</html>
