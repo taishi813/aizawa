@@ -41,7 +41,15 @@ h1{font-size:22px;margin:8px 0 2px;letter-spacing:.06em}
 .small{font-size:12px;color:#c9b8dd;line-height:1.7}
 .outfit{font-size:12px;line-height:1.9;word-break:break-all}
 .outfit b{color:#e8b93e}
-.log{font-size:13.5px;line-height:1.85;white-space:pre-wrap;word-break:break-word}
+.post{background:#fff;color:#14171a;border-radius:14px;padding:11px 12px;margin-bottom:9px;display:flex;gap:9px}
+.post .avatar{flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#ff4f9a,#d81b72);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px}
+.post .pbody{flex:1;min-width:0}
+.post .phead{font-size:12.5px;line-height:1.4}
+.post .pname{font-weight:800}
+.post .pdate{color:#657786;font-size:11px;margin-left:5px}
+.post .ptext{font-size:13.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word;margin-top:2px}
+.post .pactions{display:flex;gap:16px;color:#657786;font-size:11.5px;margin-top:8px}
+.post.loading{opacity:.65}
 .btns{display:flex;flex-direction:column;gap:8px;margin-top:4px}
 button.act{padding:13px;font-size:15px;font-weight:800;border-radius:12px;border:none;background:linear-gradient(135deg,#ff4f9a,#d81b72);color:#fff;cursor:pointer}
 button.act.sub{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#f5eef8}
@@ -87,16 +95,17 @@ button.act:disabled{opacity:.5}
 <div class="small" id="dRecord"></div>
 </div>
 <div class="panel">
-<h3>衣装別勝率（真剣な分析）</h3>
-<div class="outfit" id="dOutfit"></div>
-</div>
-<div class="panel">
-<h3 id="logTitle">名勝負アーカイブ</h3>
-<div class="log" id="log">読み込み中…</div>
+<h3>公式X投稿 ― グラドルセックスバトル♡</h3>
+<div id="posts"></div>
 </div>
 <div class="btns">
 <button class="act" id="nextDayBtn">次の日へ（1戦進む）</button>
-<button class="act sub" id="archiveBtn">別の名勝負を引く</button>
+<button class="act sub" id="postBtn">投稿を1件生成</button>
+<button class="act sub" id="archiveBtn">過去の名勝負投稿を引く</button>
+</div>
+<div class="panel" style="margin-top:10px">
+<h3>衣装別勝率（真剣な分析）</h3>
+<div class="outfit" id="dOutfit"></div>
 </div>
 </div>
 </div>
@@ -232,40 +241,91 @@ function openDetail(d){
  $("dRank").textContent=`戦数ランキング 第${d.rank}位 / 全${DATA.length}人`;
  $("dOutfit").innerHTML=outfitHtml(d);
  renderRecord();showImg();
+ posts=[];renderPosts();
  window.scrollTo(0,0);
- loadArchive();
+ generatePost("free");
 }
 $("backBtn").onclick=()=>{$("detail").style.display="none";$("listView").style.display="block";renderList()};
 
-function fallbackLog(d,matchNo){
- return `【PL会話】\n${d.name}>大志さん、今日は第${fmt(matchNo)}戦目ですね。昨日の試合、アフターバトルまで含めてお疲れ様でした。\n神田大志>はい。通算${fmt(d.total)}戦で、大志${fmt(d.taishiWins)}勝、${d.name}さん${fmt(d.idolWins)}勝、${fmt(d.draws)}分ですね。\n${d.name}>ええ。${diffText(d,d.diff)}です。勝率は${d.rate.toFixed(7)}%、引き分けを除くと${d.rateEx.toFixed(7)}%ですから、今日の1戦が流れを決めます。衣装はビキニで、挿入はじっくり削ってから、アフターバトルは5発でよろしいですか？\n神田大志>了解です。\n\n――試合開始。『爆乳パイズリ！』『高速手コキ！』『バキュームフェラ！』と畳み掛け、HP0の決着後もアフターバトルは止まらない。どびゅるるるるっ！♡どっびゅ！♡ぶびゅるるる！\n\n${d.name}>ふふ、また明日もよろしくお願いしますね。第${fmt(matchNo+1)}戦目でお会いしましょう。`;
+// ---- 公式X投稿風（x.txt / 公式アカウント） ----
+let posts=[],postSeq=0;
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+function fmtDate(d){return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getDate()).padStart(2,"0")} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`}
+function curRecord(){
+ const taishiWins=cur.taishiWins+dayWins,idolWins=cur.idolWins+dayLosses,draws=cur.draws+dayDraws;
+ const total=taishiWins+idolWins+draws;
+ return{taishiWins,idolWins,draws,total,diff:idolWins-taishiWins,
+  rate:idolWins/total*100,rateEx:idolWins/(taishiWins+idolWins)*100,drawRate:draws/total*100};
 }
-async function loadArchive(){
+function renderPosts(){
+ const box=$("posts");box.innerHTML="";
+ posts.forEach(p=>{
+  const a=document.createElement("article");a.className="post"+(p.loading?" loading":"");
+  a.innerHTML=`<div class="avatar">♡</div><div class="pbody">
+   <div class="phead"><span class="pname">グラドルセックスバトル♡</span><span class="pdate">${fmtDate(p.date)}</span></div>
+   <div class="ptext"></div>
+   <div class="pactions"><span>💬 ${p.replies}</span><span>🔁 ${p.reposts}</span><span>♡ ${p.likes}</span><span>···</span></div></div>`;
+  a.querySelector(".ptext").textContent=p.text;
+  box.appendChild(a);
+ });
+}
+function fallbackPost(d,kind,matchNo,result){
+ const r=curRecord();
+ const rec=`通算${fmt(r.total)}戦・大志${fmt(r.taishiWins)}勝${fmt(r.idolWins)}敗${fmt(r.draws)}分`;
+ if(kind==="result"){
+  const res=result==="draw"?"両者同時HP0の引き分け！":result==="taishi"?"大志の勝利！":d.name+"の勝利！";
+  return `【神田大志vs${d.name}　第${fmt(matchNo)}戦】${res}『爆乳パイズリ！』『高速手コキ！』の猛攻に決着後もアフターバトルは止まらず、射精${rnd(3,7)}連発の完全搾り取り♡ ${rec}、${diffText(d,r.diff)}。明日も第${fmt(matchNo+1)}戦、配信でお会いしましょう！ #グラドルセックスバトル`;
+ }
+ if(kind==="archive"){
+  return `【名勝負アーカイブ】神田大志vs${d.name}　第${fmt(matchNo)}戦を再配信中！あの日の『喉奥フェラ！』からアフターバトルまで、完全版はDVD「大志vs${d.name}　無限バトル」にも収録💿 ${rec}の歴史は今も続いています♡ #グラドルセックスバトル`;
+ }
+ const pool=[
+  `【神田大志vs${d.name}　第${fmt(r.total+1)}戦】本日も開催！${rec}、${d.name}の勝率は${r.rate.toFixed(7)}%（引分除く${r.rateEx.toFixed(7)}%）。${diffText(d,r.diff)}の因縁に、今日こそ決着がつくのか！？配信開始まであと少し♡ #グラドルセックスバトル`,
+  `【速報】${d.name}、大志との第${fmt(r.total+1)}戦へ意気込み。「今日も先にイかせますからね♡」${rec}、引分率は${r.drawRate.toFixed(4)}%。無観客・混浴での決着か、リングでの公開処刑か。詳細は公式HPにて！`,
+  `神田大志 vs ${d.name}、超絶パイズリバトル！ストリーミング限定の高画質で、決着後のアフターバトルまで含めた濃厚な絡みを是非お楽しみください。${rec}のうち、今日は第${fmt(r.total+1)}戦目です♡`,
+  `なお、大志vs${d.name}の過去の名勝負は「大志 vs ${d.name}　無限バトル」としてDVD化の予定💿${fmt(r.total)}戦分の歴史から厳選した完全版、近日中に詳細を公式HPにて発表します。`
+ ];
+ return pool[rnd(0,pool.length-1)];
+}
+async function aiPost(d,kind,matchNo,result){
+ let style="";
+ try{const r=await fetch("./x.txt",{cache:"no-store"});if(r.ok)style=(await r.text()).slice(0,3500);}catch(_){}
+ const r=curRecord();
+ const kindText=
+  kind==="result"?`今終わった第${fmt(matchNo)}戦の結果投稿です。結果は${result==="draw"?"両者同時HP0の引き分け":result==="taishi"?"大志の勝利":d.name+"の勝利"}で、試合展開・決着・アフターバトル・射精回数を煽り文で書いてください。`:
+  kind==="archive"?`過去の名勝負・第${fmt(matchNo)}戦の再配信／DVD収録を告知する投稿です。当時の試合展開と決着を振り返ってください。`:
+  `本日開催の第${fmt(r.total+1)}戦の告知、または配信開始・DVD化・再戦決定などの投稿です。`;
+ const res=await fetch("/api/deepseek",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+  character:"x",
+  prompt:[
+   `あなたは公式Xアカウント「グラドルセックスバトル♡」です。神田大志と${d.name}について、Xの投稿を1件だけ生成してください。対戦相手は必ず${d.name}で、他のグラドルの名前は出さないでください。`,
+   `この世界では大志と${d.name}は全盛期のまま老けず、すでに通算${fmt(r.total)}戦バトルしています。内訳は大志${fmt(r.taishiWins)}勝、${d.name}${fmt(r.idolWins)}勝、${fmt(r.draws)}分で、${diffText(d,r.diff)}。${d.name}の勝率は${r.rate.toFixed(7)}%（引き分けを除くと${r.rateEx.toFixed(7)}%）、引分率は${r.drawRate.toFixed(4)}%です。引き分けは両者が同時にHP0で絶頂した場合に付きます。今日は第${fmt(r.total+1)}戦目です。`,
+   kindText,
+   `【神田大志vs${d.name}　第○戦】で始まる煽り文を中心に、3〜6文で、試合の展開と決着、射精回数や通算成績などの具体的な数字（天文学的な戦数はそのまま書く）、配信開始やDVD化の告知、ハッシュタグを混ぜてください。技名は『パイズリ！』『高速手コキ！』のように強調してください。投稿本文だけを返してください。`,
+   `参考：${style}`
+  ].join("\n"),
+  history:[{role:"user",content:"公式X投稿を1件生成してください"}],historicalMemory:[],image:""})});
+ if(!res.ok)throw new Error("ai");
+ const j=await res.json();const text=(j.reply||"").trim();if(!text)throw new Error("empty");
+ return text.includes(d.name)?text:`【神田大志vs${d.name}】${text}`;
+}
+async function generatePost(kind,matchNo,result){
  const d=cur;if(!d)return;
- const matchNo=1+Math.floor(Math.random()*d.total);
- $("logTitle").textContent=`名勝負アーカイブ ― 第${fmt(matchNo)}戦`;
- $("log").textContent="アーカイブから引き出しています…";
- $("archiveBtn").disabled=true;
+ const seq=++postSeq;
+ const post={text:"投稿を生成しています…",date:kind==="archive"?new Date(Date.now()-rnd(1,3650)*864e5):new Date(),
+  replies:rnd(12,4800),reposts:rnd(30,24000),likes:rnd(120,98000),loading:true};
+ posts.unshift(post);renderPosts();
+ ["nextDayBtn","postBtn","archiveBtn"].forEach(id=>$(id).disabled=true);
  let text="";
- try{
-  const r=await fetch("/api/deepseek",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
-   character:"x",
-   prompt:[
-    `あなたはグラビアアイドル「${d.name}」のファンの女性で、本人ではありません。${d.name}という名前で入室し、大志とセックスバトルをしています。`,
-    `この世界では大志と${d.name}は全盛期のまま老けず、すでに通算${fmt(d.total)}戦バトルしています。内訳は大志${fmt(d.taishiWins)}勝、${d.name}${fmt(d.idolWins)}勝、${fmt(d.draws)}分で、${diffText(d,d.diff)}。${d.name}の勝率は${d.rate.toFixed(7)}%（引き分けを除くと${d.rateEx.toFixed(7)}%）です。引き分けは両者が同時にHP0で絶頂した場合に付きます。`,
-    `今から名勝負アーカイブの第${fmt(matchNo)}戦のログを書いてください。まず【PL会話】の打ち合わせから始め、普通の丁寧なテンションのまま、天文学的な戦数・勝敗と引き分けの内訳・衣装別勝率（小数点以下7桁）を事務的に語ってください。衣装、挿入ルール、アフターバトルの発数を決めてください。`,
-    `続いて試合ダイジェストを書いてください。技名は『パイズリ！』『高速手コキ！』『喉奥フェラ！』のように強調し、HP0の決着描写と射精音は派手に（どびゅるるるるっ！♡など）、決着後もアフターバトルがさらに激しく続く展開にしてください。たまに両者同時HP0の引き分け決着でも構いません。`,
-    `最後は「また明日、第○戦目で」といった普通のテンションの締めで終えてください。全体で700〜1000字程度。`
-   ].join("\n"),
-   history:[{role:"user",content:`第${fmt(matchNo)}戦の名勝負ログをお願いします。`}],
-   historicalMemory:[],image:""})});
-  if(r.ok){const j=await r.json();text=(j.reply||"").trim()}
- }catch(_){}
- if(cur!==d)return;
- $("log").textContent=text||fallbackLog(d,matchNo);
- $("archiveBtn").disabled=false;
+ try{text=await aiPost(d,kind,matchNo,result);}catch(_){}
+ if(cur!==d||seq!==postSeq&&posts.indexOf(post)<0)return;
+ post.text=text||fallbackPost(d,kind,matchNo,result);
+ post.loading=false;
+ renderPosts();
+ ["nextDayBtn","postBtn","archiveBtn"].forEach(id=>$(id).disabled=false);
 }
-$("archiveBtn").onclick=loadArchive;
+$("postBtn").onclick=()=>generatePost("free");
+$("archiveBtn").onclick=()=>{if(cur)generatePost("archive",1+Math.floor(Math.random()*cur.total))};
 $("nextDayBtn").onclick=()=>{
  if(!cur)return;
  extra++;
@@ -275,11 +335,7 @@ $("nextDayBtn").onclick=()=>{
  else if(Math.random()*100<cur.rateEx){dayLosses++;result="idol"}
  else{dayWins++;result="taishi"}
  renderRecord();renderStats();
- const total=cur.total+dayWins+dayLosses+dayDraws;
- const diff=(cur.idolWins+dayLosses)-(cur.taishiWins+dayWins);
- const resultText=result==="draw"?"両者同時HP0、引き分け":result==="taishi"?"大志さんの勝ち":"私の勝ち";
- $("logTitle").textContent=`第${fmt(total)}戦 ― 結果`;
- $("log").textContent=`【PL会話】\n${cur.name}>お疲れ様でした、大志さん。第${fmt(total)}戦は${resultText}ですね。${result==="draw"?"同時にイってしまいましたね。":""}\n神田大志>はい。通算${fmt(total)}戦で、${diffText(cur,diff)}になりました。\n${cur.name}>ええ。では明日、第${fmt(total+1)}戦目もよろしくお願いします。衣装はまた打ち合わせで決めましょう。アフターバトルは今日と同じ5発で。\n神田大志>了解です。また明日。`;
+ generatePost("result",curRecord().total,result);
 };
 </script>
 </body>
