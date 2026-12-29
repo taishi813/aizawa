@@ -153,6 +153,7 @@ body{
         <button id="startBtn" class="btn sub" type="button">🔔 試合開始</button>
         <button id="afterBtn" class="btn sub hidden" type="button">♡ アフターバトル続行</button>
         <button id="rematchBtn" class="btn sub hidden" type="button">再戦する</button>
+        <button id="saveBtn" class="btn sub" type="button">📄 ログを保存</button>
         <button id="leaveBtn" class="btn sub" type="button">退室する</button>
       </div>
     </div>
@@ -179,7 +180,7 @@ const TAISHI_MAX=50;
 const $=id=>document.getElementById(id);
 const el={entry:$("entry"),room:$("room"),charRows:$("charRows"),enterBtn:$("enterBtn"),
   log:$("log"),msg:$("msg"),sendBtn:$("sendBtn"),diceBtn:$("diceBtn"),startBtn:$("startBtn"),
-  afterBtn:$("afterBtn"),rematchBtn:$("rematchBtn"),leaveBtn:$("leaveBtn"),
+  afterBtn:$("afterBtn"),rematchBtn:$("rematchBtn"),saveBtn:$("saveBtn"),leaveBtn:$("leaveBtn"),
   turnbar:$("turnbar"),oppName:$("oppName"),hpTaishi:$("hpTaishi"),hpOpp:$("hpOpp"),
   hpBarTaishi:$("hpBarTaishi"),hpBarOpp:$("hpBarOpp")};
 
@@ -426,6 +427,29 @@ el.rematchBtn.onclick=()=>{
   sys("再戦します。HPを回復しました。");
   startBattle();el.msg.focus();
 };
+/* ---------- ログ保存（原点のログみたいに残す用） ---------- */
+function buildLogText(){
+  const d=new Date();
+  const pad=n=>String(n).padStart(2,"0");
+  const date=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes());
+  const head="神田大志 vs "+sel.name+"　2ショットチャット・セックスバトル\n"+date+"\n最終HP　神田大志 "+hpT+" ／ "+sel.name+" "+hpO+"\n\n";
+  const body=[...el.log.children].map(n=>n.innerText.trim()).filter(Boolean).join("\n");
+  return head+body+"\n";
+}
+async function saveLog(){
+  const text=buildLogText();
+  const d=new Date();const pad=n=>String(n).padStart(2,"0");
+  const fname="lovebattle-"+sel.id+"-"+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"-"+pad(d.getHours())+pad(d.getMinutes())+".txt";
+  const file=new File([text],fname,{type:"text/plain"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:fname});return;}catch(e){if(e&&e.name==="AbortError")return;}
+  }
+  const url=URL.createObjectURL(new Blob([text],{type:"text/plain"}));
+  const a=document.createElement("a");a.href=url;a.download=fname;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+el.saveBtn.onclick=saveLog;
 el.leaveBtn.onclick=()=>{
   sys("神田大志さんが退室しました");
   sys(sel.name+"さんが退室しました");
