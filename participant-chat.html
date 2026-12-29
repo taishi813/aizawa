@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>入室者チャット</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;background:linear-gradient(160deg,#141021,#2b1030 55%,#45142e);color:#fff;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{flex:0 0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px 8px}
+h1{font-size:19px;margin:0}
+.sub{font-size:12px;opacity:.85;margin-top:3px;line-height:1.5}
+.topbar{display:flex;align-items:center;gap:10px}
+.topbar .grow{flex:1;min-width:0}
+button{font-size:14px;border:0;border-radius:999px;padding:9px 14px;background:#ff5c8a;color:#fff;font-weight:700;min-height:40px;cursor:pointer}
+button.ghost{background:#ffffff26;font-weight:600}
+button:disabled{opacity:.5}
+.gauge-wrap{margin-top:8px;background:#00000033;border-radius:12px;padding:8px 10px}
+.gauge-label{display:flex;justify-content:space-between;font-size:12px;opacity:.95}
+.gauge{height:10px;background:#ffffff22;border-radius:999px;overflow:hidden;margin-top:5px}
+.gauge-fill{height:100%;width:8%;background:linear-gradient(90deg,#ffd166,#ff5c8a);border-radius:999px;transition:width .8s ease}
+#log{flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 14px}
+.row{display:flex;margin:8px 0}
+.row.me{justify-content:flex-end}
+.bubble{max-width:84%;padding:10px 13px;border-radius:17px;line-height:1.6;font-size:15px;white-space:pre-wrap;word-break:break-word}
+.her .bubble{background:#ffffff22;border-bottom-left-radius:4px}
+.me .bubble{background:#ff5c8a;border-bottom-right-radius:4px}
+.name{font-size:11px;opacity:.75;margin:0 4px 3px}
+.sys{font-size:12px;opacity:.8;text-align:center;margin:12px 0;line-height:1.6}
+.typing .bubble{opacity:.85;letter-spacing:2px}
+form{flex:0 0 auto;display:flex;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#00000033}
+input{flex:1;min-width:0;font-size:16px;border:0;border-radius:999px;padding:12px 15px;outline:none}
+@media (max-height:520px){
+  header{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:4px}
+  h1{font-size:16px}.sub{display:none}.gauge-wrap{margin-top:5px;padding:6px 9px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div class="grow">
+      <h1>入室者チャット</h1>
+      <div class="sub">募集を見て入室してきた女性と話せます。本人は乗り気じゃないと言ってますが……。</div>
+    </div>
+    <button id="resetBtn" class="ghost" type="button">最初から</button>
+  </div>
+  <div class="gauge-wrap">
+    <div class="gauge-label"><span>彼女の乗り気度</span><span id="gaugeText">8%（本人談「興味ないです」）</span></div>
+    <div class="gauge"><div class="gauge-fill" id="gaugeFill"></div></div>
+  </div>
+</header>
+<div id="log"></div>
+<form id="f">
+  <input id="t" placeholder="返事を入力…" autocomplete="off" enterkeyhint="send">
+  <button id="sendBtn" type="submit">送信</button>
+</form>
+<script>
+"use strict";
+const log=document.getElementById("log"),input=document.getElementById("t"),
+sendBtn=document.getElementById("sendBtn"),gaugeFill=document.getElementById("gaugeFill"),
+gaugeText=document.getElementById("gaugeText");
+let history=[],turn=0,busy=false;
+const OPENING=[
+"こんにちは、気になったので入室しました。グラドルさんとのバトル？？ですか？",
+"募集文、読みましたけど……うわ…大志さんしか得しませんよね？",
+"てか、グラドル大好きですね。しかも爆乳。私も女性ですが、引きます。"
+];
+const FALLBACK=[
+["え、それ本気で言ってます？","……まあ、ちょっとだけ聞きますけど。相澤仁美さんって、そんなにいいんですか？"],
+["ほんと、リアルでチンポでっかいんだなってのがわかります。","また相澤ですか？ほんっと、爆乳グラドルでばっかりシコるからそんなチンポでかいんですよ…。まだ射精しませんよね？"],
+["引きます、って言ってるのに、なんで私まだここにいるんでしょうね。","518億戦って何ですか。普通のテンションで言うのやめてください、余計に気になります。"],
+["……観戦だけなら、してもいいですけど。","いや、観戦だけですよ？ 参加とか、搾るとか、そういうのじゃないです。……たぶん。"]
+];
+function stage(){return turn<3?0:turn<6?1:turn<10?2:3;}
+function gauge(){
+  const pct=Math.min(99,8+turn*9);
+  const deny=pct<35?"興味ないです":pct<60?"ちょっと気になるだけです":pct<85?"観戦だけです":"……もう隠せてないですね";
+  gaugeFill.style.width=pct+"%";
+  gaugeText.textContent=pct+"%（本人談「"+deny+"」）";
+}
+function scroll(){log.scrollTop=log.scrollHeight;}
+function addBubble(text,who){
+  const row=document.createElement("div");row.className="row "+who;
+  const wrap=document.createElement("div");
+  if(who==="her"){const n=document.createElement("div");n.className="name";n.textContent="入室した女性";wrap.appendChild(n);}
+  const b=document.createElement("div");b.className="bubble";b.textContent=text;wrap.appendChild(b);
+  row.appendChild(wrap);log.appendChild(row);scroll();return row;
+}
+function addSys(text){const d=document.createElement("div");d.className="sys";d.textContent=text;log.appendChild(d);scroll();}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function herSay(lines){
+  for(const line of lines){
+    const typing=document.createElement("div");typing.className="row her typing";
+    typing.innerHTML='<div><div class="name">入室した女性</div><div class="bubble">…</div></div>';
+    log.appendChild(typing);scroll();
+    await wait(500+Math.min(650,line.length*14));
+    typing.remove();addBubble(line,"her");
+    history.push({role:"assistant",content:line});
+  }
+}
+function buildPrompt(){
+  const stages=[
+    "今は入室したばかりの段階。引き気味で、質問攻めにする。「引きます」「大志さんしか得しませんよね？」と言いながら、なぜか具体的なことをどんどん聞いてくる。",
+    "興味を隠せなくなってきた段階。大志さんのチンポの大きさや射精の我慢に言及し、「また相澤ですか？ほんっと、爆乳グラドルでばっかりシコるからそんなチンポでかいんですよ…。まだ射精しませんよね？」のように、この世界のグラドルのように煽ってくる。本人はまだ「引いてる」つもり。",
+    "乗り気なのがバレバレの段階。相澤仁美・わちみなみ・根本はるみ・518億戦・打ち合わせ好きなど、大志さんの性癖の具体的なポイントを突いて煽る。自分でもなぜ離れられないのか分からない、という自覚が出てくる。",
+    "もう参加したい段階。「観戦だけ」と言い訳しながら、グラドル同士のバトルを観たい、自分も搾ってみたい、大志さんの性癖をもっとさらけ出してほしい、と踏み込んでくる。煽りはグラドル並みに上手い。"
+  ];
+  return [
+    "あなたは成人女性で、グラドルとのイかせあいセックスバトルのイメチャ相手を募集するチャットに、気になって入室してきた参加者です。実在のグラビアアイドル本人ではありません。",
+    "核心は「乗り気じゃないと見せかけて、めちゃくちゃ乗り気」なことです。口では「引きます」「興味ないです」と言いながら、質問はどんどん具体的になり、離れようとしません。大志さんが性癖の異常性をさらけ出すことに興奮するタイプだと見抜いていて、まるでこの世界のグラドルのように煽ってきます。",
+    "相手は神田大志さん。相澤仁美を15年バトル相手として執着し、爆乳グラドル、パイズリ、決着後のアフターバトル、普通のテンションでどエロいことを話す打ち合わせ、AIで518億戦という非現実的な回数の戦績を作る「時間の無限」が大好きです。わちみなみは明るい後輩ライバル、根本はるみは圧と密着の強敵、という世界観も知っています（募集文や大志さんの話から察した体でよい）。",
+    "文体：普通のチャットのテンション。短い文を改行で区切って1〜3個の吹き出し分だけ返す。長文の地の文、バトル描写、HP表記、喘ぎ声の羅列はしない。絵文字は控えめに。相手の発言に具体的に反応し、質問で会話を引っ張る。",
+    "現在の段階："+stages[stage()],
+    "大志さんの性癖をからかいながらも、否定して終わらせないこと。引いてるふりと本音の落差を毎回出すこと。"
+  ].join("\n");
+}
+async function reply(userText){
+  try{
+    const recent=history.slice(-16);
+    const r=await fetch("/api/deepseek",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+      character:"blank",prompt:buildPrompt(),
+      history:[...recent,{role:"user",content:userText}],
+      historicalMemory:[],image:""})});
+    if(!r.ok)throw new Error("api "+r.status);
+    const d=await r.json();
+    const txt=(d.reply||"").trim();
+    if(!txt)throw new Error("empty");
+    return txt.split(/\n+/).map(s=>s.trim()).filter(Boolean).slice(0,3);
+  }catch(e){
+    addSys("（通信に失敗しました。予備の台詞で続けます。もう一度送ると再試行します）");
+    return FALLBACK[stage()];
+  }
+}
+async function start(){
+  history=[];turn=0;log.innerHTML="";gauge();
+  addSys("― 入室しました ―");
+  busy=true;sendBtn.disabled=true;
+  await herSay(OPENING);
+  busy=false;sendBtn.disabled=false;
+}
+document.getElementById("f").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const v=input.value.trim();
+  if(!v||busy)return;
+  input.value="";busy=true;sendBtn.disabled=true;
+  addBubble(v,"me");
+  const lines=await reply(v);
+  history.push({role:"user",content:v});
+  turn++;gauge();
+  await herSay(lines);
+  busy=false;sendBtn.disabled=false;input.focus();
+});
+document.getElementById("resetBtn").addEventListener("click",()=>{if(!busy)start();});
+start();
+</script>
+</body>
+</html>
